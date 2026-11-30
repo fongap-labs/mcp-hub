@@ -49,7 +49,6 @@ async function issueAdminSession(env: Env,subject: string): Promise<{session:Adm
   return {session,cookie:`${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=1800`};
 }
 export async function adminLogin(request: Request,env: Env): Promise<Response> {
-  // Cloudflare MFA mode has no local password or OTP login endpoint.
   if(cloudflareMfaOnly(env)) return json({error:'Login is managed by Cloudflare Access'},405);
   if(!originOk(request))return json({error:'Forbidden'},403);
   if(!(await rateLimit(env,request,'admin-login',15)))return json({error:'Rate limited'},429);

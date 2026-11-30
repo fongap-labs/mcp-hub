@@ -1,4 +1,3 @@
-/** Shared HTTP primitives: untrusted request input is returned as unknown. */
 import { asObject, type DataObject } from './types.ts';
 
 export const now = (): number => Math.floor(Date.now() / 1000);
