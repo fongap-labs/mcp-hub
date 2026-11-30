@@ -4,7 +4,6 @@ import { githubModule } from '../services/github/index.ts';
 
 export type { McpEndpointDefinition, McpModule, McpServer, McpTool } from './types.ts';
 
-/** Register each service module once; its own endpoint list preserves OAuth resource boundaries. */
 export const MCP_MODULES: readonly McpModule[] = Object.freeze([githubModule]);
 
 export function registerMcpModules(modules: readonly McpModule[]): readonly McpServer[] {
@@ -70,7 +69,6 @@ export function resourceForServer(env: Env, server: McpServer): string {
   return baseOrigin(env) + server.resourcePath;
 }
 
-/** Stable client policy key for a tool owned by a registered MCP module. */
 export function toolPolicyId(moduleId: string, toolName: string): string {
   return `${encodeURIComponent(moduleId)}:${encodeURIComponent(toolName)}`;
 }
