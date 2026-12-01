@@ -190,7 +190,7 @@ test('central deploy removes credentials from npm child processes',async()=>{
   const {readFileSync}=await import('node:fs');
   const script=readFileSync(new URL('../scripts/deploy.sh',import.meta.url),'utf8');
   assert.match(script,/safe_env=\(env\)/);
-  assert.match(script,/npm install --ignore-scripts/);
+  assert.match(script,/npm ci --ignore-scripts/);
   assert.match(script,/npm run validate/);
   for(const name of ['CLOUDFLARE_API_TOKEN_SECONDARY','MCP_ADMIN_KEY','MCP_APPROVAL_KEY','MCP_TOTP_SECRET',
     'MCP_COOKIE_KEY','MCP_KEYRING_JSON','MCP_INGEST_JWK','MCP_RUNTIME_KEY'])
