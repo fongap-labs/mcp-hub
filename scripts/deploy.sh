@@ -35,7 +35,7 @@ safe_env=(env)
 for name in CLOUDFLARE_API_TOKEN_SECONDARY MCP_ADMIN_KEY MCP_APPROVAL_KEY MCP_TOTP_SECRET MCP_COOKIE_KEY MCP_KEYRING_JSON MCP_INGEST_JWK MCP_RUNTIME_KEY; do
   safe_env+=("-u" "$name")
 done
-"${safe_env[@]}" npm install --ignore-scripts --no-audit --no-fund
+"${safe_env[@]}" npm ci --ignore-scripts --no-audit --no-fund
 "${safe_env[@]}" npm run validate
 
 work="$(mktemp -d "${RUNNER_TEMP}/mcp-hub-deploy.XXXXXX")"
