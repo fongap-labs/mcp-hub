@@ -1,0 +1,20 @@
+{
+  "schema_version": "1",
+  "repairs": [
+    {
+      "id": "npm-lock",
+      "adapter": "npm-lock",
+      "runner_profile": "linux-standard",
+      "trusted_actor": "fongap",
+      "trigger_paths": [
+        "package.json"
+      ],
+      "output_paths": [
+        "package-lock.json"
+      ],
+      "tool_version": "central",
+      "head_prefix": "fix/mcp-hub-npm-lock-",
+      "working_directory": "."
+    }
+  ]
+}
