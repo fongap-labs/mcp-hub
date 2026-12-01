@@ -9,5 +9,5 @@ fi
 cd "$TARGET_ROOT"
 node --version
 # TypeScript is a development-only compiler; no extra runtime framework is shipped.
-npm install --no-audit --no-fund --ignore-scripts
+npm ci --no-audit --no-fund --ignore-scripts
 npm run validate
