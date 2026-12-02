@@ -1,10 +1,11 @@
 import type { Env } from './types.ts';
-import {json,html} from './util.ts';
+import {json,html,escapeHtml} from './util.ts';
 import {BRAND_ICON} from './brand.ts';
 import {accessIdentityFromWorker,type WorkerAccessContext} from './access.ts';
 import {cloudflareMfaOnly} from './auth-mode.ts';
 import {runtimeCryptoReady} from './crypto.ts';
-import {renderAccessDenied} from './i18n/zh-CN.ts';
+import {getUiCopy,getUiLocale,returnPath,updateUiLocale} from './ui-locale.ts';
+import {renderAccessDenied,renderLanguageSwitcher} from './admin-render.ts';
 import {protectedMetadata,serverMetadata,registerClient,authorizeGet,authorizePost,tokenEndpoint,revokeToken,validateMcpToken,challenge,cleanExpired} from './oauth.ts';
 import {adminRoute,adminPage} from './admin.ts';
 import {serverForPath,serverForMetadata,moduleForAdminPath} from './gateway/registry.ts';
@@ -21,13 +22,16 @@ function accessDenied(request: Request,isMfaOnly: boolean): Response {
   if(request.method!=='GET'||!accept.includes('text/html')) {
     return json({error:'Cloudflare Access required'},403);
   }
-  return html(renderAccessDenied(isMfaOnly),403);
+  const locale=getUiLocale(request),ui=getUiCopy(request);
+  const languageSwitcher=renderLanguageSwitcher(ui,locale,returnPath(request),escapeHtml);
+  return html(renderAccessDenied(ui,isMfaOnly,languageSwitcher),403);
 }
 
 export default {
   async fetch(request: Request,env: Env,ctx?: WorkerAccessContext): Promise<Response> {
     try {
       const url=new URL(request.url), path=url.pathname;
+      if(path==='/language')return updateUiLocale(request);
       if(path==='/brand/icon.svg'&&request.method==='GET')return new Response(BRAND_ICON,{headers:{'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
       if(path==='/health'&&request.method==='GET'){
         // Deployment readiness must verify key material can actually be

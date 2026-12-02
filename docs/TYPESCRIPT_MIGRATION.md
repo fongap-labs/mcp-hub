@@ -1,14 +1,14 @@
-# TypeScript Migration
+# TypeScript 迁移
 
-This change converts the Cloudflare Worker runtime modules from JavaScript to strict TypeScript while preserving public HTTP paths, MCP tool identifiers, OAuth grant fields, and D1 migrations.
+此次变更将 Cloudflare Worker 运行时模块从 JavaScript 转为严格模式的 TypeScript，同时保留公开 HTTP 路径、MCP 工具标识符、OAuth 授权字段和 D1 migrations。
 
-- Worker entrypoint: `src/index.ts` (Wrangler builds the TypeScript worker directly).
-- Browser-served `/admin/app.js` remains JavaScript emitted from a template literal, preserving existing browser behavior.
-- Developer scripts remain Node.js `.mjs` and the existing tests remain `.js`, running with the central Node.js 26.13.1 runtime for imported TypeScript modules.
-- `src/types.ts` defines the Worker environment, D1 API surface, OAuth and MCP auth contracts without `any`.
-- `npm run typecheck` runs `tsc --noEmit` with strict and `noUncheckedIndexedAccess`.
-- `npm run validate` runs type checking and all Node integration/security tests.
-- No schema migration, token re-encryption, token rotation, or client reauthorization is required solely for the language migration.
-- Do not deploy until the central Action Worker `CI Evidence`, `PR Governance` and `validate-merge` pass.
+- Worker 入口：`src/index.ts`（Wrangler 直接构建 TypeScript Worker）。
+- 浏览器访问的 `/admin/app.js` 仍由模板字符串输出 JavaScript，以保持现有浏览器行为。
+- 开发脚本仍使用 Node.js `.mjs`，现有测试仍使用 `.js`，并通过中央 Node.js 26.13.1 运行时导入 TypeScript 模块。
+- `src/types.ts` 定义 Worker 环境、D1 API、OAuth 和 MCP 身份验证合同，不使用 `any`。
+- `npm run typecheck` 使用 strict 和 `noUncheckedIndexedAccess` 执行 `tsc --noEmit`。
+- `npm run validate` 执行类型检查和所有 Node 集成/安全测试。
+- 仅因语言迁移不需要数据库结构迁移、Token 重新加密、Token 轮换或客户端重新授权。
+- Action Worker 的 `CI Evidence`、`PR Governance` 和 `validate-merge` 全部通过前不得部署。
 
-The TypeScript declarations do not replace runtime input validation or server-side access control.
+TypeScript 类型声明不能替代运行时输入校验或服务端访问控制。

@@ -1,19 +1,19 @@
 # Runner Protocol v1
 
-This document defines the data contract for Runner registration, heartbeats, the authenticated Registry, and bounded resource leases. Dispatch and quota reporting build on these identities and leases in [Runner Dispatch Protocol v1](RUNNER_DISPATCH.md).
+本文定义 Runner 注册、心跳、已认证 Registry 和有界资源租约的数据合同。任务派发与额度报告基于这些身份和租约，详见 [Runner Dispatch Protocol v1](RUNNER_DISPATCH.md)。
 
-## Identity and authentication
+## 身份与认证
 
-- A trusted Hub authenticator produces `AuthenticatedRunner` with a Hub-issued `runnerId`, a credential identifier, and the permitted protocol scopes.
-- Registration and heartbeat payloads do not accept `runnerId`, credentials, workspace paths, or task status. The Hub binds reports to the identity supplied by the authenticator.
-- A Runner can report capacity and capabilities, but cannot authorize itself, expand its scopes, or select another Runner identity.
-- An administrator provisions the Runner in `/admin`; the Hub generates its identity and a one-time bearer credential. D1 stores only the SHA-256 credential hash. The credential is returned once and must be stored by the Runner operator.
-- `POST /runner/register` and `POST /runner/heartbeat` require that bearer credential. The Hub resolves identity from the credential and never reads an identity from the request body. Disabling a Runner revokes its credential immediately.
-- Provisioning sets the allowed capability list and maximum concurrency. A registration may narrow these limits, but cannot expand either one.
+- 可信 Hub 身份验证器生成 `AuthenticatedRunner`，其中包含 Hub 签发的 `runnerId`、凭据标识符和允许的协议 scope。
+- 注册和心跳请求不得提交 `runnerId`、凭据、工作区路径或任务状态。Hub 根据身份验证器提供的身份绑定报告。
+- Runner 可以报告容量和能力，但不能自行授权、扩大 scope 或选择其他 Runner 身份。
+- 管理员在 `/admin` 中配置 Runner；Hub 生成其身份和一次性 Bearer 凭据。D1 仅保存该凭据的 SHA-256 哈希。凭据仅返回一次，Runner 操作者必须妥善保存。
+- `POST /runner/register` 和 `POST /runner/heartbeat` 需要该 Bearer 凭据。Hub 根据凭据解析身份，绝不从请求体读取身份。停用 Runner 会立即撤销其凭据。
+- 配置 Runner 时需要指定允许的能力和最大并发数。注册请求可以收窄这些限制，但不能扩大限制。
 
-## Registration
+## 注册
 
-The v1 registration object has exactly these fields:
+v1 注册对象只能包含以下字段：
 
 ```json
 {
@@ -24,11 +24,11 @@ The v1 registration object has exactly these fields:
 }
 ```
 
-The Hub accepts 1–64 distinct lowercase capability names matching `[a-z][a-z0-9._-]{0,63}`. It accepts `maxConcurrency` from 1 to 128. Capabilities and maximum concurrency are Runner claims; the Hub must apply its own limits and policy before using them for dispatch. The Hub sorts capabilities before storing them. Unknown fields are rejected so a caller cannot smuggle identity or execution state into this contract.
+Hub 接受 1 至 64 个互不重复的小写能力名称，格式须匹配 `[a-z][a-z0-9._-]{0,63}`。`maxConcurrency` 范围为 1 至 128。能力和最大并发数属于 Runner 的声明；Hub 在派发前必须应用自身限制和策略。Hub 保存前会对能力排序。未知字段会被拒绝，防止调用方将身份或执行状态塞入此合同。
 
-## Heartbeat
+## 心跳
 
-The v1 heartbeat object also has an exact shape:
+v1 心跳对象同样具有固定字段：
 
 ```json
 {
@@ -38,34 +38,34 @@ The v1 heartbeat object also has an exact shape:
 }
 ```
 
-Sequences start at 1 and must strictly increase for the authenticated Runner. The Hub rejects duplicate or older sequence values. The Registry must persist the high-water mark atomically so concurrent heartbeat requests cannot both be accepted with the same sequence. `activeConcurrency` must be between zero and the registered maximum. The Hub records receive time; Runner clocks do not determine freshness.
+每个已认证 Runner 的序号从 1 开始，并且必须严格递增。Hub 拒绝重复或较旧的序号。Registry 必须以原子方式保存最高序号，避免并发心跳请求以相同序号同时通过。`activeConcurrency` 必须介于 0 与注册的最大并发数之间。Hub 记录接收时间；Runner 的时钟不决定报告新鲜度。
 
-Heartbeat concurrency is a Runner report, not task execution authority. It does not say which task is running, whether side effects occurred, or whether work completed. The lease store is the source of Hub-owned resource claims; Runtime remains authoritative for execution state.
+心跳并发数是 Runner 报告，不构成任务执行授权。它不声明运行中的任务、是否产生副作用或工作是否完成。Hub 自有的容量声明以租约存储为准；Runtime 仍是执行状态的权威来源。
 
-## Capacity and failure semantics
+## 容量与失败语义
 
-The Hub produces a `RunnerCapacity` snapshot containing the Hub-issued identity, registered capabilities and maximum concurrency, the latest accepted report, and Hub-generated `observedAt` and `expiresAt` timestamps. The current heartbeat lifetime is 60 seconds. Before the first accepted heartbeat, those timestamps are null and availability is `unknown`.
+Hub 会生成 `RunnerCapacity` 快照，其中包括 Hub 签发的身份、已注册能力与最大并发数、最近一次已接受的报告，以及 Hub 生成的 `observedAt` 和 `expiresAt` 时间戳。当前心跳有效期为 60 秒。首次接受心跳前，这些时间戳为 null，可用状态为 `unknown`。
 
-- `available`: a fresh heartbeat reports less than maximum concurrency.
-- `busy`: a fresh heartbeat reports maximum concurrency.
-- `unknown`: no heartbeat has arrived, or its expiry has passed. Network loss alone does not prove that the Runner is stopped.
-- `unavailable`: the Hub has disabled or revoked that Runner.
+- `available`：心跳仍有效，且报告的并发数低于最大并发数。
+- `busy`：心跳仍有效，且报告的并发数达到最大并发数。
+- `unknown`：尚未收到心跳，或心跳已过期。仅网络中断不能证明 Runner 已停止。
+- `unavailable`：Hub 已停用或撤销该 Runner。
 
-Unknown and unavailable Runners are ineligible for new dispatch. A lost heartbeat does not authorize task replay or migration. Recovery policy must check Runtime records and side-effect certainty before moving work.
+`unknown` 和 `unavailable` 状态的 Runner 不会接收新派发。心跳丢失不授权 Hub 重放或迁移任务。恢复策略在迁移任务前必须检查 Runtime 记录和副作用是否明确。
 
-## Leases
+## 租约
 
-The Registry exposes the Hub-owned lease store used by the dispatch contract. A lease represents a finite capacity claim only. It is not a Runtime task record and carries no task state or completion result.
+Registry 提供 Hub 自有租约存储，供派发合同使用。租约仅表示有限容量声明，不是 Runtime 任务记录，也不包含任务状态或完成结果。
 
-- Lease TTL is bounded to 60–900 seconds. Acquisition is a single conditional insert that checks the Runner is enabled, registered, heartbeat-fresh, and below its concurrency limit.
-- The idempotency key is unique and retained after release or expiry. Retrying a still-live key with the same Runner and resource returns the existing lease. A changed request, released lease, or expired lease conflicts; the key cannot be recycled.
-- Renewals require the lease and Runner to remain live. Release is idempotent. Expired leases no longer occupy capacity and are retained as idempotency tombstones.
-- Disabling a Runner revokes credentials and releases its live Hub leases. Losing a heartbeat does not cause task retry or reassignment.
+- 租约 TTL 限于 60 至 900 秒。获取租约是一次条件插入，同时检查 Runner 已启用、已注册、心跳有效且未达到并发上限。
+- 幂等键在释放或过期后仍保持唯一。使用相同 Runner 和资源重试尚有效的键时，返回现有租约。若请求变化、租约已释放或已过期，则发生冲突；幂等键不可回收。
+- 续租要求租约和 Runner 均仍有效。释放操作具备幂等性。过期租约不再占用容量，但会作为幂等 tombstone 保留。
+- 停用 Runner 会撤销凭据并释放其有效 Hub 租约。心跳丢失不会触发任务重试或重新分配。
 
-## Error contract
+## 错误合同
 
-The pure validators in `src/control/runner-protocol.ts` fail with stable codes: `invalid_payload_shape`, `unsupported_protocol_version`, `invalid_display_name`, `invalid_capability`, `invalid_capacity`, `invalid_heartbeat_sequence`, or `stale_heartbeat`. The HTTP endpoints map these codes to protocol error responses without returning credentials or internal exception details.
+`src/control/runner-protocol.ts` 中的纯校验器会返回稳定错误码：`invalid_payload_shape`、`unsupported_protocol_version`、`invalid_display_name`、`invalid_capability`、`invalid_capacity`、`invalid_heartbeat_sequence` 或 `stale_heartbeat`。HTTP 端点会把这些错误映射为协议错误响应，不返回凭据或内部异常详情。
 
-## Dispatch contract
+## 派发合同
 
-The resource selection, quota, queue, offer handshake, cancellation and Runtime reconciliation rules are defined in [Runner Dispatch Protocol v1](RUNNER_DISPATCH.md). Runtime remains authoritative for execution state and uncertain side effects.
+资源选择、额度、队列、offer 握手、取消和 Runtime 对账规则见 [Runner Dispatch Protocol v1](RUNNER_DISPATCH.md)。Runtime 仍是执行状态和不确定副作用的权威来源。

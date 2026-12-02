@@ -2,21 +2,25 @@ import type { Env, AdminSession, McpAuth } from './types.ts';
 import {now,b64u,unb64u,encoder,randomId,equals,cookie,originOk,form,bodyJson,json,html,escapeHtml,validOwner} from './util.ts';
 import {verifiedIngestionPublicJwk,decryptIngested,seal,unseal} from './crypto.ts';
 import {apiFetch,githubPath,getOwnerToken,PublicError} from './github.ts';
-import {ADMIN_SCRIPT,ADMIN_CSS} from './admin-ui.ts';
-import {BRAND_NAME,BRAND_HEAD,BRAND_HEADER} from './brand.ts';
+import {renderAdminScript,ADMIN_CSS} from './admin-ui.ts';
+import {BRAND_NAME,BRAND_HEAD,renderBrandHeader} from './brand.ts';
 import {rateLimit} from './oauth.ts';
 import {accessIdentity} from './access.ts';
 import {verifyTotp} from './totp.ts';
 import {cloudflareMfaOnly} from './auth-mode.ts';
 import {revokeClientTokens} from './tokens.ts';
-import {renderAdminLogin,renderAdminDocument,renderClientRow,renderPendingRow,renderConnectionRow,renderRunnerSection,renderServiceDirectoryCard} from './i18n/zh-CN.ts';
-import {renderServiceAdminDocument} from './i18n/service-admin.ts';
+import {getUiCopy,getUiLocale,returnPath} from './ui-locale.ts';
+import {renderAdminDocument,renderAdminLogin,renderClientRow,renderConnectionRow,renderLanguageSwitcher,renderPendingRow,renderRunnerRow,renderRunnerSection,renderServiceAdminDocument,renderServiceDirectoryCard} from './admin-render.ts';
 import type {McpModule} from './gateway/types.ts';
 import {adminProvisionRunner,adminRevokeRunner,listRunners} from './control/runner-registry.ts';
 import {MCP_MODULES,MCP_SERVERS,toolPolicyId} from './gateway/registry.ts';
 
 const COOKIE='__Host-gmcp-admin';
-const locked=()=>html(renderAdminLogin({BRAND_HEAD,BRAND_NAME,BRAND_HEADER}));
+const locked=(request: Request,errorMessage='',status=200)=>{
+  const ui=getUiCopy(request),locale=getUiLocale(request);
+  const languageSwitcher=renderLanguageSwitcher(ui,locale,returnPath(request),escapeHtml);
+  return html(renderAdminLogin(ui,{BRAND_HEAD,BRAND_NAME,BRAND_HEADER:renderBrandHeader(ui.BRAND_NOTE),languageSwitcher,errorMessage}),status);
+};
 function policyCatalog(env: Env) {
   const catalogEnv: Env={...env,GMC_WRITE_MODE:'approval',GMC_CONTENT_MODE:'enabled'};
   const policyAuth: McpAuth={clientId:'admin-catalog',scopes:['mcp:read','mcp:write'],allowedOwners:[],allowedResources:[],allowedTools:[]};
@@ -55,11 +59,14 @@ export async function adminLogin(request: Request,env: Env): Promise<Response> {
   const subject=await accessIdentity(request,env);
   if(!subject)return json({error:'Cloudflare Access required'},403);
   const p=await form(request);
-  if(!(await verifyTotp(env,request,p.get('totp_code')||'')))return html('<p>动态验证码错误、过期或已使用。</p>',403);
+  if(!(await verifyTotp(env,request,p.get('totp_code')||'')))return locked(request,getUiCopy(request).TOTP_ERROR_BODY,403);
   const issued=await issueAdminSession(env,subject);
   return redirect('/admin',{'Set-Cookie':issued.cookie});
 }
 export async function adminPage(request: Request,env: Env,service?: McpModule): Promise<Response> {
+  const ui=getUiCopy(request),locale=getUiLocale(request);
+  const languageSwitcher=renderLanguageSwitcher(ui,locale,returnPath(request),escapeHtml);
+  const brandHeader=renderBrandHeader(ui.BRAND_NOTE);
   let session=await getSession(request,env);
   let sessionCookie: string|undefined;
   if(!session && cloudflareMfaOnly(env)){
@@ -71,30 +78,24 @@ export async function adminPage(request: Request,env: Env,service?: McpModule): 
     session=issued.session;
     sessionCookie=issued.cookie;
   }
-  if(!session)return locked();
+  if(!session)return locked(request);
   if(service){
     const results=service.id==='github'
       ?(await env.MCP_DB.prepare('SELECT owner,owner_kind,enabled,updated_at FROM github_connections ORDER BY owner').all()).results||[]
       :[];
-    const serviceRows=results.map(r=>renderConnectionRow(r,escapeHtml)).join('');
-    return html(renderServiceAdminDocument({session,BRAND_HEAD,BRAND_NAME,BRAND_HEADER,
-      service,rows:serviceRows}),200,sessionCookie?{'Set-Cookie':sessionCookie}:{});
+    const serviceRows=results.map(r=>renderConnectionRow(ui,r,escapeHtml)).join('');
+    return html(renderServiceAdminDocument(ui,{session,locale,languageSwitcher,BRAND_HEAD,BRAND_NAME,BRAND_HEADER:brandHeader,
+      service,rows:serviceRows},escapeHtml),200,sessionCookie?{'Set-Cookie':sessionCookie}:{});
   }
   const clients=(await env.MCP_DB.prepare('SELECT client_id,client_name,redirect_uris,approved,allowed_owners,allow_write,allowed_resources,allowed_tools FROM oauth_clients ORDER BY created_at DESC LIMIT 100').all()).results||[];
   const catalog=policyCatalog(env);
-  const clientRows=clients.map(c=>renderClientRow(c,escapeHtml,catalog)).join('');
+  const clientRows=clients.map(c=>renderClientRow(ui,c,escapeHtml,catalog)).join('');
   const pending=(await env.MCP_DB.prepare("SELECT id,client_id,owner,repo,title,body,expires_at FROM approval_requests WHERE status='pending' AND expires_at>? ORDER BY created_at ASC LIMIT 50").bind(now()).all()).results||[];
-  const pendingRows=pending.map(r=>renderPendingRow(r,escapeHtml)).join('');
-  const runnerRows=(await listRunners(env)).map(r=>{
-    const seen=r.observedAt?new Date(r.observedAt).toISOString().slice(0,19).replace('T',' ')+' UTC':'从未上报';
-    const action=r.availability==='unavailable'
-      ? '<span>已停用</span>'
-      : `<button type="button" class="revoke-runner danger" data-runner="${escapeHtml(r.runnerId)}">撤销</button>`;
-    return `<tr><td><strong>${escapeHtml(r.displayName)}</strong><div><code>${escapeHtml(r.runnerId)}</code></div></td><td>${escapeHtml(r.capabilities.join(', '))}</td><td>${r.activeConcurrency}/${r.maxConcurrency}</td><td>${escapeHtml(r.availability)}</td><td>${escapeHtml(seen)}</td><td>${action}</td></tr>`;
-  }).join('');
-  const serviceCards=MCP_MODULES.map(module=>renderServiceDirectoryCard(module,escapeHtml)).join('');
-  const page=renderAdminDocument({session,BRAND_HEAD,BRAND_NAME,BRAND_HEADER,clientRows,pendingRows,serviceCards});
-  const runnerSection=renderRunnerSection(runnerRows);
+  const pendingRows=pending.map(r=>renderPendingRow(ui,r,escapeHtml)).join('');
+  const runnerRows=(await listRunners(env)).map(r=>renderRunnerRow(ui,r,escapeHtml)).join('');
+  const serviceCards=MCP_MODULES.map(module=>renderServiceDirectoryCard(ui,module,escapeHtml)).join('');
+  const page=renderAdminDocument(ui,{session,BRAND_HEAD,BRAND_NAME,BRAND_HEADER:brandHeader,languageSwitcher,clientRows,pendingRows,serviceCards},escapeHtml);
+  const runnerSection=renderRunnerSection(ui,runnerRows);
   return html(page.replace('</main>',runnerSection+'</main>'),200,
     sessionCookie?{'Set-Cookie':sessionCookie}:{});
 
@@ -131,7 +132,7 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
         apiFetch(token,'/user'),apiFetch(token,githubPath({owner,kind:'owner_identity'}))
       ]);
       if(!user?.login||identity?.type!==data.kind) return json({error:'Owner kind mismatch or invalid credential'},400);
-    } catch(e) {return json({error:e instanceof PublicError?e.message:'Token validation failed'},400);}
+    } catch(e) {let error='Token validation failed';if(e instanceof PublicError)error=e.message;return json({error},400);}
     const sealed=await seal(env,owner,token);token=undefined;
     const ts=now();
     await env.MCP_DB.prepare(`INSERT INTO github_connections(owner,owner_kind,key_id,iv,ciphertext,enabled,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?) ON CONFLICT(owner) DO UPDATE SET owner_kind=excluded.owner_kind,key_id=excluded.key_id,iv=excluded.iv,ciphertext=excluded.ciphertext,enabled=1,updated_at=excluded.updated_at`).bind(owner,data.kind,sealed.key_id,sealed.iv,sealed.ciphertext,ts,ts).run();
@@ -242,7 +243,7 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
 }
 export async function adminRoute(request: Request,env: Env): Promise<Response> {
   const path=new URL(request.url).pathname;
-  if(path==='/admin/app.js'&&request.method==='GET')return new Response(ADMIN_SCRIPT,{headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  if(path==='/admin/app.js'&&request.method==='GET')return new Response(renderAdminScript(getUiCopy(request).ADMIN_BROWSER_COPY),{headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   if(path==='/admin/app.css'&&request.method==='GET')return new Response(ADMIN_CSS,{headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   if(path==='/admin/login'&&request.method==='POST')return adminLogin(request,env);
   if(path==='/admin/logout'&&request.method==='POST'){
