@@ -1,16 +1,16 @@
-# Runtime–Runner Handoff Adapter v1
+# Runtime–Runner 交接适配器 v1
 
-This repository supplies **portable typed protocol clients**, not a Coding Engine or an autonomously running Agent. Source: src/control/runner-runtime-client.ts. Tests: tests/runner-runtime-client.test.js.
+本仓库提供**可移植且有类型的协议客户端**，不提供 Coding Engine 或自主运行的 Agent。源码：`src/control/runner-runtime-client.ts`。测试：`tests/runner-runtime-client.test.js`。
 
-## Trust boundary
+## 信任边界
 
-- The **Runtime process** uses RuntimeDispatchClient with MCP_RUNTIME_KEY. It owns task storage, execution, side-effect journal, idempotency and terminal reconciliation.
-- The **Runner process** uses RunnerDispatchClient with its one-time Runner credential. It registers, heartbeats, reports quota, polls, accepts/rejects and renews leases. The Runner must **never** receive MCP_RUNTIME_KEY.
-- **Hub** sees taskRef, capabilities, resource key, dispatch and lease IDs, never task bodies, prompts, workspace paths, source bundles, execution logs, credentials or outcomes.
-- The RunnerTaskPort.loadAcceptedTask implementation must independently authenticate the caller and verify the task, dispatch, Runner and lease against Runtime state **before** disclosing task content. An opaque taskRef alone grants no task access.
-- The HTTP clients accept HTTPS origins only, refuse redirects, and do not put bearer tokens into URLs or error messages.
+- **Runtime 进程**使用 `RuntimeDispatchClient` 和 `MCP_RUNTIME_KEY`。它负责任务存储、执行、副作用 journal、幂等性和终态对账。
+- **Runner 进程**使用 `RunnerDispatchClient` 和一次性 Runner 凭据。它负责注册、心跳、额度报告、轮询、接受/拒绝和续租。Runner 绝不能取得 `MCP_RUNTIME_KEY`。
+- **Hub**只接触 `taskRef`、能力、资源键、dispatch 和 lease ID，不接触任务正文、提示词、工作区路径、源代码包、执行日志、凭据或执行结果。
+- `RunnerTaskPort.loadAcceptedTask` 实现必须独立认证调用方，并在泄露任务内容前对照 Runtime 状态核验任务、派发、Runner 和租约。仅凭不透明 `taskRef` 不能读取任务。
+- HTTP 客户端只接受 HTTPS 源站、拒绝重定向，也不会把 Bearer Token 放在 URL 或错误消息中。
 
-## Runtime example
+## Runtime 示例
 
 ~~~ts
 import { RuntimeDispatchClient } from './src/control/runner-runtime-client.ts';
@@ -32,11 +32,11 @@ const { dispatchId } = await runtime.create({
 // await runtime.cancel(dispatchId);
 ~~~
 
-A reconciliation with not_started is safe only after Runtime confirms that no side effect was initiated. If an outcome is uncertain, report side_effects_uncertain and keep it held; do not auto-replay accepted work.
+只有 Runtime 确认尚未开始任何副作用时，`not_started` 对账才安全。如果结果不确定，应报告 `side_effects_uncertain` 并保持挂起；不得自动重放已接受的工作。
 
-## Runner example
+## Runner 示例
 
-After Runner registration and fresh heartbeat/quota reports, its separately authenticated process can use the adapter to claim an offer. The adapter **does not execute code** or report terminal completion.
+Runner 注册并提交新鲜的心跳/额度报告后，可在独立认证的进程中使用此适配器申领 offer。适配器**不执行代码**，也不报告终态完成。
 
 ~~~ts
 import { RunnerDispatchClient, claimRunnerTask } from './src/control/runner-runtime-client.ts';
@@ -53,53 +53,51 @@ if (handoff.kind === 'accepted') {
 }
 ~~~
 
-When accept fails, the Runtime task resolver is never called. When task retrieval fails **after** an accepted offer, no automatic reject/requeue/retry is issued; Runtime must inspect its own side-effect journal before recovery. Cancellation notifications must be idempotent.
+接受失败时不会调用 Runtime 任务解析器。offer 被接受后若读取任务失败，不会自动拒绝、重新入队或重试；Runtime 必须在恢复前检查自身的副作用 journal。取消通知必须具备幂等性。
 
-## Integration status and remaining dependency
+## 集成状态与剩余依赖
 
-The Hub registry, queue, quota, offer, acceptance, renewal and reconciliation are implemented and tested. The client and handoff adapter are runnable against that protocol.
+Hub Registry、队列、额度、offer、接受、续租和对账已经实现并经过测试。客户端和交接适配器可针对该协议运行。
 
-**Integration status**: the repository now includes an opt-in localhost Runtime task execution HTTP service, credential-bound Runner transport, and the durable journal. The actual Delta Coding Engine / Action Worker Runner process and Runtime credential provisioning remain external. The shared MCP endpoint cannot bypass Action Worker's existing private agent-task-ingress GitHub identity restrictions.
+**集成状态**：本仓库现包含可选的 localhost Runtime 任务执行 HTTP 服务、与凭据绑定的 Runner 传输层和持久化 journal。实际 Delta Coding Engine / Action Worker Runner 进程及 Runtime 凭据配置仍由外部提供。共享 MCP 端点不能绕过 Action Worker 现有的私有 `agent-task-ingress` GitHub 身份限制。
 
-No credentials, production endpoints, deployment workflows or background services are added. Deploy only after the remaining code tasks and production acceptance plan are complete.
+未新增凭据、生产端点、部署工作流或后台服务。剩余代码任务和生产验收计划完成前不得部署。
 
+## 持久化任务存储与恢复（Node Runtime）
 
-## Durable task store and recovery (Node Runtime)
+可选 Node 实现在 `runtime/sqlite-task-journal.mjs`。它会创建属于可信 Coding Runtime 的独立私有 SQLite 文件，使用 AES-256-GCM 加密任务和结果 JSON，并为每个任务保存单调递增的 journal 序号。Runtime 必须从自身 Secret Manager 获取稳定的 32 字节加密密钥；若没有迁移流程就丢失或轮换密钥，已存数据将无法读取。不得把该密钥或 SQLite 数据库复制到公开 Hub。
 
-The optional Node implementation is in runtime/sqlite-task-journal.mjs. It creates a separate private SQLite file belonging to the trusted Coding Runtime, encrypts task and result JSON with AES-256-GCM, and persists a monotonically increasing journal sequence for each task. The Runtime must obtain the stable 32-byte encryption key from its own secret manager; losing or rotating the key without migration makes stored data unreadable. Do not copy that key or the SQLite database into the public Hub.
+工作流程：
 
-Workflow:
+1. `RuntimeTaskJournal.createTask` 在 Runtime 存储中创建加密任务内容。
+2. Runtime 通过 `RuntimeDispatchClient.create` 提交不透明引用；Hub 确认返回派发 ID 后，Runtime 在本地调用 `RuntimeTaskJournal.attachDispatch` 绑定该 ID。重复提交 Hub 时必须使用相同的幂等键。
+3. 可信 Runtime 端点单独认证 Runner，并以已认证的 Runner ID 调用 `createTrustedRuntimeTaskPort`。该 port 使用仅 Runtime 可用的凭据，核验派发 ID、任务引用、资源键、接受状态、Runner、租约 ID 和当前租约有效期。之后才可以解密并返回任务。
+4. 启动任何有副作用的工具前，可信 Runtime 必须调用 `await journal.beginSideEffects(taskRef, runnerId, leaseId, runtimeClient)`。此步骤会再次检查租约是否有效，并先持久化执行意图。检查失败时绝不运行工具。
+5. `RuntimeTaskJournal.complete` 会原子保存加密结果和终态。`flushRuntimeReconciliations` 只向 Hub 发送状态和序号，并且仅在 Hub 核验相同序号和状态转换后才在本地确认。
+6. 崩溃后，`recoverAfterRestart` 会将已申领或已开始的任务标为不确定。不得自动重放。只有操作者或可信 Runtime 审计独立证明未发生副作用后，才能通过 `confirmNeverStarted` 记录哈希证据。只有 Hub 成功对账为 `not_started` 后，本地任务才可重新派发。
 
-1. RuntimeTaskJournal.createTask creates encrypted task content in Runtime storage.
-2. Runtime submits the opaque reference through RuntimeDispatchClient.create; after the Hub confirms a dispatch ID, RuntimeTaskJournal.attachDispatch binds that ID locally. Repeated Hub submissions must use the same idempotency key.
-3. A trusted Runtime endpoint authenticates the Runner separately and constructs createTrustedRuntimeTaskPort with its authenticated Runner ID. The port calls Hub using the Runtime-only credential to verify the dispatch ID, task reference, resource key, accepted status, Runner, lease ID and current lease expiry. Only then may the encrypted task be decrypted and returned.
-4. Immediately before starting any side-effectful tool, the trusted Runtime calls await journal.beginSideEffects(taskRef, runnerId, leaseId, runtimeClient). This repeats the live lease checks and **durably commits execution intent first**. Never run a tool if it fails.
-5. RuntimeTaskJournal.complete atomically stores the encrypted result and a terminal state. flushRuntimeReconciliations sends only a status and sequence to Hub, and acknowledges locally only after the Hub verifies the same sequence and transition.
-6. After a crash, recoverAfterRestart marks claimed or started work as uncertain. Do not auto-replay it. An operator or trusted Runtime audit must independently prove that no side effect occurred before confirmNeverStarted records hashed evidence. Only a successful not_started Hub reconciliation permits the local task to become eligible for redispatch.
+不会通过 Hub 发送日志、提示词、文件内容或执行结果。SQLite journal 保留少量本地事件历史，其中只存恢复证据的 SHA-256 摘要，不存证据原文。请在可信 Runtime 环境保存加密数据备份和迁移流程。
 
-No log, prompt, file content or execution result is sent through Hub. The SQLite journal keeps a small local event history, including a SHA-256 digest of recovery evidence rather than the evidence itself. Keep encrypted data backups and migration procedures in the trusted Runtime environment.
+Runtime 服务侧适配器位于 `runtime/runtime-task-port.mjs`。它必须与 Runner 进程处于**不同信任边界**：Runtime 已认证的任务读取 HTTP 端点、Token 校验、journal 密钥保管和实际 Coding Engine 均属于本仓库之外。不得在不可信 Runner 中创建该 port，也不得向其提供 `MCP_RUNTIME_KEY`。仅可在单元测试中进程内连接。
 
-The Runtime service-side adapter is runtime/runtime-task-port.mjs. It must run in a **different trust boundary** from the Runner process: the Runtime's authenticated task-lookup HTTP endpoint, token verification, journal key custody and the actual Coding Engine are external to this repository. Do not instantiate that port in an untrusted Runner or provide it with MCP_RUNTIME_KEY. It can be connected in-process only in unit tests.
+### 已验证但尚未集成
 
-### Validated and not yet integrated
+`tests/runtime-task-journal.test.js` 中的自动化测试使用真实 Node SQLite，覆盖持久化、加密重开、受授权且租约绑定的任务读取、取消、中断、不确定副作用、重复抑制、Hub 对账和显式恢复确认。
 
-Automated tests in tests/runtime-task-journal.test.js exercise real Node SQLite persistence, encrypted reopen, authorised lease-bound task lookup, cancellation, interruption, uncertain side-effects, duplicate suppression, Hub reconciliation and explicit recovery confirmation.
+此次变更提供可复用的 Node Runtime journal 与协议适配器，**不会**交付在线 Delta Coding Engine、已认证任务服务器或运行中的 Action Worker Agent，也不会改变生产部署。
 
-This change is a reusable Node Runtime journal and protocol adapter; it does **not** ship a live Delta Coding Engine, an authenticated task server or a running Action Worker Agent, and it does not change production deployment.
+## 已认证的本地 Runtime 任务服务器（Node）
 
+可选 Node 实现在 `runtime/authenticated-task-service.mjs` 中，提供两个**仅限 localhost** 的 POST 端点。此服务不会被导入或部署到公开 Cloudflare Worker。
 
-## Authenticated local Runtime task server (Node)
+| 端点 | 用途 |
+| --- | --- |
+| `POST /runtime/v1/tasks/execute` | 接收 `dispatchId`/`taskRef`/`resourceKey`/`leaseId`，独立认证 Runner，核验 Hub 接受状态和当前租约，持久化执行意图，调用注入的 Coding Engine，将结果密封存入 Runtime SQLite，再与 Hub 对账状态 |
+| `POST /runtime/v1/tasks/cancel` | 核验已认证 Runner 和 Hub 的 `cancel_requested` 状态，记录取消或副作用不确定状态，并通过 AbortSignal 通知活动执行器 |
 
-The optional Node implementation in runtime/authenticated-task-service.mjs exposes two **localhost-only** POST endpoints. No part of this service is imported into or deployed with the public Cloudflare Worker.
+处理器没有免认证的任务读取端点。它不会返回提示词、源代码、文件路径、执行器输出或原始内部错误。仅 Runtime 可用的 Secret 保持在服务端；Runner 获取的是单独配置、按 Runner 分配的 Runtime 凭据，与 MCP Hub 凭据相互独立。Runtime 调用方身份必须在配置时绑定可信 Runner ID，不得接受请求 JSON 提交的身份。服务拒绝绑定非回环地址。将来若使用公开 TLS 反向代理，必须单独进行认证/安全审查。
 
-| Endpoint | Purpose |
-|---|---|
-| POST /runtime/v1/tasks/execute | Accepts dispatchId/taskRef/resourceKey/leaseId, independently authenticates the Runner, verifies Hub acceptance and current lease, durably records execution intent, calls the injected Coding Engine, seals the result in Runtime SQLite, then reconciles status with Hub |
-| POST /runtime/v1/tasks/cancel | Confirms the authenticated Runner and Hub's cancel_requested state, records cancellation or uncertain side effects and notifies an active executor via AbortSignal |
-
-The handler has no uncredentialed task lookup endpoint. It never returns a prompt, source code, file paths, executor output, or raw internal errors. Its Runtime-only secret stays server-side; Runner receives a **separately provisioned per-Runner Runtime credential**, independent of the credential used with MCP Hub. Runtime caller identities must be bound to trusted Runner IDs during provisioning, not accepted from caller JSON. The server refuses non-loopback binds. Any future public TLS reverse proxy needs separate authentication/security review.
-
-Runtime process example (Coding Engine remains an injected, independently authorized capability):
+Runtime 进程示例（Coding Engine 仍是由调用方注入且经独立授权的能力）：
 
 ~~~js
 import { startLoopbackRuntimeTaskService } from './runtime/authenticated-task-service.mjs';
@@ -122,9 +120,9 @@ const service = await startLoopbackRuntimeTaskService({
 });
 ~~~
 
-The adapter **refuses startup without a real executor callback**; it does not run a shell, clone repositories, issue GitHub credentials or create permissions on its own. The caller is responsible for authorizing the Coding Engine, constraining its workspace, isolating tools and recording side effects. The Runtime must recover and review unfinished tasks after restart before accepting work.
+若没有真实的 executor callback，适配器会拒绝启动；它不会执行 shell、克隆仓库、签发 GitHub 凭据或自行创建权限。调用方负责授权 Coding Engine、限制工作区、隔离工具并记录副作用。Runtime 重启后必须先恢复并审查未完成任务，再接受新工作。
 
-Runner-side example:
+Runner 侧示例：
 
 ~~~js
 import { createRunnerRuntimeTaskPort } from './runtime/runner-task-transport.mjs';
@@ -137,12 +135,8 @@ const privatePort = createRunnerRuntimeTaskPort({
 const handoff = await claimRunnerTask(hubRunnerClient, privatePort);
 ~~~
 
-claimRunnerTask accepts the Hub lease before calling Runtime. The task body and execution result remain inside Runtime. If the client disconnects after acceptance or during execution, **never automatically call execute again**: inspect the persisted task journal and Hub reconciliation first. A 202 reconciliation_pending response means the executor has already finished and its result is durable, not that re-execution is allowed.
+`claimRunnerTask` 会在调用 Runtime 前先接受 Hub 租约。任务正文和执行结果始终留在 Runtime 内。若客户端在接受后或执行期间断开，**绝不能自动再次调用 execute**：先检查持久化任务 journal 和 Hub 对账。`202 reconciliation_pending` 表示执行器已经完成且结果已持久化，并不允许重新执行。
 
-Tests: tests/runtime-authenticated-executor.test.js exercise a real localhost HTTP listener and SQLite journal with an injected test executor. They do not validate an actual Delta Coding Engine or production GitHub execution. Neither Cloudflare nor Action Worker's credentials or deployment configuration are changed.
+测试 `tests/runtime-authenticated-executor.test.js` 使用注入的测试执行器、真实 localhost HTTP listener 和 SQLite journal。测试不会验证实际 Delta Coding Engine 或生产环境 GitHub 执行。Cloudflare 和 Action Worker 的凭据及部署配置均未更改。
 
-
-The opt-in separate-process Runner and fixed-tool Claude Code CLI backend are documented in [Local Coding Runner](LOCAL_CODING_RUNNER.md). An authenticated task producer and real GitHub E2E acceptance are still required; the existing Hub/Action Worker actor policy remains unchanged.
-
-
-[GitHub-verified local task intake](AUTHORIZED_TASK_INTAKE.md) provides an opt-in authenticated task creation and Hub dispatch path without changing Action Worker's private Agent ingress.
+可选的独立 Runner 和固定工具 Claude Code CLI 后端说明见[本地 Coding Runner](LOCAL_CODING_RUNNER.md)。仍需已认证的任务生产端和真实 GitHub 端到端验收；现有 Hub/Action Worker 操作者策略保持不变。

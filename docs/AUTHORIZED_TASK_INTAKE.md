@@ -1,41 +1,40 @@
-# GitHub-verified local Runtime task intake
+# 经 GitHub 核验的本地 Runtime 任务接入
 
-This opt-in admission endpoint belongs ONLY to the trusted Node Runtime. It does not add a public MCP tool, Cloudflare Worker route or an Action Worker private Agent bypass.
+此可选接入端点仅属于可信 Node Runtime。它不会新增公开 MCP 工具、Cloudflare Worker 路由，也不能绕过 Action Worker 私有 Agent 门禁。
 
-## Admission
+## 接入流程
 
-POST /runtime/v1/tasks/submit on the existing localhost trusted Runtime. The caller sends a GitHub-issued user token in the Authorization Bearer header and exactly four JSON fields: requestId, repository, sourceSha, prompt.
+在现有本机可信 Runtime 上调用 `POST /runtime/v1/tasks/submit`。调用方在 `Authorization: Bearer` 请求头中提供 GitHub 签发的用户 Token，并且 JSON 只能包含四个字段：`requestId`、`repository`、`sourceSha`、`prompt`。
 
-- GitHub GET /user must return the exact operator-approved numeric user ID and login. Caller-supplied actor identities are forbidden.
-- GitHub GET /repos/OWNER/REPO must confirm repository identity, non-archived main default branch, and permissions.push=true for the same token.
-- GitHub GET /repos/OWNER/REPO/commits/main must return the exact approved sourceSha.
-- Repository must be in the already configured workspace allowlist. Runtime derives taskRef and resourceKey, and fixes capabilities to coding.patch.
-- No task body, token, source files or executable credentials ever go to Hub or Runner.
+- GitHub `GET /user` 必须返回维护者预先批准的精确数字用户 ID 和登录名。禁止接受调用方提供的操作者身份。
+- GitHub `GET /repos/OWNER/REPO` 必须使用同一 Token 验证仓库身份、未归档状态、默认分支为 `main`，且 `permissions.push=true`。
+- GitHub `GET /repos/OWNER/REPO/commits/main` 必须返回完全匹配的已批准 `sourceSha`。
+- 仓库必须属于已配置的工作区允许列表。Runtime 负责生成 `taskRef` 和 `resourceKey`，并将能力固定为 `coding.patch`。
+- 任务正文、Token、源文件和执行凭据都不会发送给 Hub 或 Runner。
 
-## Optional local configuration
+## 可选的本机配置
 
-MCP_RUNTIME_ACTORS_JSON is an optional Runtime-only array of approved GitHub actors (numeric id and login), for example:
+`MCP_RUNTIME_ACTORS_JSON` 是仅供 Runtime 使用的可选 GitHub 操作者允许列表（数字 ID 和登录名），例如：
 
 ~~~json
 [{"id":1001,"login":"authorized-dev"}]
 ~~~
 
-When this variable is absent the endpoint is disabled (404); when present but empty/invalid the trusted Runtime refuses startup. This is a new LOCAL runtime setting only. It does not rename Cloudflare or Action Worker deployment variables and does not grant fongap-bot privileges.
+未设置此变量时，端点关闭并返回 404；若变量存在但内容为空或无效，可信 Runtime 会拒绝启动。这是新的**本机 Runtime 设置**，不会重命名 Cloudflare 或 Action Worker 部署变量，也不会授予 `fongap-bot` 权限。
 
-Use a suitable GitHub user token directly against the local Runtime. It is used only to verify live user identity, repository permission and the current main SHA. It is not retained by Runtime or forwarded to Claude Code/Hub/Runner.
+请直接在本机 Runtime 使用合适的 GitHub 用户 Token。Token 仅用于核验实时用户身份、仓库权限和当前 `main` SHA；Runtime 不会留存或转发给 Claude Code、Hub 或 Runner。
 
-## Durable retry and response
+## 持久化重试与响应
 
-1. Authenticated task is saved encrypted in Runtime SQLite with a deterministic actor+requestId reference.
-2. Runtime invokes Hub with a stable idempotency key and metadata-only coding.patch dispatch.
-3. Runtime attaches dispatchId after Hub acknowledgement and returns taskRef/dispatchId/status/replayed only.
-4. A lost Hub response leaves a prepared task. Resubmit the SAME requestId and identical contents: the journal verifies the original digest and Hub deduplicates dispatch.
-5. Reusing a requestId with changed contents, a moved main SHA, denied repository or unapproved user fails closed.
-6. No automatic retry loop is added and no task is executed during submission.
+1. 已认证任务会使用确定性的操作者与 `requestId` 引用加密保存到 Runtime SQLite。
+2. Runtime 使用稳定幂等键和仅含元数据的 `coding.patch` 派发请求调用 Hub。
+3. Hub 确认后，Runtime 附加 `dispatchId`，响应仅包含 `taskRef`、`dispatchId`、`status` 和 `replayed`。
+4. Hub 响应丢失时，任务会保持为已准备状态。使用相同 `requestId` 和完全相同的内容重新提交：journal 会核验原始摘要，Hub 会对派发请求去重。
+5. 如果复用 `requestId` 但更改内容、`main` SHA 已变化、仓库权限不足或用户未获批准，操作会安全失败。
+6. 不会添加自动重试循环，也不会在提交时执行任务。
 
-The real local HTTP and SQLite regression tests are in tests/authorized-task-intake.test.js. Live GitHub token, Claude Code and GitHub PR E2E acceptance remain separate work.
+真实本地 HTTP 与 SQLite 回归测试位于 `tests/authorized-task-intake.test.js`。真实 GitHub Token、Claude Code 和 GitHub PR 端到端验收属于独立工作。
 
-Preparing Git worktrees and delivering a PR through Action Worker's existing identity and CI gate are later coding tasks; this local intake never bypasses them.
+准备 Git worktree 并通过 Action Worker 现有身份和 CI 门禁交付 PR 是后续编码任务；本地接入不会绕过这些流程。
 
-
-A completed and Hub-acknowledged task may be delivered by its original verified GitHub user through [Trusted GitHub PR delivery](GITHUB_PR_DELIVERY.md). The submission token is not persisted, and this does not bypass central governance.
+已完成且获得 Hub 确认的任务，可以由原始 GitHub 用户通过[可信 GitHub PR 交付](GITHUB_PR_DELIVERY.md)提交。提交 Token 不会持久化，且此流程不会绕过中央治理。

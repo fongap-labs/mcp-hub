@@ -169,6 +169,6 @@ npm run dev
 
 参考 [Action Worker 接入指南](https://github.com/fongap-labs/action-worker/blob/main/docs/05_INTEGRATION_GUIDE.md)。
 
-## TypeScript runtime (v0.1.0)
+## TypeScript 运行时（v0.1.0）
 
-The Cloudflare Worker runtime is implemented in strict TypeScript (`src/index.ts`). Wrangler builds the Worker directly; Node deployment scripts remain `.mjs`. The browser-facing `/admin/app.js` URL, OAuth endpoints, MCP tool identifiers, database schema and token formats are unchanged. Install dependencies with `npm install`, then run `npm run typecheck` and `npm test`; the centralized Action Worker CI runs both checks. The test runner uses the central Node.js 26.13.1 runtime to import `.ts` modules. See [migration notes](docs/TYPESCRIPT_MIGRATION.md).
+Cloudflare Worker 运行时使用严格模式的 TypeScript（`src/index.ts`）。Wrangler 直接构建 Worker；Node 部署脚本仍使用 `.mjs`。浏览器访问的 `/admin/app.js` 路径、OAuth 端点、MCP 工具标识符、数据库结构和令牌格式保持不变。管理后台、服务管理和 OAuth 授权页面支持 `zh-CN` 与 `en-US`，语言偏好保存在浏览器 Cookie 中。安装依赖后运行 `npm run typecheck` 和 `npm test`；Action Worker 中央 CI 会执行这两项检查。测试运行器使用中央 Node.js 26.13.1 环境导入 `.ts` 模块。详见 [迁移说明](docs/TYPESCRIPT_MIGRATION.md)。

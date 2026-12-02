@@ -1,10 +1,11 @@
 import type { Env, McpAuth } from './types.ts';
 import type { McpServer } from './gateway/registry.ts';
 import {baseOrigin,resourceForServer,serverForResource} from './gateway/registry.ts';
-import {renderOAuthForm,OAUTH_TITLE,OAUTH_DENIED_TITLE,OAUTH_DENIED_BODY} from './i18n/zh-CN.ts';
+import {getUiCopy,getUiLocale,returnPath} from './ui-locale.ts';
+import {renderLanguageSwitcher,renderOAuthForm} from './admin-render.ts';
 import {now,json,html,escapeHtml,randomId,sha,equals,cookie,originOk,form,bodyJson} from './util.ts';
 import {issueAuthorizationTokens,rotateRefreshToken,revokeOAuthToken,cleanOAuthGrants} from './tokens.ts';
-import {BRAND_NAME,BRAND_HEAD,BRAND_HEADER} from './brand.ts';
+import {BRAND_NAME,BRAND_HEAD,renderBrandHeader} from './brand.ts';
 import {verifyTotp} from './totp.ts';
 import {cloudflareMfaOnly} from './auth-mode.ts';
 import {accessIdentity} from './access.ts';
@@ -54,20 +55,21 @@ export async function registerClient(request: Request,env: Env): Promise<Respons
     .bind(clientId,body.client_name,JSON.stringify(body.redirect_uris),JSON.stringify(requestedGrants),now()).run();
   return json({client_id:clientId,client_name:body.client_name,redirect_uris:body.redirect_uris,grant_types:requestedGrants,response_types:['code'],token_endpoint_auth_method:'none'},201);
 }
-function errorPage(){return html('<!doctype html><meta charset="utf-8"><title>Invalid request</title><p>Authorization request rejected.</p>',400);}
-const page=(title: string,body: string)=>`<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${BRAND_HEAD}<title>${BRAND_NAME} · ${escapeHtml(title)}</title><link rel="stylesheet" href="/admin/app.css"><main>${BRAND_HEADER}<h2>${escapeHtml(title)}</h2>${body}</main></html>`;
+function errorPage(request: Request){const ui=getUiCopy(request),locale=getUiLocale(request);const switcher=renderLanguageSwitcher(ui,locale,returnPath(request),escapeHtml);return html(`<!doctype html><html lang="${locale}"><meta charset="utf-8"><title>${escapeHtml(ui.OAUTH_ERROR_TITLE)}</title><link rel="stylesheet" href="/admin/app.css"><main>${renderBrandHeader(ui.BRAND_NOTE)}${switcher}<h2>${escapeHtml(ui.OAUTH_ERROR_TITLE)}</h2>${ui.OAUTH_ERROR_BODY}</main></html>`,400);}
+const page=(request: Request,title: string,body: string)=>{const ui=getUiCopy(request),locale=getUiLocale(request);const switcher=renderLanguageSwitcher(ui,locale,returnPath(request),escapeHtml);return `<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${BRAND_HEAD}<title>${BRAND_NAME} · ${escapeHtml(title)}</title><link rel="stylesheet" href="/admin/app.css"><main><header>${renderBrandHeader(ui.BRAND_NOTE)}${switcher}</header><h2>${escapeHtml(title)}</h2>${body}</main></html>`;};
 export async function authorizeGet(request: Request,env: Env): Promise<Response> {
-  if(!(await rateLimit(env,request,'oauth-authorize',60)))return errorPage();
+  const ui=getUiCopy(request);
+  if(!(await rateLimit(env,request,'oauth-authorize',60)))return errorPage(request);
   const u=new URL(request.url);const p=u.searchParams;
   const clientId=p.get('client_id')||'';const redirectUri=p.get('redirect_uri')||'';
   const client=await env.MCP_DB.prepare('SELECT client_name,redirect_uris,approved,allowed_owners,allow_write,allowed_resources,allowed_tools,auth_version FROM oauth_clients WHERE client_id=?').bind(clientId).first();
-  if(!client || !JSON.parse(client.redirect_uris).includes(redirectUri) || !validRedirect(redirectUri)) return errorPage();
-  if(!client.approved) return html(page('客户端待批准', '<p>此 MCP 客户端尚未获得管理员批准。</p><p>请打开 <a href="/admin">管理后台</a>，在“授权 MCP 客户端”中批准该客户端，并选择对应的 GitHub Owner、Resource 和工具。保存后重新连接。</p>'),400);
+  if(!client || !JSON.parse(client.redirect_uris).includes(redirectUri) || !validRedirect(redirectUri)) return errorPage(request);
+  if(!client.approved) return html(page(request,ui.OAUTH_PENDING_TITLE,ui.OAUTH_PENDING_BODY),400);
   const state=p.get('state')||'';const codeChallenge=p.get('code_challenge')||'';
   const asked=(p.get('scope')||'mcp:read').trim().split(/\s+/);
   const requestedResource=p.get('resource') ?? '';
   const server=serverForResource(env,requestedResource);
-  if(p.get('response_type')!=='code'||state.length>1024||!b64urlRe.test(codeChallenge)||p.get('code_challenge_method')!=='S256'||!asked.includes('mcp:read')||asked.some(s=>!SCOPES.includes(s))||!server||!policyList(client.allowed_resources).includes(server.id)) return errorPage();
+  if(p.get('response_type')!=='code'||state.length>1024||!b64urlRe.test(codeChallenge)||p.get('code_challenge_method')!=='S256'||!asked.includes('mcp:read')||asked.some(s=>!SCOPES.includes(s))||!server||!policyList(client.allowed_resources).includes(server.id)) return errorPage(request);
   const bind=randomId(), id=randomId();
   await env.MCP_DB.prepare('INSERT INTO oauth_auth_requests(id_hash,cookie_hash,client_id,redirect_uri,resource,scope,state,code_challenge,expires_at,auth_version) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(await sha(id),await sha(bind),clientId,redirectUri,requestedResource,asked.join(' '),state,codeChallenge,now()+600,client.auth_version).run();
   const toolPrefix=encodeURIComponent(server.module.id)+':';
@@ -75,26 +77,27 @@ export async function authorizeGet(request: Request,env: Env): Promise<Response>
     if(!tool.startsWith(toolPrefix))return [];
     try{return [decodeURIComponent(tool.slice(toolPrefix.length))];}catch{return [];}
   });
-  const body=renderOAuthForm({escapeHtml,client,redirectUri,allowedOwners:JSON.parse(client.allowed_owners),id,allowWrite:asked.includes('mcp:write'),server,grantedTools,requireTotp:!cloudflareMfaOnly(env)});
-  return html(page(OAUTH_TITLE,body),200,{'Set-Cookie':`${BIND}=${bind}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`});
+  const body=renderOAuthForm(ui,{escapeHtml,client,redirectUri,allowedOwners:JSON.parse(client.allowed_owners),id,allowWrite:asked.includes('mcp:write'),server,grantedTools,requireTotp:!cloudflareMfaOnly(env)});
+  return html(page(request,ui.OAUTH_TITLE,body),200,{'Set-Cookie':`${BIND}=${bind}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`});
 }
 export async function authorizePost(request: Request,env: Env): Promise<Response> {
-  if(!originOk(request))return errorPage();
-  if(!(await rateLimit(env,request,'oauth-approval-attempt',15))) return errorPage();
-  let p;try{p=await form(request);}catch{return errorPage();}
-  const id=p.get('request_id')||''; if(!b64urlRe.test(id))return errorPage();
+  const ui=getUiCopy(request);
+  if(!originOk(request))return errorPage(request);
+  if(!(await rateLimit(env,request,'oauth-approval-attempt',15))) return errorPage(request);
+  let p;try{p=await form(request);}catch{return errorPage(request);}
+  const id=p.get('request_id')||''; if(!b64urlRe.test(id))return errorPage(request);
   const row=await env.MCP_DB.prepare('SELECT * FROM oauth_auth_requests WHERE id_hash=?').bind(await sha(id)).first();
-  if(!row||row.expires_at<=now()||!(await equals(row.cookie_hash,await sha(cookie(request,BIND)))))return errorPage();
+  if(!row||row.expires_at<=now()||!(await equals(row.cookie_hash,await sha(cookie(request,BIND)))))return errorPage(request);
   if(cloudflareMfaOnly(env)){
     // The index route also enforces Access; check again here to avoid a
     // direct-call bypass in any future route refactor.
-    if(!(await accessIdentity(request,env)))return html(page(OAUTH_DENIED_TITLE,OAUTH_DENIED_BODY),403);
+    if(!(await accessIdentity(request,env)))return html(page(request,ui.OAUTH_DENIED_TITLE,ui.OAUTH_DENIED_BODY),403);
   }else if(!(await verifyTotp(env,request,p.get('totp_code')||''))){
-    return html(page(OAUTH_DENIED_TITLE,OAUTH_DENIED_BODY),403);
+    return html(page(request,ui.OAUTH_DENIED_TITLE,ui.OAUTH_DENIED_BODY),403);
   }
-  const consumed=await env.MCP_DB.prepare('DELETE FROM oauth_auth_requests WHERE id_hash=? RETURNING id_hash').bind(await sha(id)).first(); if(!consumed)return errorPage();
+  const consumed=await env.MCP_DB.prepare('DELETE FROM oauth_auth_requests WHERE id_hash=? RETURNING id_hash').bind(await sha(id)).first(); if(!consumed)return errorPage(request);
   const scopes=['mcp:read']; const client=await env.MCP_DB.prepare('SELECT approved,allow_write,auth_version FROM oauth_clients WHERE client_id=?').bind(row.client_id).first();
-  if(!client?.approved||client.auth_version!==row.auth_version)return errorPage();
+  if(!client?.approved||client.auth_version!==row.auth_version)return errorPage(request);
   if(row.scope.split(' ').includes('mcp:write')&&client.allow_write===1&&p.get('allow_write')==='yes') scopes.push('mcp:write');
   const code=randomId();
   await env.MCP_DB.prepare('INSERT INTO oauth_codes(code_hash,client_id,redirect_uri,resource,scope,code_challenge,expires_at,auth_version) VALUES(?,?,?,?,?,?,?,?)').bind(await sha(code),row.client_id,row.redirect_uri,row.resource,scopes.join(' '),row.code_challenge,now()+90,client.auth_version).run();
