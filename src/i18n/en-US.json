@@ -121,7 +121,6 @@
     "delete": "Delete"
   },
   "SERVICE_DIRECTORY": {
-    "githubDescription": "The GitHub module is independently developed by Fongap Labs as a third-party gateway for managing multiple accounts and encrypted credentials; it is not the official GitHub MCP Server.",
     "genericDescription": "This MCP service module is registered and ready.",
     "titleSuffix": "MCP",
     "endpointPrefix": "Service endpoints: ",

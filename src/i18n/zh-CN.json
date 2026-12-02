@@ -121,7 +121,6 @@
     "delete": "删除"
   },
   "SERVICE_DIRECTORY": {
-    "githubDescription": "GitHub 模块由 Fongap Labs 独立开发，是用于管理多个账号和加密凭据的第三方网关，并非 GitHub 官方 MCP Server。",
     "genericDescription": "已注册的 MCP 服务模块。",
     "titleSuffix": "MCP",
     "endpointPrefix": "服务入口：",

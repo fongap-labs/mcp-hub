@@ -63,7 +63,7 @@ export function renderConnectionRow(copy: UiCopy,r: DbRow,escapeHtml: (value: un
 
 export function renderServiceDirectoryCard(copy: UiCopy,module: McpModule,escapeHtml: (value: unknown)=>string): string {
   const moduleName=module.id==='github'?copy.SERVICE_ADMIN_COPY.githubName:escapeHtml(module.id);
-  const description=module.id==='github'?copy.SERVICE_DIRECTORY.githubDescription:copy.SERVICE_DIRECTORY.genericDescription;
+  const description=copy.SERVICE_DIRECTORY.genericDescription;
   const endpoints=module.endpoints.map(endpoint=>'<code>'+escapeHtml(endpoint.path)+'</code>').join(copy.SERVICE_ADMIN_COPY.endpointSeparator);
   return `<article class="service-card"><h3>${moduleName} ${copy.SERVICE_DIRECTORY.titleSuffix}</h3><p>${escapeHtml(description)}</p><p class="muted">${copy.SERVICE_DIRECTORY.endpointPrefix}${endpoints}</p><a href="/admin/${encodeURIComponent(module.id)}">${copy.SERVICE_DIRECTORY.manage}</a></article>`;
 }
