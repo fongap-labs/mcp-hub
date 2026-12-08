@@ -13,7 +13,7 @@
   },
   "gitHubCli": "not authenticated; no GH_TOKEN -> branch pushed but PR cannot be created locally",
   "blockers": [
-    "gh 未认证且无 GH_TOKEN：分支 codex/mcp-hub-s00-baseline 与 codex/mcp-hub-s00-metadata 均已推送，但无法本地创建 PR，等待维护者通过 GitHub UI 创建",
+    "gh 未认证且无 GH_TOKEN：分支 codex/mcp-hub-s00-baseline、codex/mcp-hub-s00-metadata、codex/mcp-hub-s00-response-limits 均已推送，但无法本地创建 PR，等待维护者通过 GitHub UI 创建",
     "pnpm 11.28.5 本地不可用（PowerShell 执行策略），S01-06 受阻；可退化为 npm ci（现有 package-lock.json 唯一锁文件，不引入 pnpm-lock.yaml）",
     "Node v26.13.0 与中央基准 26.13.1 有补丁版本差异"
   ],
@@ -22,8 +22,8 @@
     "completed": 0,
     "verified": 0,
     "inProgress": 0,
-    "blocked": 3,
-    "pending": 135,
+    "blocked": 4,
+    "pending": 134,
     "regression": 0
   },
   "tasks": [
@@ -142,17 +142,23 @@
       "stageId": "S00",
       "objective": "实现请求及响应流式容量限制",
       "dependencies": [],
-      "status": "pending",
+      "status": "blocked",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "8138dcb",
+      "branch": "codex/mcp-hub-s00-response-limits",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "请求侧 64KB 限制已存在（router.ts Content-Length + body 长度检查）",
+        "响应侧新增 64KB 上限：单次工具调用返回超大负载返回 413 并携带 MCP 错误码 -32003",
+        "验证：tsc 0 错误；node --test 40/40（含 processMcp 直接单元测试覆盖超大工具结果拒绝）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
-      "blockers": [],
+      "blockers": [
+        "无法创建 PR：gh 未认证且无 GH_TOKEN；分支 codex/mcp-hub-s00-response-limits 已推送（8138dcb），等待维护者创建 PR（建议 base 为 codex/mcp-hub-s00-baseline）"
+      ],
       "nextAction": "审计现有 64KB 限制，补足流式容量限制"
     },
     {

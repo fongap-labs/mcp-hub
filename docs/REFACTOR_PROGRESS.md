@@ -6,13 +6,12 @@
 - pnpm 11.28.5 本地不可用（PowerShell 执行策略），S01-06 受阻；可退化为 npm ci（现有 package-lock.json 唯一锁文件，不引入 pnpm-lock.yaml）
 - Node v26.13.0 与中央基准 26.13.1 有补丁版本差异
 ## 进度汇总
-- 总计: 138  | 已完成: 0  | 已验证: 0  | 进行中: 0  | 受阻: 3  | 待执行: 135  | 回归: 0
+- 总计: 138  | 已完成: 0  | 已验证: 0  | 进行中: 0  | 受阻: 4  | 待执行: 134  | 回归: 0
 ## 已完成
 (无 — 已完成定义要求实现已进入 main 并通过验收)
 ## 待执行
 - [ ] S00-03 建立固定性能测试数据集
 - [ ] S00-04 统一工具 Schema 运行时校验
-- [ ] S00-06 实现请求及响应流式容量限制
 - [ ] S00-07 修复 OAuth 签发、刷新、撤销的原子性风险
 - [ ] S00-08 修复审批过期及权限变化风险
 - [ ] S00-09 完善凭据脱敏
@@ -72,6 +71,7 @@
 
 ... 及 76 个其余任务（详见 progress.json）
 ## 受阻任务
+- S00-06: 无法创建 PR：gh 未认证且无 GH_TOKEN；分支 codex/mcp-hub-s00-response-limits 已推送（8138dcb，堆叠于 s00-baseline），等待维护者创建 PR
 - S00-05: 无法创建 PR：gh 未认证且无 GH_TOKEN；分支 codex/mcp-hub-s00-metadata 已推送（eb2b5b51534c6672cfda94d7b08fb29062d545bf，堆叠于 s00-baseline），等待维护者创建 PR
 - S00-01: 无法创建 PR：gh 未认证且无 GH_TOKEN；审计与台账已推送至 origin/codex/mcp-hub-s00-baseline，等待维护者创建 PR 至 main
 - S00-02: 无法创建 PR：gh 未认证且无 GH_TOKEN；修复代码已推送至 origin/codex/mcp-hub-s00-baseline，等待维护者发起 PR 至 main
