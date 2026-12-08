@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 修复: 受保护资源元数据的 scopes_supported 与授权服务器元数据统一声明 mcp:read 与 mcp:write，客户端经发现流程可请求已实现的完整权限集合；新增元数据一致性回归断言。
+
 - 维护: 建立重构任务台账 `docs/REFACTOR_PROGRESS.md` 与机器可读状态 `docs/refactor/progress.json`，记录 138 项任务、基线证据与当前阻塞。
 
 - 修复: 运行时密钥暂存路径改用平台绝对路径判定，Windows 本地测试基线可复现；相对路径仍被拒绝并新增回归断言，Linux 生产部署行为不变。

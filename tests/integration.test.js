@@ -113,6 +113,16 @@ test('E2E: admin adds encrypted GitHub connection, approves client, OAuth PKCE, 
     const githubMetadata=await worker.fetch(req('/.well-known/oauth-protected-resource/github'),env);
     assert.equal((await rootMetadata.json()).resource,origin);
     assert.equal((await githubMetadata.json()).resource,origin+'/github');
+    // OAuth resource metadata and authorization server metadata must advertise
+    // the same supported scopes; clients discover scopes via the resource
+    // endpoint and would otherwise never request mcp:write.
+    const rootScopes=await (await worker.fetch(req('/.well-known/oauth-protected-resource'),env)).json();
+    const githubScopes=await (await worker.fetch(req('/.well-known/oauth-protected-resource/github'),env)).json();
+    const asScopes=await (await worker.fetch(req('/.well-known/oauth-authorization-server'),env)).json();
+    assert.deepEqual(rootScopes.scopes_supported,['mcp:read','mcp:write']);
+    assert.deepEqual(githubScopes.scopes_supported,['mcp:read','mcp:write']);
+    assert.deepEqual(asScopes.scopes_supported,['mcp:read','mcp:write']);
+    assert.deepEqual(asScopes.grant_types_supported,['authorization_code','refresh_token']);
     // A second authorization code must bind to the GitHub resource; it cannot reuse the default token.
     const githubQuery=new URLSearchParams(query);
     githubQuery.set('resource',origin+'/github');

@@ -22,7 +22,7 @@ function policyList(value: unknown): string[] {
     return Array.isArray(parsed)?parsed.filter((item):item is string=>typeof item==='string'):[];
   } catch { return []; }
 }
-export function protectedMetadata(env: Env, server: McpServer) {return json({resource:resource(env,server),authorization_servers:[baseOrigin(env)],scopes_supported:['mcp:read']});}
+export function protectedMetadata(env: Env, server: McpServer) {return json({resource:resource(env,server),authorization_servers:[baseOrigin(env)],scopes_supported:SCOPES});}
 export function serverMetadata(env: Env) {const base=baseOrigin(env);return json({issuer:base,authorization_endpoint:base+'/authorize',token_endpoint:base+'/oauth/token',registration_endpoint:base+'/oauth/register',revocation_endpoint:base+'/oauth/revoke',response_types_supported:['code'],grant_types_supported:['authorization_code','refresh_token'],token_endpoint_auth_methods_supported:['none'],code_challenge_methods_supported:['S256'],scopes_supported:SCOPES});}
 export function challenge(env: Env, server: McpServer) {return json({error:'Authentication required'},401,{'WWW-Authenticate':'Bearer resource_metadata="'+baseOrigin(env)+server.metadataPath+'", scope="mcp:read"'});}
 function validRedirect(value: unknown): value is string {
