@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 维护: 建立重构任务台账 `docs/REFACTOR_PROGRESS.md` 与机器可读状态 `docs/refactor/progress.json`，记录 138 项任务、基线证据与当前阻塞。
+
 - 修复: 运行时密钥暂存路径改用平台绝对路径判定，Windows 本地测试基线可复现；相对路径仍被拒绝并新增回归断言，Linux 生产部署行为不变。
 
 - 维护: 将通用智能体规范移至 Action Worker 中央政策，根目录保留短入口，并将仓库专属规则集中到 AGENT_CONTEXT.md。
