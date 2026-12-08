@@ -13,7 +13,7 @@
   },
   "gitHubCli": "not authenticated; no GH_TOKEN -> branch pushed but PR cannot be created locally",
   "blockers": [
-    "gh 未认证且无 GH_TOKEN：分支 codex/mcp-hub-s00-baseline 已推送，但无法本地创建 PR，等待维护者通过 GitHub UI 创建 PR 至 main",
+    "gh 未认证且无 GH_TOKEN：分支 codex/mcp-hub-s00-baseline 与 codex/mcp-hub-s00-metadata 均已推送，但无法本地创建 PR，等待维护者通过 GitHub UI 创建",
     "pnpm 11.28.5 本地不可用（PowerShell 执行策略），S01-06 受阻；可退化为 npm ci（现有 package-lock.json 唯一锁文件，不引入 pnpm-lock.yaml）",
     "Node v26.13.0 与中央基准 26.13.1 有补丁版本差异"
   ],
@@ -22,8 +22,8 @@
     "completed": 0,
     "verified": 0,
     "inProgress": 0,
-    "blocked": 2,
-    "pending": 136,
+    "blocked": 3,
+    "pending": 135,
     "regression": 0
   },
   "tasks": [
@@ -116,18 +116,26 @@
       "stageId": "S00",
       "objective": "检查 MCP 协议声明与实际能力一致性",
       "dependencies": [],
-      "status": "pending",
+      "status": "blocked",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "eb2b5b51534c6672cfda94d7b08fb29062d545bf",
+      "branch": "codex/mcp-hub-s00-metadata",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "审计结论：initialize capabilities {tools:{listChanged:false}} 与实现一致；serverMetadata 声明的 refresh_token 授权由 tokens.ts 实际支撑；README 声明的 Streamable HTTP 子集与 router.ts 一致",
+        "发现不一致：protectedMetadata 硬编码 scopes_supported=['mcp:read']，与 serverMetadata 的 SCOPES（mcp:read + mcp:write）分歧；客户端经 RFC 9728 发现流程永远无法请求 mcp:write",
+        "修复后：tsc 0 错误；node --test 39/39（含新增资源与授权服务器元数据 scope/grant 一致性断言）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
-      "knownRisks": [],
-      "blockers": [],
-      "nextAction": "对比 .well-known/oauth-authorization-server 声明与 Streamable HTTP 子集实现"
+      "knownRisks": [
+        "分支堆叠于 codex/mcp-hub-s00-baseline（包含 S00-02 路径修复）；合并顺序需先 baseline 后 metadata"
+      ],
+      "blockers": [
+        "无法创建 PR：gh 未认证且无 GH_TOKEN；分支 codex/mcp-hub-s00-metadata 已推送（eb2b5b51534c6672cfda94d7b08fb29062d545bf），等待维护者创建 PR（建议 base 为 codex/mcp-hub-s00-baseline 或先合并 baseline 后改 base 为 main）"
+      ],
+      "nextAction": "维护者创建并合并 PR 后核对 main；随后推进 S00-06 流式容量限制审计"
     },
     {
       "taskId": "S00-06",
