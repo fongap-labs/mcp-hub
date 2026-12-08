@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 // Only the centrally authorized GitHub Actions Secrets reach this deployment.
@@ -63,7 +63,7 @@ export function selectRuntimeSecrets(env) {
 }
 
 export function writeRuntimeSecretsFile(filename, env) {
-  if (!filename || !filename.startsWith('/')) throw new Error('A trusted absolute temporary path is required');
+  if (typeof filename !== 'string' || !isAbsolute(filename)) throw new Error('A trusted absolute temporary path is required');
   const secrets = selectRuntimeSecrets(env);
   writeFileSync(filename, JSON.stringify(secrets), { flag: 'wx', mode: 0o600 });
   return Object.keys(secrets).length;

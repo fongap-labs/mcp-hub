@@ -184,6 +184,7 @@ test('GitHub runtime Secret bundle is minimal, validated and never prints values
     assert.deepEqual(JSON.parse(readFileSync(file,'utf8')),{MCP_TOTP_SECRET:secret});
     if(process.platform!=='win32')assert.equal(statSync(file).mode&0o077,0);
     assert.throws(()=>writeRuntimeSecretsFile(file,base),/EEXIST/);
+    assert.throws(()=>writeRuntimeSecretsFile('relative-worker-secrets.json',base),/absolute/);
   }finally{rmSync(temp,{recursive:true,force:true})}
 });
 test('central deploy removes credentials from npm child processes',async()=>{
