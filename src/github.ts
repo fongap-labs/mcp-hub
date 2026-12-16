@@ -10,7 +10,7 @@ import type {NetworkPort} from './core/ports.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
-export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | 'workflow_runs' | 'workflow_jobs';
+export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | 'workflow_runs' | 'workflow_jobs' | 'rulesets' | 'ruleset' | 'branch_protection';
 export interface GitHubPathArgs {
   owner: string;
   repo?: string;
@@ -41,6 +41,9 @@ export function githubPath({owner,repo,kind,number,runId,path,ref,base,head,stat
   if(kind==='check_runs') return basePath+'/commits/'+encodeRef(ref)+'/check-runs?per_page=100';
   if(kind==='workflow_runs') return basePath+'/actions/runs?per_page=50';
   if(kind==='workflow_jobs') {if(!Number.isSafeInteger(runId)||!runId||runId<1) throw new PublicError('Invalid workflow run id'); return basePath+'/actions/runs/'+runId+'/jobs?per_page=100';}
+  if(kind==='rulesets') return basePath+'/rulesets?per_page=50';
+  if(kind==='ruleset') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid ruleset id'); return basePath+'/rulesets/'+number;}
+  if(kind==='branch_protection') return basePath+'/branches/'+encodeRef(ref)+'/protection';
   if(kind==='issues') return basePath+'/issues?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
   if(kind==='issue') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid issue number'); return basePath+'/issues/'+number;}
   if(kind==='pulls') return basePath+'/pulls?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
@@ -98,6 +101,25 @@ export function summarize(kind: GitHubKind, data: unknown): unknown {
   if(kind==='issues') return (Array.isArray(data)?data:[]).filter(v=>!field(v,'pull_request')).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),updated_at:field(v,'updated_at')}));
   if(kind==='pull') return {number:field(data,'number'),title:field(data,'title'),state:field(data,'state'),merged:field(data,'merged'),body:field(data,'body'),html_url:field(data,'html_url'),base:field(field(data,'base'),'ref'),head:field(field(data,'head'),'ref'),updated_at:field(data,'updated_at')};
   if(kind==='pulls') return (Array.isArray(data)?data:[]).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),base:field(field(v,'base'),'ref'),head:field(field(v,'head'),'ref'),updated_at:field(v,'updated_at')}));
+  if(kind==='rulesets') {
+    return (Array.isArray(data)?data:[]).slice(0,100).map((v: unknown)=>({
+      id:field(v,'id'),name:field(v,'name'),target:field(v,'target'),enforcement:field(v,'enforcement'),updated_at:field(v,'updated_at'),
+    }));
+  }
+  if(kind==='ruleset') {
+    const rules=field(data,'rules');
+    return {id:field(data,'id'),name:field(data,'name'),target:field(data,'target'),enforcement:field(data,'enforcement'),
+      conditions:field(data,'conditions'),rule_count:(Array.isArray(rules)?rules:[]).length,
+      rules:(Array.isArray(rules)?rules:[]).map((v: unknown)=>field(v,'type'))};
+  }
+  if(kind==='branch_protection') {
+    const checks=field(data,'required_status_checks'), reviews=field(data,'required_pull_request_reviews');
+    const enabled=(value: unknown): unknown=>field(value,'enabled');
+    return {required_status_checks:checks?{strict:field(checks,'strict'),contexts:field(checks,'contexts')}:null,
+      required_pull_request_reviews:reviews?{required_approving_review_count:field(reviews,'required_approving_review_count')}:null,
+      enforce_admins:enabled(field(data,'enforce_admins')),allow_force_pushes:enabled(field(data,'allow_force_pushes')),
+      allow_deletions:enabled(field(data,'allow_deletions')),required_conversation_resolution:enabled(field(data,'required_conversation_resolution'))};
+  }
   if(kind==='workflow_runs') {
     const runs=field(data,'workflow_runs');
     return {total_count:field(data,'total_count'),

@@ -15,6 +15,10 @@ test('branch, commit and compare paths are fixed to the GitHub API', () => {
   assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'pull_files', number: 7 }), '/repos/acme/demo/pulls/7/files?per_page=100');
   assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'pull_files', number: 0 }), PublicError);
   assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'check_runs', ref: 'main' }), '/repos/acme/demo/commits/main/check-runs?per_page=100');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'rulesets' }), '/repos/acme/demo/rulesets?per_page=50');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'ruleset', number: 5 }), '/repos/acme/demo/rulesets/5');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'branch_protection', ref: 'main' }), '/repos/acme/demo/branches/main/protection');
+  assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'ruleset', number: 0 }), PublicError);
 });
 
 test('branch, commit and compare summaries are bounded and structured', () => {
@@ -68,6 +72,25 @@ test('branch, commit and compare summaries are bounded and structured', () => {
   });
   assert.deepEqual(workflow.jobs[0].failed_steps, ['test']);
   assert.ok(!JSON.stringify(workflow).includes('SECRET'), 'Runner logs are never returned');
+  const rulesets = summarize('rulesets', [{ id: 1, name: 'main', target: 'branch', enforcement: 'active', bypass_actors: ['SECRET'], updated_at: 'x' }]);
+  assert.deepEqual(rulesets[0], { id: 1, name: 'main', target: 'branch', enforcement: 'active', updated_at: 'x' });
+  const ruleset = summarize('ruleset', {
+    id: 1, name: 'main', target: 'branch', enforcement: 'active',
+    conditions: { ref_name: { include: ['~DEFAULT_BRANCH'] } },
+    rules: [{ type: 'deletion' }, { type: 'non_fast_forward' }], bypass_actors: ['SECRET'],
+  });
+  assert.equal(ruleset.rule_count, 2);
+  assert.deepEqual(ruleset.rules, ['deletion', 'non_fast_forward']);
+  assert.ok(!JSON.stringify(ruleset).includes('SECRET'), 'Bypass actors are never returned');
+  const protection = summarize('branch_protection', {
+    required_status_checks: { strict: true, contexts: ['ci'] },
+    required_pull_request_reviews: { required_approving_review_count: 1 },
+    enforce_admins: { enabled: true }, allow_force_pushes: { enabled: false },
+    allow_deletions: { enabled: false }, required_conversation_resolution: { enabled: true },
+  });
+  assert.equal(protection.required_status_checks.strict, true);
+  assert.equal(protection.enforce_admins, true);
+  assert.equal(protection.allow_force_pushes, false);
 });
 
 test('action tool wiring forwards refs and run ids to the fixed API path', async () => {
