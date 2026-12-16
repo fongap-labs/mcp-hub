@@ -24,6 +24,8 @@ export interface WorkflowLimits {
   maxSteps?: number;
   maxParallel?: number;
   timeoutMs?: number;
+  /** Maximum serialized size of one retained step value. */
+  maxOutputBytes?: number;
 }
 
 export interface WorkflowDefinition {
@@ -62,6 +64,7 @@ export const DEFAULT_WORKFLOW_LIMITS: Readonly<Required<WorkflowLimits>> = Objec
   maxSteps: 50,
   maxParallel: 4,
   timeoutMs: 60000,
+  maxOutputBytes: 65536,
 });
 
 export class WorkflowDefinitionError extends Error {
@@ -133,6 +136,7 @@ export async function runWorkflow(
     maxSteps: bounded(declared.maxSteps, DEFAULT_WORKFLOW_LIMITS.maxSteps, 1, 100, 'max_steps'),
     maxParallel: bounded(declared.maxParallel, DEFAULT_WORKFLOW_LIMITS.maxParallel, 1, 8, 'max_parallel'),
     timeoutMs: bounded(declared.timeoutMs, DEFAULT_WORKFLOW_LIMITS.timeoutMs, 1, 600000, 'timeout'),
+    maxOutputBytes: bounded(declared.maxOutputBytes, DEFAULT_WORKFLOW_LIMITS.maxOutputBytes, 1, 1048576, 'max_output_bytes'),
   };
   const steps = validate(definition, limits);
   const now = context.now ?? Date.now;
@@ -160,6 +164,10 @@ export async function runWorkflow(
           if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid_projection');
           const source = value as Record<string, unknown>;
           value = Object.fromEntries(step.select.map(key => [key, source[key]]));
+        }
+        const serialized = JSON.stringify(value);
+        if (serialized !== undefined && new TextEncoder().encode(serialized).byteLength > limits.maxOutputBytes) {
+          throw new Error('output_too_large');
         }
         return { id: step.id, status: 'completed' as const, value };
       } catch (error) {
