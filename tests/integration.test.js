@@ -1,39 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {webcrypto} from 'node:crypto';
-import {DatabaseSync} from 'node:sqlite';
 import worker from '../src/index.ts';
 import {getSession} from '../src/admin.ts';
 import {ingestionPublicJwk} from '../src/crypto.ts';
 import {sha,b64} from '../src/util.ts';
 import {totpAt} from '../src/totp.ts';
 import {accessFixture,accessIssuer,accessAud} from './helpers/access.js';
+import {openDatabase} from './helpers/database.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
-function d1(){
-  const sqlite=new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8'));
-  sqlite.exec(readFileSync(new URL('../migrations/0002_refresh_token_rotation.sql',import.meta.url),'utf8'));
-  sqlite.exec(readFileSync(new URL('../migrations/0003_resource_tool_policy.sql',import.meta.url),'utf8'));
-  sqlite.exec(readFileSync(new URL('../migrations/0003_runner_registry_leases.sql',import.meta.url),'utf8'));
-  sqlite.exec(readFileSync(new URL('../migrations/0005_admin_totp.sql',import.meta.url),'utf8'));
-  const db={
-    prepare(sql){
-      return {
-        bind(...args){
-          const stmt=()=>sqlite.prepare(sql);
-          return {
-            async first(){return stmt().get(...args)||null;},
-            async all(){return {results:stmt().all(...args)};},
-            async run(){return stmt().run(...args);}
-          };
-        }
-      };
-    }
-  };
-  return {db,sqlite};
-}
+const {db,sqlite}=openDatabase();
 async function hybrid(token,publicJwk){
   const rsa=await crypto.subtle.importKey('jwk',publicJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
   const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
@@ -48,7 +25,6 @@ const req=(path,method='GET',body=null,headers={})=>new Request(origin+path,{met
 const post=(path,body,cookie,csrf)=>req(path,'POST',JSON.stringify(body),{'Content-Type':'application/json',Origin:origin,Cookie:cookie||'','X-CSRF-Token':csrf||''});
 
 test('E2E: admin adds encrypted GitHub connection, approves client, OAuth PKCE, routes owner, revokes client',async()=>{
-  const {db,sqlite}=d1();
   const rsa=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
   const secret=['github','pat','TEST_ONLY_CREDENTIAL_NEVER_ISSUED_BY_GITHUB_123456'].join('_');
   const auth=await accessFixture();accessAssertion=auth.assertion;
@@ -100,8 +76,13 @@ test('E2E: admin adds encrypted GitHub connection, approves client, OAuth PKCE, 
     const redirect=new URL(accepted.headers.get('Location'));
     assert.equal(redirect.searchParams.get('state'),'test_state');
     const tokenForm=new URLSearchParams({grant_type:'authorization_code',code:redirect.searchParams.get('code'),redirect_uri:'http://127.0.0.1:1234/callback',client_id,code_verifier:verifier,resource:origin});
-    const token=await worker.fetch(req('/oauth/token','POST',tokenForm.toString(),{'Content-Type':'application/x-www-form-urlencoded'}),env);
-    assert.equal(token.status,200,await token.clone().text());
+    // Redeeming the same code concurrently must produce exactly one token set.
+    const [tokenRaceA,tokenRaceB]=await Promise.all([
+      worker.fetch(req('/oauth/token','POST',tokenForm.toString(),{'Content-Type':'application/x-www-form-urlencoded'}),env),
+      worker.fetch(req('/oauth/token','POST',tokenForm.toString(),{'Content-Type':'application/x-www-form-urlencoded'}),env),
+    ]);
+    assert.deepEqual([tokenRaceA.status,tokenRaceB.status].sort(),[200,400],'One-time code must have exactly one winner');
+    const token=tokenRaceA.status===200?tokenRaceA:tokenRaceB;
     const {access_token,expires_in}=await token.json();assert.equal(expires_in,900);assert.ok(!access_token.includes(secret));
     const repeat=await worker.fetch(req('/oauth/token','POST',tokenForm.toString(),{'Content-Type':'application/x-www-form-urlencoded'}),env);assert.equal(repeat.status,400);
     const headers={Authorization:'Bearer '+access_token,'Content-Type':'application/json'};
@@ -158,13 +139,27 @@ test('E2E: admin adds encrypted GitHub connection, approves client, OAuth PKCE, 
     const create=await worker.fetch(req('/','POST',JSON.stringify({jsonrpc:'2.0',id:5,method:'tools/call',params:{name:'github_create_issue',arguments:{owner:'acme',repo:'demo',title:'Test issue',body:'Reviewed by human'}}}),headers),env);
     const queued=JSON.parse((await create.json()).result.content[0].text);
     assert.equal(queued.status,'pending');assert.equal(remoteCount,3,'Queueing must NEVER perform a GitHub write');
-    const approvedWrite=await worker.fetch(post('/admin/api/operation',{id:queued.request_id,action:'approve'},cookie,session.csrf),env);
-    assert.equal(approvedWrite.status,200,await approvedWrite.clone().text());assert.equal(remoteCount,4);
+    // Two concurrent approvals: exactly one may claim and execute the write.
+    const [approvalA,approvalB]=await Promise.all([
+      worker.fetch(post('/admin/api/operation',{id:queued.request_id,action:'approve'},cookie,session.csrf),env),
+      worker.fetch(post('/admin/api/operation',{id:queued.request_id,action:'approve'},cookie,session.csrf),env),
+    ]);
+    assert.deepEqual([approvalA.status,approvalB.status].sort(),[200,409],'Approval must be single-winner');
+    assert.equal(remoteCount,4);
     const poll=await worker.fetch(req('/','POST',JSON.stringify({jsonrpc:'2.0',id:6,method:'tools/call',params:{name:'github_operation_status',arguments:{request_id:queued.request_id}}}),headers),env);
     assert.equal(JSON.parse((await poll.json()).result.content[0].text).status,'approved');
     const secondApproval=await worker.fetch(post('/admin/api/operation',{id:queued.request_id,action:'approve'},cookie,session.csrf),env);
     assert.equal(secondApproval.status,409,'One-time approval cannot repeat a write');
     assert.equal(remoteCount,4);
+    // A permission change after queueing invalidates the approval binding.
+    const createStale=await worker.fetch(req('/','POST',JSON.stringify({jsonrpc:'2.0',id:7,method:'tools/call',params:{name:'github_create_issue',arguments:{owner:'acme',repo:'demo',title:'Stale request',body:'Must not execute'}}}),headers),env);
+    const stale=JSON.parse((await createStale.json()).result.content[0].text);
+    sqlite.prepare('UPDATE oauth_clients SET auth_version=auth_version+1 WHERE client_id=?').run(client_id);
+    const staleApproval=await worker.fetch(post('/admin/api/operation',{id:stale.request_id,action:'approve'},cookie,session.csrf),env);
+    assert.equal(staleApproval.status,409,'Changed authorization must invalidate a queued approval');
+    assert.equal(remoteCount,4,'Invalidated approval must never reach GitHub');
+    const deniedRow=sqlite.prepare('SELECT status FROM approval_requests WHERE id=?').get(stale.request_id);
+    assert.equal(deniedRow.status,'denied');
     const revoke=await worker.fetch(post('/admin/api/client-approval',{clientId:client_id,approved:false},cookie,session.csrf),env);assert.equal(revoke.status,200);
     const forbidden=await worker.fetch(getRepo('Acme',4),env);assert.equal(forbidden.status,401);
     assert.equal(remoteCount,4);

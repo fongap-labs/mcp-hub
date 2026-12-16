@@ -10,6 +10,7 @@ import {protectedMetadata,serverMetadata,registerClient,authorizeGet,authorizePo
 import {adminRoute,adminPage} from './admin.ts';
 import {serverForPath,serverForMetadata,moduleForAdminPath} from './gateway/registry.ts';
 import {processMcp} from './gateway/router.ts';
+import {logFailure} from './observability.ts';
 import {heartbeatRunner,registerRunner} from './control/runner-registry.ts';
 import {acceptRunnerDispatch,cancelDispatch,consumeDispatchQueue,createDispatch,getDispatchStatus,maintainDispatches,
   nextRunnerDispatch,reconcileDispatch,renewRunnerDispatch,rejectRunnerDispatch,reportRunnerQuota} from './control/dispatch.ts';
@@ -82,8 +83,10 @@ export default {
         return processMcp(request,env,auth,mcpServer);
       }
       return json({error:'Not found'},404);
-    } catch {
-      // Do not log or return thrown errors. Raw exceptions can contain sensitive data.
+    } catch (error) {
+      // Raw exceptions can contain sensitive data; the logger redacts and
+      // bounds the message before it reaches the platform log stream.
+      logFailure('http', error);
       return json({error:'Internal error'},500);
     }
   },
@@ -91,7 +94,7 @@ export default {
     await consumeDispatchQueue(batch,env);
   },
   async scheduled(event: {cron?:string},env: Env): Promise<void> {
-    if(event.cron==='* * * * *') { try{await maintainDispatches(env);}catch{/* D1 outbox retries on the next tick. */} }
-    if(event.cron==='0 4 * * *'||!event.cron) { try{await cleanExpired(env);}catch{/* No credentials or raw errors in logs. */} }
+    if(event.cron==='* * * * *') { try{await maintainDispatches(env);}catch(error){logFailure('scheduled:dispatch-maintenance',error);} }
+    if(event.cron==='0 4 * * *'||!event.cron) { try{await cleanExpired(env);}catch(error){logFailure('scheduled:cleanup',error);} }
   }
 };

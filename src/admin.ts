@@ -14,6 +14,7 @@ import {renderAdminDocument,renderAdminLogin,renderClientRow,renderConnectionRow
 import type {McpModule} from './gateway/types.ts';
 import {adminProvisionRunner,adminRevokeRunner,listRunners} from './control/runner-registry.ts';
 import {MCP_MODULES,MCP_SERVERS,toolPolicyId} from './gateway/registry.ts';
+import {APPROVAL_POLICY_VERSION,GITHUB_CREATE_ISSUE_TOOL,approvalArgumentsDigest} from './approval.ts';
 
 const COOKIE='__Host-gmcp-admin';
 const locked=(request: Request,errorMessage='',status=200)=>{
@@ -23,7 +24,7 @@ const locked=(request: Request,errorMessage='',status=200)=>{
 };
 function policyCatalog(env: Env) {
   const catalogEnv: Env={...env,GMC_WRITE_MODE:'approval',GMC_CONTENT_MODE:'enabled'};
-  const policyAuth: McpAuth={clientId:'admin-catalog',scopes:['mcp:read','mcp:write'],allowedOwners:[],allowedResources:[],allowedTools:[]};
+  const policyAuth: McpAuth={clientId:'admin-catalog',scopes:['mcp:read','mcp:write'],allowedOwners:[],allowedResources:[],allowedTools:[],authVersion:0};
   return MCP_MODULES.map(module=>({
     id:module.id,
     description:module.description,
@@ -90,7 +91,7 @@ export async function adminPage(request: Request,env: Env,service?: McpModule): 
   const clients=(await env.MCP_DB.prepare('SELECT client_id,client_name,redirect_uris,approved,allowed_owners,allow_write,allowed_resources,allowed_tools FROM oauth_clients ORDER BY created_at DESC LIMIT 100').all()).results||[];
   const catalog=policyCatalog(env);
   const clientRows=clients.map(c=>renderClientRow(ui,c,escapeHtml,catalog)).join('');
-  const pending=(await env.MCP_DB.prepare("SELECT id,client_id,owner,repo,title,body,expires_at FROM approval_requests WHERE status='pending' AND expires_at>? ORDER BY created_at ASC LIMIT 50").bind(now()).all()).results||[];
+  const pending=(await env.MCP_DB.prepare("SELECT id,client_id,owner,repo,title,body,expires_at,status,created_at FROM approval_requests WHERE (status='pending' AND expires_at>?) OR status='processing' ORDER BY created_at ASC LIMIT 50").bind(now()).all()).results||[];
   const pendingRows=pending.map(r=>renderPendingRow(ui,r,escapeHtml)).join('');
   const runnerRows=(await listRunners(env)).map(r=>renderRunnerRow(ui,r,escapeHtml)).join('');
   const serviceCards=MCP_MODULES.map(module=>renderServiceDirectoryCard(ui,module,escapeHtml)).join('');
@@ -207,28 +208,54 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
     let data;try{data=await bodyJson(request,2048);}catch{return json({error:'Invalid request'},400);}
     if(typeof data.id!=='string'||!/^[a-zA-Z0-9_-]{43}$/.test(data.id)||typeof data.action!=='string'||!['approve','deny'].includes(data.action))return json({error:'Invalid operation'},400);
     if(data.action==='deny'){
-      const row=await env.MCP_DB.prepare("UPDATE approval_requests SET status='denied' WHERE id=? AND status='pending' RETURNING id").bind(data.id).first();
+      const row=await env.MCP_DB.prepare("UPDATE approval_requests SET status='denied', reviewed_at=? WHERE id=? AND status='pending' RETURNING id").bind(now(),data.id).first();
       return row?json({ok:true,status:'denied'}):json({error:'Request already handled'},409);
     }
     if(env.GMC_WRITE_MODE!=='approval')return json({error:'Write operations disabled in Worker configuration'},403);
-    const req=await env.MCP_DB.prepare("SELECT r.* FROM approval_requests r JOIN oauth_clients c ON r.client_id=c.client_id WHERE r.id=? AND r.status='pending' AND r.expires_at>? AND c.approved=1 AND c.allow_write=1").bind(data.id,now()).first();
+    const req=await env.MCP_DB.prepare("SELECT r.*, c.allowed_owners AS client_allowed_owners, c.allowed_tools AS client_allowed_tools, c.auth_version AS client_current_auth_version FROM approval_requests r JOIN oauth_clients c ON r.client_id=c.client_id WHERE r.id=? AND r.status='pending' AND r.expires_at>? AND c.approved=1 AND c.allow_write=1").bind(data.id,now()).first();
     if(!req)return json({error:'Request not eligible for approval'},409);
-    const client=await env.MCP_DB.prepare('SELECT allowed_owners FROM oauth_clients WHERE client_id=?').bind(req.client_id).first();
-    if(!client||!JSON.parse(client.allowed_owners).includes(req.owner))return json({error:'Client lost owner permission'},403);
+    const digest=await approvalArgumentsDigest({toolId:String(req.tool_id||''),owner:req.owner,repo:req.repo,title:req.title,body:req.body});
+    const bindingValid=req.tool_id===GITHUB_CREATE_ISSUE_TOOL&&req.policy_version===APPROVAL_POLICY_VERSION&&
+      req.client_auth_version===req.client_current_auth_version&&
+      JSON.parse(String(req.client_allowed_owners)).includes(req.owner)&&
+      JSON.parse(String(req.client_allowed_tools)).includes(String(req.tool_id))&&
+      digest===req.arguments_digest;
+    if(!bindingValid){
+      // A permission, policy or argument change invalidates the request. It is
+      // never executed and never silently rebound to the new authorization.
+      await env.MCP_DB.prepare("UPDATE approval_requests SET status='denied', reviewed_at=?, result_json=? WHERE id=? AND status='pending'").bind(now(),JSON.stringify({reason:'binding_invalidated'}),data.id).run();
+      return json({error:'Approval binding is no longer valid'},409);
+    }
     const claimed=await env.MCP_DB.prepare("UPDATE approval_requests SET status='processing' WHERE id=? AND status='pending' AND expires_at>? RETURNING id").bind(data.id,now()).first();
     if(!claimed)return json({error:'Request already handled'},409);
+    // Re-check immediately before the side effect: a concurrent policy update
+    // must not be bypassed by the earlier eligibility read.
+    const current=await env.MCP_DB.prepare('SELECT approved,allow_write,auth_version FROM oauth_clients WHERE client_id=?').bind(req.client_id).first();
+    if(!current||current.approved!==1||current.allow_write!==1||current.auth_version!==req.client_auth_version){
+      await env.MCP_DB.prepare("UPDATE approval_requests SET status='denied', reviewed_at=? WHERE id=? AND status='processing'").bind(now(),req.id).run();
+      return json({error:'Authorization changed before execution'},409);
+    }
     try {
       const token=await getOwnerToken(env,req.owner);
       const path=githubPath({owner:req.owner,repo:req.repo,kind:'repo'});
       const response=await apiFetch(token,path+'/issues',{method:'POST',body:{title:req.title,body:req.body}});
       const result={number:response.number,title:response.title,url:response.html_url};
-      await env.MCP_DB.prepare("UPDATE approval_requests SET status='approved',result_json=? WHERE id=? AND status='processing'").bind(JSON.stringify(result),req.id).run();
+      await env.MCP_DB.prepare("UPDATE approval_requests SET status='approved',result_json=?,reviewed_at=? WHERE id=? AND status='processing'").bind(JSON.stringify(result),now(),req.id).run();
       return json({ok:true,status:'approved',result});
     } catch {
       // Do not automatically retry a non-idempotent GitHub write operation.
-      await env.MCP_DB.prepare("UPDATE approval_requests SET status='failed' WHERE id=? AND status='processing'").bind(req.id).run();
+      // 'failed' means the side effect is uncertain and needs operator review.
+      await env.MCP_DB.prepare("UPDATE approval_requests SET status='failed',reviewed_at=? WHERE id=? AND status='processing'").bind(now(),req.id).run();
       return json({error:'Approval action failed. Check GitHub before retrying.'},502);
     }
+  }
+  if(path==='/admin/api/approval-reconcile'){
+    let data;try{data=await bodyJson(request,1024);}catch{return json({error:'Invalid request'},400);}
+    if(typeof data.id!=='string'||!/^[a-zA-Z0-9_-]{43}$/.test(data.id)||data.action!=='mark-failed')return json({error:'Invalid reconciliation'},400);
+    // A processing row may have reached GitHub before the Worker died. Only an
+    // operator who checked GitHub can close it, and it is never re-executed.
+    const row=await env.MCP_DB.prepare("UPDATE approval_requests SET status='failed', reviewed_at=?, result_json=? WHERE id=? AND status='processing' AND created_at<=? RETURNING id").bind(now(),JSON.stringify({reason:'manual_reconciliation'}),data.id,now()-600).first();
+    return row?json({ok:true,status:'failed'}):json({error:'Only a stale processing request can be reconciled'},409);
   }
   if(path==='/admin/api/rekey'){
     const {results=[]}=await env.MCP_DB.prepare('SELECT * FROM github_connections WHERE key_id<>? LIMIT 50').bind(env.MCP_ACTIVE_ID).all();

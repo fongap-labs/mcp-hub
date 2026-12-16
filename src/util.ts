@@ -1,4 +1,5 @@
 import { asObject, type DataObject } from './types.ts';
+import { requestTextLimited } from './http.ts';
 
 export const now = (): number => Math.floor(Date.now() / 1000);
 export const encoder = new TextEncoder();
@@ -43,14 +44,11 @@ export function cookie(request: Request, name: string): string {
 }
 export function originOk(request: Request): boolean { const origin=request.headers.get('Origin'); return !!origin && origin===new URL(request.url).origin; }
 export async function bodyJson(request: Request, max=16384): Promise<DataObject> {
-  const len=Number(request.headers.get('Content-Length')||0);
-  if (len>max) throw new Error('Body too large');
-  const raw=await request.text(); if(encoder.encode(raw).byteLength>max) throw new Error('Body too large');
+  const raw=await requestTextLimited(request,max);
   return asObject(JSON.parse(raw) as unknown);
 }
 export async function form(request: Request,max=8192): Promise<URLSearchParams> {
-  const raw=await request.text(); if(encoder.encode(raw).byteLength>max) throw new Error('Body too large');
-  return new URLSearchParams(raw);
+  return new URLSearchParams(await requestTextLimited(request,max));
 }
 export const ownerPattern = /^(?!-)[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i;
 export const repoPattern = /^[\w.-]{1,100}$/;

@@ -1,5 +1,6 @@
-import type { Env, DbRow } from './types.ts';
+import type { Env, DbRow, D1Statement } from './types.ts';
 import {randomId,sha,now,json} from './util.ts';
+import {runBatch} from './db.ts';
 
 export const ACCESS_TOKEN_TTL_DEFAULT=900;
 export const REFRESH_TOKEN_IDLE_SECONDS=30*86400;
@@ -41,17 +42,21 @@ export async function issueAuthorizationTokens(env: Env,authCode: DbRow,client: 
   const accessToken=randomId();
   const refreshEnabled=JSON.parse(client.grant_types).includes('refresh_token');
   let grantId: string | null=null,refreshToken: string | null=null,refreshExpiresAt: number | null=null;
+  // All token-family rows are written in one D1 batch: a failure leaves no
+  // half-issued grant behind.
+  const statements: D1Statement[]=[];
   if(refreshEnabled){
     grantId=randomId(); refreshToken='mcrt_'+randomId();
     const absolute=issuedAt+GRANT_ABSOLUTE_SECONDS;
     refreshExpiresAt=Math.min(issuedAt+REFRESH_TOKEN_IDLE_SECONDS,absolute);
-    await env.MCP_DB.prepare('INSERT INTO oauth_grants(grant_id,client_id,resource,scope,auth_version,created_at,absolute_expires_at) VALUES(?,?,?,?,?,?,?)')
-      .bind(grantId,authCode.client_id,authCode.resource,scope,client.auth_version,issuedAt,absolute).run();
-    await env.MCP_DB.prepare('INSERT INTO oauth_refresh_tokens(token_hash,grant_id,client_id,issued_at,expires_at) VALUES(?,?,?,?,?)')
-      .bind(await sha(refreshToken),grantId,authCode.client_id,issuedAt,refreshExpiresAt).run();
+    statements.push(env.MCP_DB.prepare('INSERT INTO oauth_grants(grant_id,client_id,resource,scope,auth_version,created_at,absolute_expires_at) VALUES(?,?,?,?,?,?,?)')
+      .bind(grantId,authCode.client_id,authCode.resource,scope,client.auth_version,issuedAt,absolute));
+    statements.push(env.MCP_DB.prepare('INSERT INTO oauth_refresh_tokens(token_hash,grant_id,client_id,issued_at,expires_at) VALUES(?,?,?,?,?)')
+      .bind(await sha(refreshToken),grantId,authCode.client_id,issuedAt,refreshExpiresAt));
   }
-  await env.MCP_DB.prepare('INSERT INTO oauth_access_tokens(token_hash,client_id,resource,scope,expires_at,grant_id,auth_version) VALUES(?,?,?,?,?,?,?)')
-    .bind(await sha(accessToken),authCode.client_id,authCode.resource,scope,issuedAt+lifetime,grantId,client.auth_version).run();
+  statements.push(env.MCP_DB.prepare('INSERT INTO oauth_access_tokens(token_hash,client_id,resource,scope,expires_at,grant_id,auth_version) VALUES(?,?,?,?,?,?,?)')
+    .bind(await sha(accessToken),authCode.client_id,authCode.resource,scope,issuedAt+lifetime,grantId,client.auth_version));
+  await runBatch(env.MCP_DB, statements);
   return bearerResponse(accessToken,lifetime,scope,refreshToken,refreshExpiresAt);
 }
 
@@ -95,16 +100,27 @@ export async function rotateRefreshToken(env: Env,p: URLSearchParams): Promise<R
   const newAccess=randomId(), newRefresh='mcrt_'+randomId();
   const nextRefreshExpiresAt=Math.min(current+REFRESH_TOKEN_IDLE_SECONDS,row.absolute_expires_at);
   const lifetime=ttl(env);
-  // Narrowed scopes stay narrowed for the entire family.
-  const updated=await env.MCP_DB.prepare('UPDATE oauth_grants SET scope=? WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>? RETURNING grant_id')
-    .bind(scope,row.grant_id,current).first();
-  if(!updated)return oauthError('invalid_grant');
-  await env.MCP_DB.prepare(`INSERT INTO oauth_refresh_tokens(token_hash,grant_id,client_id,issued_at,expires_at)
-    SELECT ?,grant_id,client_id,?,? FROM oauth_grants WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>?`)
-    .bind(await sha(newRefresh),current,nextRefreshExpiresAt,row.grant_id,current).run();
-  await env.MCP_DB.prepare(`INSERT INTO oauth_access_tokens(token_hash,client_id,resource,scope,expires_at,grant_id,auth_version)
-    SELECT ?,client_id,resource,scope,?,grant_id,auth_version FROM oauth_grants WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>?`)
-    .bind(await sha(newAccess),current+lifetime,row.grant_id,current).run();
+  const newRefreshHash=await sha(newRefresh), newAccessHash=await sha(newAccess);
+  // Narrowed scopes stay narrowed for the entire family. The grant mutation
+  // and both token inserts commit atomically; any failure revokes the family
+  // instead of leaving it half-rotated.
+  let rotated;
+  try {
+    rotated=await runBatch(env.MCP_DB,[
+      env.MCP_DB.prepare('UPDATE oauth_grants SET scope=? WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>? RETURNING grant_id')
+        .bind(scope,row.grant_id,current),
+      env.MCP_DB.prepare(`INSERT INTO oauth_refresh_tokens(token_hash,grant_id,client_id,issued_at,expires_at)
+        SELECT ?,grant_id,client_id,?,? FROM oauth_grants WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>?`)
+        .bind(newRefreshHash,current,nextRefreshExpiresAt,row.grant_id,current),
+      env.MCP_DB.prepare(`INSERT INTO oauth_access_tokens(token_hash,client_id,resource,scope,expires_at,grant_id,auth_version)
+        SELECT ?,client_id,resource,scope,?,grant_id,auth_version FROM oauth_grants WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>?`)
+        .bind(newAccessHash,current+lifetime,row.grant_id,current),
+    ]);
+  } catch (error) {
+    await revokeGrant(env,row.grant_id,current);
+    throw error;
+  }
+  if(!rotated[0]?.results?.length){await revokeGrant(env,row.grant_id,current);return oauthError('invalid_grant');}
   // Final check closes the window where a parallel replay revokes the family.
   const active=await env.MCP_DB.prepare('SELECT grant_id FROM oauth_grants WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>?')
     .bind(row.grant_id,now()).first();
@@ -113,10 +129,13 @@ export async function rotateRefreshToken(env: Env,p: URLSearchParams): Promise<R
 }
 
 export async function revokeGrant(env: Env,grantId: string,ts=now()): Promise<void>{
-  await env.MCP_DB.prepare('UPDATE oauth_grants SET revoked_at=? WHERE grant_id=? AND revoked_at IS NULL')
-    .bind(ts,grantId).run();
-  // The API checks grant.revoked_at so these deletes are defense in depth.
-  await env.MCP_DB.prepare('DELETE FROM oauth_access_tokens WHERE grant_id=?').bind(grantId).run();
+  // One batch: the grant is marked revoked and its access tokens disappear
+  // together, so no interleaving request can observe a partially revoked family.
+  await runBatch(env.MCP_DB,[
+    env.MCP_DB.prepare('UPDATE oauth_grants SET revoked_at=? WHERE grant_id=? AND revoked_at IS NULL').bind(ts,grantId),
+    // The API checks grant.revoked_at so this delete is defense in depth.
+    env.MCP_DB.prepare('DELETE FROM oauth_access_tokens WHERE grant_id=?').bind(grantId),
+  ]);
 }
 export async function revokeOAuthToken(env: Env,token: string,clientId: string | null): Promise<void>{
   if(typeof clientId!=='string'||!/^mcp_[A-Za-z0-9_-]{43}$/.test(clientId))return;
@@ -130,11 +149,13 @@ export async function revokeOAuthToken(env: Env,token: string,clientId: string |
   }
 }
 export async function revokeClientTokens(env: Env,clientId: string): Promise<void>{
-  await env.MCP_DB.prepare('UPDATE oauth_grants SET revoked_at=? WHERE client_id=? AND revoked_at IS NULL')
-    .bind(now(),clientId).run();
-  await env.MCP_DB.prepare('DELETE FROM oauth_access_tokens WHERE client_id=?').bind(clientId).run();
-  await env.MCP_DB.prepare('DELETE FROM oauth_codes WHERE client_id=?').bind(clientId).run();
-  await env.MCP_DB.prepare('DELETE FROM oauth_auth_requests WHERE client_id=?').bind(clientId).run();
+  const ts=now();
+  await runBatch(env.MCP_DB,[
+    env.MCP_DB.prepare('UPDATE oauth_grants SET revoked_at=? WHERE client_id=? AND revoked_at IS NULL').bind(ts,clientId),
+    env.MCP_DB.prepare('DELETE FROM oauth_access_tokens WHERE client_id=?').bind(clientId),
+    env.MCP_DB.prepare('DELETE FROM oauth_codes WHERE client_id=?').bind(clientId),
+    env.MCP_DB.prepare('DELETE FROM oauth_auth_requests WHERE client_id=?').bind(clientId),
+  ]);
 }
 export async function cleanOAuthGrants(env: Env): Promise<void>{
   const cutoff=now()-7*86400;

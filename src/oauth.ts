@@ -140,7 +140,7 @@ export async function validateMcpToken(request: Request,env: Env,server: McpServ
     (row.grant_id!==null&&(row.absolute_expires_at===null||row.absolute_expires_at<=now()||row.grant_revoked_at!==null)))return null;
   const grants=new Set((row.grant_scope??row.scope).split(' '));
   const scopes=row.scope.split(' ').filter(s=>grants.has(s)&&(s!=='mcp:write'||row.allow_write===1));
-  return {clientId:row.client_id,scopes,allowedOwners:JSON.parse(row.allowed_owners),allowedResources:policyList(row.allowed_resources),allowedTools:policyList(row.allowed_tools)};
+  return {clientId:row.client_id,scopes,allowedOwners:JSON.parse(row.allowed_owners),allowedResources:policyList(row.allowed_resources),allowedTools:policyList(row.allowed_tools),authVersion:row.client_auth_version};
 }
 export async function cleanExpired(env: Env): Promise<void> {
   const ts=now();
