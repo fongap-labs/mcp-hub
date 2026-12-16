@@ -13,6 +13,7 @@ test('branch, commit and compare paths are fixed to the GitHub API', () => {
   assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'compare', base: 'main', head: '../x' }), PublicError);
   assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'pull_files', number: 7 }), '/repos/acme/demo/pulls/7/files?per_page=100');
   assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'pull_files', number: 0 }), PublicError);
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'check_runs', ref: 'main' }), '/repos/acme/demo/commits/main/check-runs?per_page=100');
 });
 
 test('branch, commit and compare summaries are bounded and structured', () => {
@@ -44,4 +45,16 @@ test('branch, commit and compare summaries are bounded and structured', () => {
   assert.equal(files.length, 100);
   assert.deepEqual(Object.keys(files[0]), ['filename', 'status', 'additions', 'deletions', 'changes', 'previous_filename']);
   assert.ok(!JSON.stringify(files).includes('SECRET'), 'PR file patches are never returned');
+  const checks = summarize('check_runs', {
+    total_count: 2,
+    check_runs: [
+      { name: 'CI', status: 'completed', conclusion: 'success', html_url: 'https://example/1', output: { text: 'SECRET' } },
+      { name: 'Gov', status: 'in_progress', conclusion: null, html_url: 'https://example/2' },
+    ],
+  });
+  assert.equal(checks.total_count, 2);
+  assert.deepEqual(checks.check_runs.map(run => run.name), ['CI', 'Gov']);
+  assert.deepEqual(Object.keys(checks.check_runs[0]),
+    ['name', 'status', 'conclusion', 'started_at', 'completed_at', 'html_url']);
+  assert.ok(!JSON.stringify(checks).includes('SECRET'), 'Check output text is never returned');
 });

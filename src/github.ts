@@ -10,7 +10,7 @@ import type {NetworkPort} from './core/ports.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
-export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare';
+export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs';
 export interface GitHubPathArgs {
   owner: string;
   repo?: string;
@@ -37,6 +37,7 @@ export function githubPath({owner,repo,kind,number,path,ref,base,head,state,per_
   if(kind==='branches') return basePath+'/branches?per_page=50';
   if(kind==='commit') return basePath+'/commits/'+encodeRef(ref);
   if(kind==='compare') return basePath+'/compare/'+encodeRef(base)+'...'+encodeRef(head);
+  if(kind==='check_runs') return basePath+'/commits/'+encodeRef(ref)+'/check-runs?per_page=100';
   if(kind==='issues') return basePath+'/issues?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
   if(kind==='issue') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid issue number'); return basePath+'/issues/'+number;}
   if(kind==='pulls') return basePath+'/pulls?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
@@ -94,6 +95,14 @@ export function summarize(kind: GitHubKind, data: unknown): unknown {
   if(kind==='issues') return (Array.isArray(data)?data:[]).filter(v=>!field(v,'pull_request')).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),updated_at:field(v,'updated_at')}));
   if(kind==='pull') return {number:field(data,'number'),title:field(data,'title'),state:field(data,'state'),merged:field(data,'merged'),body:field(data,'body'),html_url:field(data,'html_url'),base:field(field(data,'base'),'ref'),head:field(field(data,'head'),'ref'),updated_at:field(data,'updated_at')};
   if(kind==='pulls') return (Array.isArray(data)?data:[]).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),base:field(field(v,'base'),'ref'),head:field(field(v,'head'),'ref'),updated_at:field(v,'updated_at')}));
+  if(kind==='check_runs') {
+    const runs=field(data,'check_runs');
+    return {total_count:field(data,'total_count'),
+      check_runs:(Array.isArray(runs)?runs:[]).slice(0,100).map((v: unknown)=>({
+        name:field(v,'name'),status:field(v,'status'),conclusion:field(v,'conclusion'),
+        started_at:field(v,'started_at'),completed_at:field(v,'completed_at'),html_url:field(v,'html_url'),
+      }))};
+  }
   if(kind==='pull_files') {
     return (Array.isArray(data)?data:[]).slice(0,100).map((v: unknown)=>({
       filename:field(v,'filename'),status:field(v,'status'),additions:field(v,'additions'),
