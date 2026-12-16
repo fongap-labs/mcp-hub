@@ -7,6 +7,7 @@ import { APPROVAL_POLICY_VERSION, GITHUB_CREATE_ISSUE_TOOL, approvalArgumentsDig
 
 const S = { type: 'string' };
 const N = { type: 'integer', minimum: 1 };
+const P = { type: 'integer', minimum: 1, maximum: 1000 };
 
 function spec(name: string, description: string, props: Record<string, unknown>, required: string[] = ['owner', 'repo'], risk?: ToolRisk): McpTool {
   return { name, description, inputSchema: { type: 'object', properties: props, required, additionalProperties: false }, ...(risk ? { risk } : {}) };
@@ -16,21 +17,21 @@ export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
   const tools = [
     spec('github_available_owners', 'List GitHub usernames/organizations configured in this MCP; NEVER reveals tokens.', {}, []),
     spec('github_get_repository', 'Read GitHub repository metadata using the token mapped to owner.', { owner: S, repo: S }),
-    spec('github_list_issues', 'List issues, excluding pull requests.', { owner: S, repo: S, state: { type: 'string', enum: ['open', 'closed', 'all'] }, per_page: { type: 'integer', minimum: 1, maximum: 50 } }),
+    spec('github_list_issues', 'List issues, excluding pull requests.', { owner: S, repo: S, state: { type: 'string', enum: ['open', 'closed', 'all'] }, per_page: { type: 'integer', minimum: 1, maximum: 50 }, page: P }),
     spec('github_get_issue', 'Read one issue.', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
-    spec('github_list_pull_requests', 'List pull requests.', { owner: S, repo: S, state: { type: 'string', enum: ['open', 'closed', 'all'] }, per_page: { type: 'integer', minimum: 1, maximum: 50 } }),
+    spec('github_list_pull_requests', 'List pull requests.', { owner: S, repo: S, state: { type: 'string', enum: ['open', 'closed', 'all'] }, per_page: { type: 'integer', minimum: 1, maximum: 50 }, page: P }),
     spec('github_get_pull_request', 'Read one pull request.', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_get_pull_request_files', 'List the files changed by a pull request (no patch text).', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_list_directory', 'List a repository directory (metadata only, never file contents).', { owner: S, repo: S, path: S, ref: S }, ['owner', 'repo']),
-    spec('github_list_branches', 'List repository branches with their head commits.', { owner: S, repo: S }),
+    spec('github_list_branches', 'List repository branches with their head commits.', { owner: S, repo: S, page: P }),
     spec('github_get_commit', 'Read one commit by ref or SHA.', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
-    spec('github_get_check_runs', 'Read CI check runs for a ref or SHA (PR gate status).', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
-    spec('github_list_workflow_runs', 'List recent GitHub Actions workflow runs.', { owner: S, repo: S }),
+    spec('github_get_check_runs', 'Read CI check runs for a ref or SHA (PR gate status).', { owner: S, repo: S, ref: S, page: P }, ['owner', 'repo', 'ref']),
+    spec('github_list_workflow_runs', 'List recent GitHub Actions workflow runs.', { owner: S, repo: S, page: P }),
     spec('github_get_workflow_jobs', 'List jobs (with failed steps) for one Actions run.', { owner: S, repo: S, run_id: { type: 'integer', minimum: 1 } }, ['owner', 'repo', 'run_id']),
-    spec('github_list_rulesets', 'List repository rulesets (read-only).', { owner: S, repo: S }),
+    spec('github_list_rulesets', 'List repository rulesets (read-only).', { owner: S, repo: S, page: P }),
     spec('github_get_ruleset', 'Read one repository ruleset (read-only).', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_get_branch_protection', 'Read branch protection settings (read-only).', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
-    spec('github_list_releases', 'List releases with bounded asset metadata.', { owner: S, repo: S }),
+    spec('github_list_releases', 'List releases with bounded asset metadata.', { owner: S, repo: S, page: P }),
     spec('github_get_release', 'Read one release (no release body).', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_list_release_assets', 'List assets of one release.', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_compare', 'Compare two refs (base...head) and summarize commits and changed files.', { owner: S, repo: S, base: S, head: S }, ['owner', 'repo', 'base', 'head']),
@@ -108,6 +109,7 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     head: typeof args.head === 'string' ? args.head : undefined,
     state: typeof args.state === 'string' ? args.state : undefined,
     per_page: typeof args.per_page === 'number' ? args.per_page : undefined,
+    page: typeof args.page === 'number' ? args.page : undefined,
   });
   if (name === 'github_create_issue') {
     if (typeof args.title !== 'string' || args.title.length < 1 || args.title.length > 256 || typeof (args.body ?? '') !== 'string' || String(args.body ?? '').length > 10000) {

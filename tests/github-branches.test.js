@@ -23,6 +23,9 @@ test('branch, commit and compare paths are fixed to the GitHub API', () => {
   assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'release', number: 3 }), '/repos/acme/demo/releases/3');
   assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'release_assets', number: 3 }), '/repos/acme/demo/releases/3/assets?per_page=100');
   assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'release', number: 0 }), PublicError);
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'branches', page: 2 }), '/repos/acme/demo/branches?per_page=50&page=2');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'issues', page: 3 }), '/repos/acme/demo/issues?state=open&per_page=20&page=3');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'branches', page: 0 }), '/repos/acme/demo/branches?per_page=50', 'Invalid page numbers are ignored');
 });
 
 test('branch, commit and compare summaries are bounded and structured', () => {
