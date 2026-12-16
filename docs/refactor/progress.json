@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "c7e232b05eae33638b54d00095923b593f608dd6",
-  "workingBranch": "codex/mcp-hub-resilience",
-  "generatedAt": "2026-12-16T10:24:56Z",
+  "baseCommit": "bcca89bb5840df95786e3de2579f417f46fe297c",
+  "workingBranch": "codex/mcp-hub-single-flight",
+  "generatedAt": "2026-12-16T10:34:53Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 30,
+    "completed": 31,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 112,
+    "pending": 111,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -903,7 +903,7 @@
         "S02",
         "S03"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-resilience",
@@ -916,10 +916,10 @@
         "tests/resilience.test.js 覆盖退避序列、次数上限、不可重试、中止、抖动边界与熔断恢复"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "bcca89b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S04-05",
@@ -929,18 +929,22 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-single-flight",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/single-flight.ts：并发相同请求合并为一次执行；完成后可选 TTL 内幂等重放；错误永不缓存",
+        "条目数量有界（仅淘汰已完成条目，在途请求不被驱逐）",
+        "tests/single-flight.test.js 覆盖并发合并、缓存命中与过期、失败不缓存、键独立与容量上限"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S04-06",
@@ -3211,7 +3215,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "c7e232b05eae33638b54d00095923b593f608dd6",
+      "mainCommit": "bcca89bb5840df95786e3de2579f417f46fe297c",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
