@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "66534b14c3aea4a57fac2f708ce1fca67137c0b4",
-  "workingBranch": "codex/mcp-hub-approval-contract",
-  "generatedAt": "2026-12-16T11:11:48Z",
+  "baseCommit": "450b85c78a46d848a5d30f1ff23e6b79c71199b3",
+  "workingBranch": "codex/mcp-hub-network-guard",
+  "generatedAt": "2026-12-16T11:21:21Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 100,
+    "pending": 99,
     "regression": 0,
-    "awaitingReview": 0
+    "awaitingReview": 1
   },
   "tasks": [
     {
@@ -1193,18 +1193,23 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-network-guard",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/network-guard.ts：仅 HTTPS（或显式允许的 HTTP）、拒绝 URL 内凭据、精确主机白名单",
+        "拒绝 localhost/.local/.internal/.home.arpa/.onion、私有/回环/链路本地/组播/元数据地址（含 IPv4 混淆写法与 IPv6 映射）",
+        "src/adapters/platform.ts 的 fetchNetwork 在连接前校验目标；文档要求 fetcher 固定 DNS 解析结果以防重绑定",
+        "tests/network-guard.test.js 覆盖公网允许、协议/凭据拒绝、私有与元数据地址矩阵、白名单精确匹配"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-08",
@@ -3251,7 +3256,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "66534b14c3aea4a57fac2f708ce1fca67137c0b4",
+      "mainCommit": "450b85c78a46d848a5d30f1ff23e6b79c71199b3",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
