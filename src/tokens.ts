@@ -1,5 +1,6 @@
 import type { Env, DbRow, D1Statement } from './types.ts';
 import {randomId,sha,now,json} from './util.ts';
+import {runBatch} from './db.ts';
 
 export const ACCESS_TOKEN_TTL_DEFAULT=900;
 export const REFRESH_TOKEN_IDLE_SECONDS=30*86400;
@@ -55,7 +56,7 @@ export async function issueAuthorizationTokens(env: Env,authCode: DbRow,client: 
   }
   statements.push(env.MCP_DB.prepare('INSERT INTO oauth_access_tokens(token_hash,client_id,resource,scope,expires_at,grant_id,auth_version) VALUES(?,?,?,?,?,?,?)')
     .bind(await sha(accessToken),authCode.client_id,authCode.resource,scope,issuedAt+lifetime,grantId,client.auth_version));
-  await env.MCP_DB.batch(statements);
+  await runBatch(env.MCP_DB, statements);
   return bearerResponse(accessToken,lifetime,scope,refreshToken,refreshExpiresAt);
 }
 
@@ -105,7 +106,7 @@ export async function rotateRefreshToken(env: Env,p: URLSearchParams): Promise<R
   // instead of leaving it half-rotated.
   let rotated;
   try {
-    rotated=await env.MCP_DB.batch([
+    rotated=await runBatch(env.MCP_DB,[
       env.MCP_DB.prepare('UPDATE oauth_grants SET scope=? WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>? RETURNING grant_id')
         .bind(scope,row.grant_id,current),
       env.MCP_DB.prepare(`INSERT INTO oauth_refresh_tokens(token_hash,grant_id,client_id,issued_at,expires_at)
@@ -130,7 +131,7 @@ export async function rotateRefreshToken(env: Env,p: URLSearchParams): Promise<R
 export async function revokeGrant(env: Env,grantId: string,ts=now()): Promise<void>{
   // One batch: the grant is marked revoked and its access tokens disappear
   // together, so no interleaving request can observe a partially revoked family.
-  await env.MCP_DB.batch([
+  await runBatch(env.MCP_DB,[
     env.MCP_DB.prepare('UPDATE oauth_grants SET revoked_at=? WHERE grant_id=? AND revoked_at IS NULL').bind(ts,grantId),
     // The API checks grant.revoked_at so this delete is defense in depth.
     env.MCP_DB.prepare('DELETE FROM oauth_access_tokens WHERE grant_id=?').bind(grantId),
@@ -149,7 +150,7 @@ export async function revokeOAuthToken(env: Env,token: string,clientId: string |
 }
 export async function revokeClientTokens(env: Env,clientId: string): Promise<void>{
   const ts=now();
-  await env.MCP_DB.batch([
+  await runBatch(env.MCP_DB,[
     env.MCP_DB.prepare('UPDATE oauth_grants SET revoked_at=? WHERE client_id=? AND revoked_at IS NULL').bind(ts,clientId),
     env.MCP_DB.prepare('DELETE FROM oauth_access_tokens WHERE client_id=?').bind(clientId),
     env.MCP_DB.prepare('DELETE FROM oauth_codes WHERE client_id=?').bind(clientId),
