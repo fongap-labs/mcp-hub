@@ -17,6 +17,7 @@ import {
 import {
   MODERN_CACHE_TTL_MS, completeResult, validateModernRequest,
 } from './modern.ts';
+import { openSubscriptionStream } from './stream.ts';
 
 type RpcId = string | number | null;
 
@@ -76,6 +77,15 @@ function decodeCursor(cursor: unknown): number | null {
 }
 
 export async function processMcp(request: Request, env: Env, auth: McpAuth, server: McpServer, runtime?: McpRuntime): Promise<Response> {
+  // DNS-rebinding protection: a present Origin must match the deployment.
+  const requestOrigin = request.headers.get('Origin');
+  if (requestOrigin !== null) {
+    let expectedOrigin: string | null = null;
+    try { expectedOrigin = env.MCP_PUBLIC_URL ? new URL(env.MCP_PUBLIC_URL).origin : null; } catch { expectedOrigin = null; }
+    if (expectedOrigin === null || requestOrigin !== expectedOrigin) {
+      return json({ error: 'Invalid origin' }, 403);
+    }
+  }
   if (request.method === 'GET' || request.method === 'DELETE') return new Response(null, { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } });
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!(request.headers.get('Content-Type') || '').toLowerCase().includes('application/json')) return json({ error: 'Content type must be application/json' }, 415);
@@ -138,6 +148,11 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
         capabilities: { tools: { listChanged: false } },
         instructions: `${server.module.description} ${server.module.instructions}`,
       }, { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'public' }));
+    }
+    if (rpc.method === 'subscriptions/listen') {
+      const subscription = openSubscriptionStream(request, id, params);
+      if (!subscription.ok) return json(rpcError(id, -32602, subscription.message), 400);
+      return subscription.response;
     }
     // The stateless revision removed the handshake and ping.
     if (rpc.method === 'initialize' || rpc.method === 'ping') {
