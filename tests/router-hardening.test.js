@@ -29,6 +29,7 @@ const module={
     {name:'bad-output',description:'bad output',inputSchema:{type:'object',properties:{},additionalProperties:false},outputSchema:{type:'object',properties:{ok:{type:'boolean'}},required:['ok']}},
     {name:'signal',description:'signal',inputSchema:{type:'object',properties:{},additionalProperties:false}},
     {name:'progress',description:'progress',inputSchema:{type:'object',properties:{},additionalProperties:false}},
+    {name:'slow',description:'slow',timeoutMs:25,inputSchema:{type:'object',properties:{},additionalProperties:false}},
   ],
   callTool:async (name,args,_env,_auth,runtime)=>{
     calls.push({name,args});
@@ -42,6 +43,9 @@ const module={
       runtime?.reportProgress?.(3,3);
       return {done:true};
     }
+    if(name==='slow')return await new Promise((_,reject)=>{
+      runtime?.signal?.addEventListener('abort',()=>reject(new Error('aborted')),{once:true});
+    });
     return {ok:true};
   },
 };
@@ -299,6 +303,17 @@ test('progress tokens turn the response into an SSE stream',async()=>{
   assert.equal((await invalid.json()).error.code,-32602,'Invalid progress tokens are Invalid params');
   const legacy=await processMcp(rpcRequest('tools/call',{name:'progress',arguments:{}}),env,progressAuth,server);
   assert.ok(legacy.headers.get('Content-Type').startsWith('application/json'),'Legacy requests keep single JSON responses');
+});
+
+test('tool calls are bounded by their declared timeout',async()=>{
+  const slowAuth={...auth,allowedTools:['demo:slow']};
+  const started=Date.now();
+  const response=await processMcp(rpcRequest('tools/call',{name:'slow',arguments:{}}),env,slowAuth,server);
+  const elapsed=Date.now()-started;
+  const body=await response.json();
+  assert.equal(body.result.isError,true);
+  assert.match(body.result.content[0].text,/timed out/);
+  assert.ok(elapsed<2000,`timeout must fire promptly, took ${elapsed}ms`);
 });
 
 test('resources and prompts are served only when declared',async()=>{
