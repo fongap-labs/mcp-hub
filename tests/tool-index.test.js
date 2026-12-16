@@ -21,15 +21,16 @@ test('search ranks names above descriptions and stays deterministic', () => {
   const index = new ToolIndex().addAll(tools);
   const hits = index.search('repository');
   assert.equal(hits[0].tool.toolId, 'github:github_get_repository');
-  const sameScore = index.search('statistics');
-  assert.deepEqual(sameScore.map(hit => hit.tool.toolId), ['stats:pharma_similarity_factor', 'stats:stats_describe'],
-    'Equal scores fall back to tool ID order');
+  const ranked = index.search('statistics');
+  assert.deepEqual(ranked.map(hit => hit.tool.toolId), ['stats:stats_describe', 'stats:pharma_similarity_factor'],
+    'Synonym expansion ranks the tool whose description matches directly first');
 });
 
 test('search matches Chinese descriptions', () => {
   const index = new ToolIndex().addAll(tools);
   const hits = index.search('统计');
-  assert.deepEqual(hits.map(hit => hit.tool.toolId), ['stats:stats_describe']);
+  assert.deepEqual(hits.map(hit => hit.tool.toolId), ['stats:stats_describe', 'stats:pharma_similarity_factor'],
+    'Direct Chinese matches rank above synonym matches');
 });
 
 test('authorization filters results and the limit is bounded', () => {
@@ -39,4 +40,15 @@ test('authorization filters results and the limit is bounded', () => {
   assert.equal(index.search('', { limit: 2 }).length, 2);
   assert.throws(() => index.search('', { limit: 0 }), /invalid_limit/);
   assert.throws(() => index.search('', { limit: 101 }), /invalid_limit/);
+});
+
+test('synonyms and parameter names are searchable', () => {
+  const withParams = tools.map(tool => tool.toolId === 'github:github_get_repository'
+    ? { ...tool, parameters: ['owner', 'repo'] } : tool);
+  const index = new ToolIndex().addAll(withParams);
+  assert.equal(index.search('仓库')[0].tool.toolId, 'github:github_get_repository', 'Chinese synonym expands to repository');
+  assert.equal(index.search('owner')[0].tool.toolId, 'github:github_get_repository', 'Parameter names are indexed');
+  assert.deepEqual(index.search('类似'), [], 'Unknown terms do not match');
+  const custom = new ToolIndex({ synonyms: { dissolution: ['溶出'] } }).addAll(tools);
+  assert.equal(custom.search('溶出')[0].tool.toolId, 'stats:pharma_similarity_factor', 'Custom synonyms expand the query');
 });

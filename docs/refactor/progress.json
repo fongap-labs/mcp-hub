@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "9d18a55c23e3401fd761806897e55ff419473d7a",
-  "workingBranch": "codex/mcp-hub-tool-index",
-  "generatedAt": "2026-12-16T12:01:23Z",
+  "baseCommit": "f7d5f6374e58cb28a4dda94f1ca185f275f4f6a1",
+  "workingBranch": "codex/mcp-hub-tool-search",
+  "generatedAt": "2026-12-16T12:12:18Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 43,
+    "completed": 44,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 98,
+    "pending": 97,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -1258,7 +1258,7 @@
       "dependencies": [
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-tool-index",
@@ -1271,10 +1271,10 @@
         "tests/tool-index.test.js 覆盖索引、排序、中文检索、授权过滤与上限"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f7d5f63",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S06-02",
@@ -1283,18 +1283,22 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-tool-search",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "双向同义词扩展（中英文，可配置），参数名纳入索引与检索",
+        "确定性排序保持：直接匹配优先于同义词匹配，同分按 toolId",
+        "tests/tool-index.test.js：中文同义词、参数检索、未知词不匹配与自定义同义词表"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S06-03",
@@ -3261,7 +3265,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "9d18a55c23e3401fd761806897e55ff419473d7a",
+      "mainCommit": "f7d5f6374e58cb28a4dda94f1ca185f275f4f6a1",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
