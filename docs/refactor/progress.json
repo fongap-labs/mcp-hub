@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
   "workingBranch": "codex/mcp-hub-core-contracts",
-  "generatedAt": "2026-12-16T07:16:50Z",
+  "generatedAt": "2026-12-16T07:19:09Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -375,14 +375,14 @@
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "已迁移为严格 TypeScript 的 runtime 模块：runner-task-transport、runtime-task-port、authorized-task-producer、claude-code-executor、runner-daemon、start-coding-runner、git-worktree-preparer、worktree-change-collector、start-trusted-runtime、authenticated-task-service（均保留 .mjs 兼容转发）",
+        "已迁移为严格 TypeScript 的 runtime 模块：runner-task-transport、runtime-task-port、authorized-task-producer、claude-code-executor、runner-daemon、start-coding-runner、git-worktree-preparer、worktree-change-collector、start-trusted-runtime、authenticated-task-service、github-pr-delivery（均保留 .mjs 兼容转发）",
         "tsconfig.runtime.json 启用 Node 类型与 allowJs 并通过 typecheck:runtime；npm run validate 61/61 通过"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "继续迁移 github-pr-delivery 与 sqlite-task-journal"
+      "nextAction": "迁移最后一个 runtime 模块 sqlite-task-journal（需 node:sqlite 类型）"
     },
     {
       "taskId": "S01-06",
