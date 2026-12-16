@@ -10,7 +10,7 @@ import type {NetworkPort} from './core/ports.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
-export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | 'workflow_runs' | 'workflow_jobs' | 'rulesets' | 'ruleset' | 'branch_protection';
+export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | 'workflow_runs' | 'workflow_jobs' | 'rulesets' | 'ruleset' | 'branch_protection' | 'releases' | 'release' | 'release_assets';
 export interface GitHubPathArgs {
   owner: string;
   repo?: string;
@@ -44,6 +44,9 @@ export function githubPath({owner,repo,kind,number,runId,path,ref,base,head,stat
   if(kind==='rulesets') return basePath+'/rulesets?per_page=50';
   if(kind==='ruleset') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid ruleset id'); return basePath+'/rulesets/'+number;}
   if(kind==='branch_protection') return basePath+'/branches/'+encodeRef(ref)+'/protection';
+  if(kind==='releases') return basePath+'/releases?per_page=50';
+  if(kind==='release') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid release id'); return basePath+'/releases/'+number;}
+  if(kind==='release_assets') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid release id'); return basePath+'/releases/'+number+'/assets?per_page=100';}
   if(kind==='issues') return basePath+'/issues?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
   if(kind==='issue') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid issue number'); return basePath+'/issues/'+number;}
   if(kind==='pulls') return basePath+'/pulls?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
@@ -101,6 +104,27 @@ export function summarize(kind: GitHubKind, data: unknown): unknown {
   if(kind==='issues') return (Array.isArray(data)?data:[]).filter(v=>!field(v,'pull_request')).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),updated_at:field(v,'updated_at')}));
   if(kind==='pull') return {number:field(data,'number'),title:field(data,'title'),state:field(data,'state'),merged:field(data,'merged'),body:field(data,'body'),html_url:field(data,'html_url'),base:field(field(data,'base'),'ref'),head:field(field(data,'head'),'ref'),updated_at:field(data,'updated_at')};
   if(kind==='pulls') return (Array.isArray(data)?data:[]).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),base:field(field(v,'base'),'ref'),head:field(field(v,'head'),'ref'),updated_at:field(v,'updated_at')}));
+  if(kind==='releases') {
+    return (Array.isArray(data)?data:[]).slice(0,50).map((v: unknown)=>{
+      const assets=field(v,'assets');
+      return {id:field(v,'id'),tag_name:field(v,'tag_name'),name:field(v,'name'),draft:field(v,'draft')===true,
+        prerelease:field(v,'prerelease')===true,published_at:field(v,'published_at'),html_url:field(v,'html_url'),
+        assets:(Array.isArray(assets)?assets:[]).slice(0,20).map((asset: unknown)=>({
+          name:field(asset,'name'),size:field(asset,'size'),download_count:field(asset,'download_count'),
+        }))};
+    });
+  }
+  if(kind==='release') {
+    return {id:field(data,'id'),tag_name:field(data,'tag_name'),name:field(data,'name'),
+      target_commitish:field(data,'target_commitish'),draft:field(data,'draft')===true,
+      prerelease:field(data,'prerelease')===true,published_at:field(data,'published_at'),html_url:field(data,'html_url')};
+  }
+  if(kind==='release_assets') {
+    return (Array.isArray(data)?data:[]).slice(0,100).map((v: unknown)=>({
+      id:field(v,'id'),name:field(v,'name'),size:field(v,'size'),download_count:field(v,'download_count'),
+      content_type:field(v,'content_type'),updated_at:field(v,'updated_at'),
+    }));
+  }
   if(kind==='rulesets') {
     return (Array.isArray(data)?data:[]).slice(0,100).map((v: unknown)=>({
       id:field(v,'id'),name:field(v,'name'),target:field(v,'target'),enforcement:field(v,'enforcement'),updated_at:field(v,'updated_at'),

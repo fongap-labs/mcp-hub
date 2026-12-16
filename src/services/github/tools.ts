@@ -30,6 +30,9 @@ export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
     spec('github_list_rulesets', 'List repository rulesets (read-only).', { owner: S, repo: S }),
     spec('github_get_ruleset', 'Read one repository ruleset (read-only).', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_get_branch_protection', 'Read branch protection settings (read-only).', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
+    spec('github_list_releases', 'List releases with bounded asset metadata.', { owner: S, repo: S }),
+    spec('github_get_release', 'Read one release (no release body).', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
+    spec('github_list_release_assets', 'List assets of one release.', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_compare', 'Compare two refs (base...head) and summarize commits and changed files.', { owner: S, repo: S, base: S, head: S }, ['owner', 'repo', 'base', 'head']),
   ];
   if (env.GMC_CONTENT_MODE === 'enabled') {
@@ -81,6 +84,9 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     github_list_rulesets: 'rulesets',
     github_get_ruleset: 'ruleset',
     github_get_branch_protection: 'branch_protection',
+    github_list_releases: 'releases',
+    github_get_release: 'release',
+    github_list_release_assets: 'release_assets',
     github_compare: 'compare',
   };
   const kind = types[name];
