@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "ad86b47b5a8b7544b7c65141f7fe3eef5348b7fb",
-  "workingBranch": "codex/mcp-hub-error-taxonomy",
-  "generatedAt": "2026-12-16T11:01:31Z",
+  "baseCommit": "66534b14c3aea4a57fac2f708ce1fca67137c0b4",
+  "workingBranch": "codex/mcp-hub-approval-contract",
+  "generatedAt": "2026-12-16T11:11:48Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,13 +18,13 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 41,
+    "completed": 42,
     "verified": 0,
-    "inProgress": 0,
+    "inProgress": 1,
     "blocked": 1,
-    "pending": 101,
+    "pending": 100,
     "regression": 0,
-    "awaitingReview": 1
+    "awaitingReview": 0
   },
   "tasks": [
     {
@@ -785,18 +785,22 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-approval-contract",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/approval.ts：通用 ApprovalBinding（toolId + arguments）与 v2 规范摘要（参数键排序，等价绑定同摘要）",
+        "旧版 GitHub 审批摘要保持字节不变，已存审批仍可验证（tests/approval.test.js 锁定规范字符串）",
+        "工具或参数任一变化都会使摘要不同；非法绑定拒绝"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "剩余：将 admin 与 GitHub 工具的审批读写迁移到通用 ApprovalPort"
     },
     {
       "taskId": "S03-06",
@@ -1003,7 +1007,7 @@
         "S02",
         "S03"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-error-taxonomy",
@@ -1015,10 +1019,10 @@
         "tests/error-taxonomy.test.js 覆盖分类与不可重试默认"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "66534b1",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S04-08",
@@ -3247,7 +3251,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "ad86b47b5a8b7544b7c65141f7fe3eef5348b7fb",
+      "mainCommit": "66534b14c3aea4a57fac2f708ce1fca67137c0b4",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
