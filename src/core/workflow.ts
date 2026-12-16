@@ -38,7 +38,7 @@ export interface WorkflowDefinition {
 
 export interface WorkflowStepResult {
   id: string;
-  status: 'completed' | 'failed' | 'skipped';
+  status: 'completed' | 'failed' | 'skipped' | 'denied';
   value?: unknown;
   error?: string;
 }
@@ -52,6 +52,9 @@ export interface WorkflowResult {
 export interface WorkflowContext {
   signal?: AbortSignal;
   now?: () => number;
+  /** Independently authorizes (and, when needed, awaits approval for) each
+   *  sub-tool call before it runs. */
+  authorize?: (step: WorkflowStep, inputs: Readonly<Record<string, unknown>>) => Promise<boolean> | boolean;
 }
 
 export type WorkflowExecutor = (
@@ -158,6 +161,12 @@ export async function runWorkflow(
     const settled = await Promise.all(wave.map(async step => {
       const inputs: Record<string, unknown> = {};
       for (const dependency of step.dependsOn ?? []) inputs[dependency] = results.get(dependency)?.value;
+      if (context.authorize) {
+        let approved: boolean;
+        try { approved = await context.authorize(step, inputs); }
+        catch { return { id: step.id, status: 'failed' as const, error: 'authorization_failed' }; }
+        if (!approved) return { id: step.id, status: 'denied' as const, error: 'not_authorized' };
+      }
       try {
         let value = await execute(step, inputs, { signal });
         if (step.select !== undefined) {
@@ -175,7 +184,7 @@ export async function runWorkflow(
       }
     }));
     for (const entry of settled) results.set(entry.id, entry);
-    if (settled.some(entry => entry.status === 'failed')) { status = 'failed'; stopped = true; break; }
+    if (settled.some(entry => entry.status === 'failed' || entry.status === 'denied')) { status = 'failed'; stopped = true; break; }
     if (signal.aborted || now() - startedAt > limits.timeoutMs) { status = 'cancelled'; stopped = true; break; }
   }
 

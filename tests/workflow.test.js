@@ -152,6 +152,30 @@ test('resource exhaustion is bounded, not fatal', async () => {
   assert.equal(result.steps.length, 20);
 });
 
+test('each sub-tool call is authorized independently', async () => {
+  const decisions = [];
+  const result = await runWorkflow({
+    steps: [
+      { id: 'a', toolId: 'demo:a', arguments: {} },
+      { id: 'b', toolId: 'demo:b', arguments: {}, dependsOn: ['a'] },
+      { id: 'c', toolId: 'demo:c', arguments: {} },
+    ],
+  }, async step => step.id, {
+    authorize: async (step, inputs) => {
+      decisions.push([step.id, inputs]);
+      return step.id !== 'b';
+    },
+  });
+  assert.equal(result.status, 'failed');
+  assert.deepEqual(result.steps.map(step => [step.id, step.status]),
+    [['a', 'completed'], ['b', 'denied'], ['c', 'completed']]);
+  assert.deepEqual(decisions.find(([id]) => id === 'b')[1], { a: 'a' }, 'Authorization sees declared inputs');
+  const throwing = await runWorkflow({ steps: [{ id: 'a', toolId: 't', arguments: {} }] }, async () => 'x', {
+    authorize: () => { throw new Error('nope'); },
+  });
+  assert.equal(throwing.steps[0].error, 'authorization_failed');
+});
+
 test('aggregates are deterministic combinations of step results', async () => {
   const definition = mode => ({
     steps: [
