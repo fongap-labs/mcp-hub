@@ -7,6 +7,8 @@ const API = 'https://api.github.com';
 
 export type GitHubFetcher = (input: string, init: RequestInit) => Promise<Response>;
 
+type GitHubJson = GitHubPayload | GitHubPayload[];
+
 interface RequestOptions {
   method?: string;
   body?: unknown;
@@ -74,7 +76,7 @@ function userToken(header: unknown): string {
   return header.slice(7);
 }
 
-async function request(fetcher: GitHubFetcher, path: string, bearer: string, { method = 'GET', body, allowNotFound = false }: RequestOptions = {}): Promise<GitHubPayload | null> {
+async function request(fetcher: GitHubFetcher, path: string, bearer: string, { method = 'GET', body, allowNotFound = false }: RequestOptions = {}): Promise<GitHubJson | null> {
   let response: Response;
   try {
     response = await fetcher(API + path, {
@@ -97,8 +99,13 @@ async function request(fetcher: GitHubFetcher, path: string, bearer: string, { m
   if (!response.ok) reject(503, 'delivery_github_unavailable');
   let payload: unknown;
   try { payload = await response.json(); } catch { reject(503, 'delivery_github_unavailable'); }
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) reject(503, 'delivery_github_unavailable');
-  return payload as GitHubPayload;
+  if (!payload || typeof payload !== 'object') reject(503, 'delivery_github_unavailable');
+  // GitHub list endpoints return JSON arrays; callers narrow them explicitly.
+  return payload as GitHubJson;
+}
+
+function objectPayload(payload: GitHubJson | null | undefined): GitHubPayload | null {
+  return payload && !Array.isArray(payload) ? payload : null;
 }
 
 /**
@@ -140,13 +147,13 @@ export function createAuthorizedGithubDelivery({
         if (!SHA.test(task.sourceSha) ||
             !Object.hasOwn(workspaceRoots, task.repository) ||
             !approvedActors.has(task.authorizedActorId)) reject(403, 'delivery_not_authorized');
-        const user = await request(githubFetch, '/user', token);
+        const user = objectPayload(await request(githubFetch, '/user', token));
         if (!user || user.type !== 'User' || user.id !== task.authorizedActorId ||
             typeof user.login !== 'string' ||
             approvedActors.get(user.id as number) !== user.login.toLowerCase()) {
           reject(403, 'delivery_not_authorized');
         }
-        const repo = await request(githubFetch, '/repos/' + task.repository, token);
+        const repo = objectPayload(await request(githubFetch, '/repos/' + task.repository, token));
         if (!repo || repo.full_name !== task.repository || repo.default_branch !== 'main' ||
             repo.archived || repo.disabled || repo.permissions?.push !== true) {
           reject(403, 'github_repository_denied');
@@ -185,10 +192,10 @@ export function createAuthorizedGithubDelivery({
 
         // A moved main may invalidate reviewed task content; do not publish
         // a new branch/PR against a different baseline.
-        const main = await request(githubFetch, prefix + '/git/ref/heads/main', token);
+        const main = objectPayload(await request(githubFetch, prefix + '/git/ref/heads/main', token));
         if (!main || main.object?.sha !== task.sourceSha) reject(409, 'delivery_main_moved');
-        const baseCommit = await request(githubFetch,
-          prefix + '/git/commits/' + task.sourceSha, token);
+        const baseCommit = objectPayload(await request(githubFetch,
+          prefix + '/git/commits/' + task.sourceSha, token));
         const baseTree = baseCommit?.tree?.sha;
         if (typeof baseTree !== 'string' || !SHA.test(baseTree)) reject(503, 'delivery_github_unavailable');
 
@@ -197,46 +204,46 @@ export function createAuthorizedGithubDelivery({
           if (change.sha === null) {
             blobEntries.push({ path: change.path, mode: '100644', type: 'blob', sha: null });
           } else {
-            const blob = await request(githubFetch, prefix + '/git/blobs', token, {
+            const blob = objectPayload(await request(githubFetch, prefix + '/git/blobs', token, {
               method: 'POST', body: { content: change.content, encoding: 'base64' },
-            });
+            }));
             if (!blob || typeof blob.sha !== 'string' || !SHA.test(blob.sha)) reject(503, 'delivery_github_unavailable');
             blobEntries.push({ path: change.path, mode: change.mode, type: 'blob', sha: blob.sha });
           }
         }
-        const tree = await request(githubFetch, prefix + '/git/trees', token, {
+        const tree = objectPayload(await request(githubFetch, prefix + '/git/trees', token, {
           method: 'POST', body: { base_tree: baseTree, tree: blobEntries },
-        });
+        }));
         if (!tree || typeof tree.sha !== 'string' || !SHA.test(tree.sha)) reject(503, 'delivery_github_unavailable');
         const treeSha = tree.sha;
 
         const expectedMessage = title + '\n\nTask: ' + taskRef + '\nBase: ' + task.sourceSha;
-        let current = await request(githubFetch,
-          prefix + '/git/ref/heads/' + plan.branch, token, { allowNotFound: true });
+        let current = objectPayload(await request(githubFetch,
+          prefix + '/git/ref/heads/' + plan.branch, token, { allowNotFound: true }));
         if (!current) {
-          const commit = await request(githubFetch, prefix + '/git/commits', token, {
+          const commit = objectPayload(await request(githubFetch, prefix + '/git/commits', token, {
             method: 'POST', body: {
               message: expectedMessage, tree: treeSha, parents: [task.sourceSha],
             },
-          });
+          }));
           if (!commit || typeof commit.sha !== 'string' || !SHA.test(commit.sha)) reject(503, 'delivery_github_unavailable');
           // Create ONLY a new refs/heads/agent/task-* ref; never update main
           // or force-push an existing branch.
           try {
-            current = await request(githubFetch, prefix + '/git/refs', token, {
+            current = objectPayload(await request(githubFetch, prefix + '/git/refs', token, {
               method: 'POST', body: { ref: 'refs/heads/' + plan.branch, sha: commit.sha },
-            });
+            }));
           } catch (error) {
             // A lost create response is ambiguous; verify exact branch state.
-            current = await request(githubFetch,
-              prefix + '/git/ref/heads/' + plan.branch, token, { allowNotFound: true });
+            current = objectPayload(await request(githubFetch,
+              prefix + '/git/ref/heads/' + plan.branch, token, { allowNotFound: true }));
             if (!current) throw error;
           }
         }
         const currentSha = current?.object?.sha;
         if (typeof currentSha !== 'string' || !SHA.test(currentSha)) reject(409, 'delivery_branch_conflict');
-        const committed = await request(githubFetch,
-          prefix + '/git/commits/' + currentSha, token);
+        const committed = objectPayload(await request(githubFetch,
+          prefix + '/git/commits/' + currentSha, token));
         if (!committed || committed.tree?.sha !== treeSha ||
             committed.message !== expectedMessage ||
             committed.parents?.length !== 1 ||
@@ -255,19 +262,19 @@ export function createAuthorizedGithubDelivery({
         ].join('\n');
         let pr: GitHubPayload | null | undefined;
         try {
-          pr = await request(githubFetch, prefix + '/pulls', token, {
+          pr = objectPayload(await request(githubFetch, prefix + '/pulls', token, {
             method: 'POST', body: {
               title, head: plan.branch, base: 'main', body: bodyText,
               maintainer_can_modify: false,
             },
-          });
+          }));
         } catch (error) {
           // The GitHub PR may have been created even when the response was
           // lost. Re-read and verify the task marker before reporting failure.
           const found = await request(githubFetch,
             prefix + '/pulls?state=open&base=main&head=' +
             encodeURIComponent('fongap-labs:' + plan.branch) + '&per_page=50', token);
-          pr = Array.isArray(found) ? (found as GitHubPayload[]).find(x => x.head?.ref === plan.branch &&
+          pr = Array.isArray(found) ? found.find(x => x.head?.ref === plan.branch &&
             typeof x.body === 'string' && x.body.includes(marker)) : null;
           if (!pr) throw error;
         }
