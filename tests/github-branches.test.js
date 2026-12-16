@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PublicError, githubPath, summarize } from '../src/github.ts';
+import { callGitHubTool } from '../src/services/github/tools.ts';
 
 test('branch, commit and compare paths are fixed to the GitHub API', () => {
   assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'branches' }), '/repos/acme/demo/branches?per_page=50');
@@ -57,4 +58,32 @@ test('branch, commit and compare summaries are bounded and structured', () => {
   assert.deepEqual(Object.keys(checks.check_runs[0]),
     ['name', 'status', 'conclusion', 'started_at', 'completed_at', 'html_url']);
   assert.ok(!JSON.stringify(checks).includes('SECRET'), 'Check output text is never returned');
+  const workflow = summarize('workflow_jobs', {
+    total_count: 1,
+    jobs: [{
+      id: 1, name: 'CI', status: 'completed', conclusion: 'failure',
+      steps: [{ name: 'test', conclusion: 'failure' }, { name: 'setup', conclusion: 'success' }],
+      runner_logs: 'SECRET',
+    }],
+  });
+  assert.deepEqual(workflow.jobs[0].failed_steps, ['test']);
+  assert.ok(!JSON.stringify(workflow).includes('SECRET'), 'Runner logs are never returned');
+});
+
+test('action tool wiring forwards refs and run ids to the fixed API path', async () => {
+  const auth = { clientId: 'c', scopes: ['mcp:read'], allowedOwners: ['acme'], allowedResources: ['default'], allowedTools: [], authVersion: 0 };
+  const env = {
+    MCP_DB: { prepare: () => ({ bind: () => ({ first: async () => null }) }) },
+    GMC_CONTENT_MODE: 'disabled', GMC_WRITE_MODE: 'disabled',
+  };
+  // A well-formed target reaches credential lookup instead of failing on path construction.
+  await assert.rejects(callGitHubTool('github_compare',
+    { owner: 'acme', repo: 'demo', base: 'main', head: 'feature/x' }, env, auth), /No enabled GitHub connection/);
+  await assert.rejects(callGitHubTool('github_get_workflow_jobs',
+    { owner: 'acme', repo: 'demo', run_id: 42 }, env, auth), /No enabled GitHub connection/);
+  // Missing or invalid fields still fail before any lookup.
+  await assert.rejects(callGitHubTool('github_compare',
+    { owner: 'acme', repo: 'demo', base: 'main' }, env, auth), /Invalid Git ref/);
+  await assert.rejects(callGitHubTool('github_get_workflow_jobs',
+    { owner: 'acme', repo: 'demo' }, env, auth), /Invalid workflow run id/);
 });

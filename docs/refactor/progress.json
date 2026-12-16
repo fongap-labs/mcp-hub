@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "fbc8e8aa54461e8e4a46e7376e45a5170164652a",
-  "workingBranch": "codex/mcp-hub-github-checks",
-  "generatedAt": "2026-12-16T12:55:25Z",
+  "baseCommit": "df51cddef903ee995979287b1a2edb8705ad6653",
+  "workingBranch": "codex/mcp-hub-github-actions",
+  "generatedAt": "2026-12-16T13:04:57Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 49,
+    "completed": 50,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 92,
+    "pending": 91,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -1507,7 +1507,7 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-github-checks",
@@ -1519,10 +1519,10 @@
         "tests/github-branches.test.js 覆盖路径与摘要字段边界"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "df51cdd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S07-05",
@@ -1532,18 +1532,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-github-actions",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "新增 github_list_workflow_runs、github_get_workflow_jobs：固定路径，run_id 数字校验",
+        "摘要仅含运行/任务元数据，失败步骤单独聚合（failed_steps），runner 日志绝不返回",
+        "修复 github_compare 与 Actions 工具在 githubPath 接线中遗漏 base/head/run_id 的缺陷；tests/github-branches.test.js 覆盖接线回归"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S07-06",
@@ -3285,7 +3289,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "fbc8e8aa54461e8e4a46e7376e45a5170164652a",
+      "mainCommit": "df51cddef903ee995979287b1a2edb8705ad6653",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
