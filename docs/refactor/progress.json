@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "7c5692226b8a1202fc4b119d6ccfa935fdb6e507",
-  "workingBranch": "codex/mcp-hub-keyed-semaphore",
-  "generatedAt": "2026-12-16T10:53:27Z",
+  "baseCommit": "ad86b47b5a8b7544b7c65141f7fe3eef5348b7fb",
+  "workingBranch": "codex/mcp-hub-error-taxonomy",
+  "generatedAt": "2026-12-16T11:01:31Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 33,
+    "completed": 41,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 109,
+    "pending": 101,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -689,18 +689,21 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/contracts.ts 定义 ExecutionIdentity、AuthorizationRequest/Decision、PolicyEngine；src/core/policy.ts 默认拒绝并检查 scope、resource、tool、owner、action 与保密等级",
+        "tests/core-contracts.test.js 覆盖策略边界"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S03-02",
@@ -710,18 +713,21 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core 无 GitHub 专属授权：Owner 校验位于 src/services/github/tools.ts 与 src/connectors/github.ts",
+        "tests/architecture.test.js 保证依赖方向"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S03-03",
@@ -731,18 +737,21 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "CredentialProvider/CredentialHandle 端口（src/core/contracts.ts）与 keyringCredentialStore 适配（src/adapters/cloudflare.ts）",
+        "GitHub 凭据以 AES-256-GCM 加密存于 D1，owner 为 AAD；Agent 无法读取明文"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S03-04",
@@ -752,18 +761,21 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "管理端连接新增/停用/删除、客户端撤销；OAuth 访问令牌与刷新令牌轮换、重放撤销",
+        "tests/integration.test.js、tests/token-rotation.test.js"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S03-05",
@@ -794,18 +806,21 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "权限变更递增 oauth_clients.auth_version 并吊销旧令牌；审批绑定 auth_version 与策略版本",
+        "tests/token-rotation.test.js、tests/integration.test.js"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S03-07",
@@ -815,18 +830,20 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "跨 Resource 令牌拒绝、Runner/客户端隔离、Owner 隔离与保密等级边界：tests/integration.test.js、tests/runner-daemon.test.js、tests/runtime-authenticated-executor.test.js、tests/classification.test.js"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S04-01",
@@ -836,18 +853,20 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/execution.ts DefaultExecutionEngine 为唯一执行入口：参数断言、工具声明查找、策略评估、参数校验后才调用连接器"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S04-02",
@@ -882,7 +901,7 @@
         "S02",
         "S03"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-keyed-semaphore",
@@ -894,10 +913,10 @@
         "tests/keyed-semaphore.test.js 覆盖同键串行、跨键并发、全局上限、队列溢出、中止与幂等释放"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "ad86b47",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S04-04",
@@ -984,18 +1003,22 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-error-taxonomy",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "请求/响应与 SSE 流均有容量上限（MAX_REQUEST_BYTES、MAX_RESPONSE_BYTES、进度事件与消息有界）",
+        "src/gateway/errors.ts：RPC_ERROR_CODES 与 classifyErrorCode，区分协议/授权/工具/内部/容量并标注可重试性；未知码不假设可重试",
+        "tests/error-taxonomy.test.js 覆盖分类与不可重试默认"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S04-08",
@@ -3224,7 +3247,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "7c5692226b8a1202fc4b119d6ccfa935fdb6e507",
+      "mainCommit": "ad86b47b5a8b7544b7c65141f7fe3eef5348b7fb",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
