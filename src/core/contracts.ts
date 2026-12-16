@@ -10,6 +10,14 @@ export interface ConnectorDescriptor {
 
 export type ToolRisk = 'read' | 'write' | 'destructive';
 
+/** Independent capability axes, enforced by core/classification.ts.
+ *  Confidentiality rank and availability rank never substitute for each other. */
+export const DATA_CLASSIFICATIONS = ['L1', 'L2', 'L3', 'L4'] as const;
+export type DataClassification = (typeof DATA_CLASSIFICATIONS)[number];
+export const AVAILABILITY_CLASSES = ['A1', 'A2', 'A3', 'A4'] as const;
+export type AvailabilityClass = (typeof AVAILABILITY_CLASSES)[number];
+export type ExecutionLocation = 'cloudflare' | 'private-node' | 'local-device';
+
 export interface ToolDescriptor {
   toolId: string;
   connectorId: string;
@@ -40,6 +48,10 @@ export interface ExecutionContext {
   signal?: AbortSignal;
   /** Present only when the caller opted in with a progress token. */
   reportProgress?: ProgressReporter;
+  /** Confidentiality of the data handled by this execution. */
+  dataClassification?: DataClassification;
+  /** Where the capability executes. */
+  executionLocation?: ExecutionLocation;
 }
 
 export interface ToolExecutionRequest {
@@ -75,6 +87,12 @@ export interface AuthorizationRequest {
   toolId?: string;
   owner?: string;
   action?: AuthorizationAction;
+  /** Confidentiality of the data handled by this request. */
+  dataClassification?: DataClassification;
+  /** Confidentiality the selected capability was approved for. */
+  capabilityClassification?: DataClassification;
+  /** Where the capability would execute. */
+  executionLocation?: ExecutionLocation;
 }
 
 export interface AuthorizationDecision {

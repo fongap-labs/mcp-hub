@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "aa975dce048001f4c2c8de3d319cb2d31999840b",
-  "workingBranch": "codex/mcp-hub-protocol-progress",
-  "generatedAt": "2026-12-16T09:27:25Z",
+  "baseCommit": "55d1f440e841057cab51aef35b0f55f15c5c04e0",
+  "workingBranch": "codex/mcp-hub-classification",
+  "generatedAt": "2026-12-16T09:43:13Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 25,
+    "completed": 26,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 117,
+    "pending": 116,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -596,7 +596,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-progress",
@@ -609,10 +609,10 @@
         "tests/router-hardening.test.js 覆盖进度事件顺序、token/total/message、非法 token 与旧版单 JSON 兼容"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "55d1f44",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-07",
@@ -2981,22 +2981,27 @@
       "dependencies": [
         "S02"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-classification",
       "pullRequest": null,
       "acceptanceCriteria": [
         "能力注册声明 A1-A4 可用性等级与 L1-L4 数据保密等级，两者独立管理",
         "权限、路由、输出与执行位置均纳入等级决策；高保密等级不得自动降级",
         "输出策略按能力声明最小化返回字段"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/classification.ts：能力声明包含 A1-A4 可用性等级与 L1-L4 保密等级，两者独立校验、互不推导",
+        "不降级约束：L4 仅限本地执行、L3 禁止云端执行、A1 必须可在 Cloudflare 独立运行、A2 必须具备等价备用能力、A3/A4 禁止云端执行",
+        "策略强制：保密等级高于能力批准等级时拒绝（data_classification_exceeds_capability），执行位置不合规时拒绝（execution_location_not_allowed）",
+        "tests/classification.test.js 覆盖声明校验、等级比较、位置矩阵与策略拒绝"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-10",
