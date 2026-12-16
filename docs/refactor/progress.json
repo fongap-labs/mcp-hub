@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
   "workingBranch": "codex/mcp-hub-core-contracts",
-  "generatedAt": "2026-12-16T07:19:09Z",
+  "generatedAt": "2026-12-16T07:30:03Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -20,11 +20,11 @@
     "total": 138,
     "completed": 10,
     "verified": 0,
-    "inProgress": 1,
+    "inProgress": 0,
     "blocked": 1,
     "pending": 121,
     "regression": 0,
-    "awaitingReview": 5
+    "awaitingReview": 6
   },
   "tasks": [
     {
@@ -368,21 +368,21 @@
       "dependencies": [
         "S00"
       ],
-      "status": "in_progress",
+      "status": "awaiting_review",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-core-contracts",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "已迁移为严格 TypeScript 的 runtime 模块：runner-task-transport、runtime-task-port、authorized-task-producer、claude-code-executor、runner-daemon、start-coding-runner、git-worktree-preparer、worktree-change-collector、start-trusted-runtime、authenticated-task-service、github-pr-delivery（均保留 .mjs 兼容转发）",
+        "已迁移为严格 TypeScript 的 runtime 模块：runner-task-transport、runtime-task-port、authorized-task-producer、claude-code-executor、runner-daemon、start-coding-runner、git-worktree-preparer、worktree-change-collector、start-trusted-runtime、authenticated-task-service、github-pr-delivery、sqlite-task-journal（均保留 .mjs 兼容转发）",
         "tsconfig.runtime.json 启用 Node 类型与 allowJs 并通过 typecheck:runtime；npm run validate 61/61 通过"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "迁移最后一个 runtime 模块 sqlite-task-journal（需 node:sqlite 类型）"
+      "nextAction": "全部 runtime 模块迁移完成；在 PR #132 上等待审核，之后推进 S01-08 兼容层清理"
     },
     {
       "taskId": "S01-06",
