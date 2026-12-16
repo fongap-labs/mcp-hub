@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "c39ec8825a7ffc40b8d5c18d267273a7f8653d9e",
-  "workingBranch": "codex/mcp-hub-protocol-results",
-  "generatedAt": "2026-12-16T08:58:43Z",
+  "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+  "workingBranch": "codex/mcp-hub-program-integration",
+  "generatedAt": "2026-12-16T09:05:53Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -11,20 +11,20 @@
     "typescript": "7.0.2",
     "wrangler": "^4.44.0"
   },
-  "gitHubCli": "authenticated as fongap; PR #131, PR #132 and PR #133 merged",
+  "gitHubCli": "authenticated as fongap; PR #131 through PR #136 merged",
   "blockers": [
     "pnpm 版本为 10.34.9（.cmd 可用），中央基准要求 11.28.5；锁文件迁移需中央 CI 安装合同验证",
     "Node v26.13.0 与中央基准 26.13.1 有补丁版本差异"
   ],
   "summary": {
-    "total": 138,
-    "completed": 21,
+    "total": 144,
+    "completed": 24,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 112,
+    "pending": 118,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 0
   },
   "tasks": [
     {
@@ -620,7 +620,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-results",
@@ -630,10 +630,10 @@
         "tests/registry.test.js：单一注册表、toolPolicyId 编码无歧义、模块/入口/路径/Resource/metadata 重复校验"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ae8aa0",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-08",
@@ -642,7 +642,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-results",
@@ -652,10 +652,10 @@
         "tests/registry.test.js：/ 与 /github 双入口，共享唯一模块声明但 Resource 各自独立；metadata 与 admin 路径映射正确"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ae8aa0",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-09",
@@ -664,7 +664,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-results",
@@ -675,10 +675,10 @@
         "工具注册合同：tests/registry.test.js；架构依赖检查：tests/architecture.test.js"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ae8aa0",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S03-01",
@@ -2918,6 +2918,311 @@
       "knownRisks": [],
       "blockers": [],
       "nextAction": null
+    },
+    {
+      "taskId": "S01-10",
+      "stageId": "S01",
+      "objective": "建立 Cloudflare 免费资源预算配置与额度保护",
+      "dependencies": [
+        "S00"
+      ],
+      "status": "pending",
+      "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+      "implementationCommit": null,
+      "branch": null,
+      "pullRequest": null,
+      "acceptanceCriteria": [
+        "资源预算集中配置，不散落硬编码至业务模块",
+        "分级预警与限流：优先保留身份、权限及控制操作，必要时暂停低优先级任务",
+        "共享账号中其他项目的消耗纳入预算核算"
+      ],
+      "testEvidence": [],
+      "performanceEvidence": [],
+      "verificationCommit": null,
+      "knownRisks": [
+        "参考额度须在部署时按 Cloudflare 官方限制与账户实际配置重新校验。"
+      ],
+      "blockers": [],
+      "nextAction": null
+    },
+    {
+      "taskId": "S02-10",
+      "stageId": "S02",
+      "objective": "实现 MCP Resources 与 Prompts 原语",
+      "dependencies": [
+        "S01"
+      ],
+      "status": "pending",
+      "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+      "implementationCommit": null,
+      "branch": null,
+      "pullRequest": null,
+      "acceptanceCriteria": [
+        "resources/list、resources/read、resources/templates/list 与 prompts/list、prompts/get 按锁定版本实现",
+        "结果携带 resultType、ttlMs、cacheScope，并受同一授权策略约束",
+        "不支持的能力准确声明，不虚报协议兼容性"
+      ],
+      "testEvidence": [],
+      "performanceEvidence": [],
+      "verificationCommit": null,
+      "knownRisks": [],
+      "blockers": [],
+      "nextAction": null
+    },
+    {
+      "taskId": "S03-08",
+      "stageId": "S03",
+      "objective": "建立能力可用性等级与数据保密等级合同",
+      "dependencies": [
+        "S02"
+      ],
+      "status": "pending",
+      "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+      "implementationCommit": null,
+      "branch": null,
+      "pullRequest": null,
+      "acceptanceCriteria": [
+        "能力注册声明 A1-A4 可用性等级与 L1-L4 数据保密等级，两者独立管理",
+        "权限、路由、输出与执行位置均纳入等级决策；高保密等级不得自动降级",
+        "输出策略按能力声明最小化返回字段"
+      ],
+      "testEvidence": [],
+      "performanceEvidence": [],
+      "verificationCommit": null,
+      "knownRisks": [],
+      "blockers": [],
+      "nextAction": null
+    },
+    {
+      "taskId": "S10-10",
+      "stageId": "S10",
+      "objective": "实现云端轻量专业计算（描述性统计、基础概率、相似因子）",
+      "dependencies": [
+        "S09"
+      ],
+      "status": "pending",
+      "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+      "implementationCommit": null,
+      "branch": null,
+      "pullRequest": null,
+      "acceptanceCriteria": [
+        "方法及版本标识、固定输入测试集、独立参考计算结果与数值误差容限",
+        "边界条件、缺失值及异常输入处理明确",
+        "相似因子区分用户指定口径与法规/指南口径，不将计算结果等同于监管结论",
+        "记录 CPU、内存、计算口径及资源开销"
+      ],
+      "testEvidence": [],
+      "performanceEvidence": [],
+      "verificationCommit": null,
+      "knownRisks": [
+        "复杂分析仍应交由可信节点上的 R/Python 专业引擎；不得为可用性降低准确性。"
+      ],
+      "blockers": [],
+      "nextAction": null
+    },
+    {
+      "taskId": "S10-11",
+      "stageId": "S10",
+      "objective": "建立私有知识资产接入与管理",
+      "dependencies": [
+        "S09"
+      ],
+      "status": "pending",
+      "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+      "implementationCommit": null,
+      "branch": null,
+      "pullRequest": null,
+      "acceptanceCriteria": [
+        "知识资产具备来源、版本、所有权、授权范围、适用条件、有效期、保密等级及删除撤销机制",
+        "支持受控检索与脱敏摘要，不默认开放原文导出",
+        "不同用户、组织、工作区及数据资源之间不得越权访问"
+      ],
+      "testEvidence": [],
+      "performanceEvidence": [],
+      "verificationCommit": null,
+      "knownRisks": [],
+      "blockers": [],
+      "nextAction": null
+    },
+    {
+      "taskId": "S14-13",
+      "stageId": "S14",
+      "objective": "建立加密备份、完整性校验与恢复演练",
+      "dependencies": [
+        "S09"
+      ],
+      "status": "pending",
+      "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+      "implementationCommit": null,
+      "branch": null,
+      "pullRequest": null,
+      "acceptanceCriteria": [
+        "私有数据加密备份，备份密钥与备份数据分离管理",
+        "SQLite 一致性备份与能力/部署配置备份",
+        "定期恢复测试及备用节点恢复切换验证",
+        "根据资产重要性定义 RTO、允许数据丢失范围及备份周期"
+      ],
+      "testEvidence": [],
+      "performanceEvidence": [],
+      "verificationCommit": null,
+      "knownRisks": [
+        "RAID 或单块额外硬盘不视为完整备份体系；备份不等于在线高可用。"
+      ],
+      "blockers": [],
+      "nextAction": null
     }
-  ]
+  ],
+  "program": {
+    "name": "AI Capability Hub",
+    "directive": "MCP Hub 全面重构与私有 AI 能力平台建设——最终版开发指令（2026-12-16）",
+    "positioning": "统一 AI 能力、专业知识与执行资源中心（AI Capability Hub）：Cloudflare 免费资源独立控制平面，HomeServer 及其他可信执行节点为可选增强。",
+    "inheritance": "继承现有源码、架构、安全机制、部署合同、重构台账及有效验收证据；不推倒重来，不重复开发，不建立平行架构。",
+    "architecture": {
+      "cloudflareControlPlane": "协议接入、客户端认证、权限与审批、通用连接器、凭据管理、能力注册与发现、请求路由、轻量专业计算、Runner 调度、必要状态、健康检测、管理后台；必须可独立启动、运行、部署和更新。",
+      "homeServerRole": "复杂统计、科学计算、私有行业技能、私有知识检索、内部业务规则、专有算法、文档处理、本地推理、自动化、机密数据存储；是优先使用的私有执行节点，而非唯一节点，也不是云端能力的强制依赖。",
+      "nodeTypes": [
+        "Cloudflare 原生轻量执行",
+        "HomeServer",
+        "本地计算机",
+        "私有服务器",
+        "经授权的远程计算节点",
+        "独立专业能力服务"
+      ],
+      "contractRule": "所有执行节点采用统一能力、身份、资源及执行合同；不为每类设备建立重复调度体系。",
+      "minimalArchitecture": "逻辑职责不要求每项建立独立服务、进程、容器或数据库。"
+    },
+    "availabilityClasses": {
+      "A1": "云端独立可用，不依赖私有节点",
+      "A2": "多节点高可用，至少具有独立、等价的备用执行路径",
+      "A3": "私有节点专属",
+      "A4": "指定设备专属（受硬件、数据或保密条件限制）",
+      "rule": "能力注册时必须声明可用性等级，且与数据保密等级独立管理；不得将只有一个 HomeServer 实现的能力宣称为高可用。"
+    },
+    "dataClassifications": {
+      "L1": "公开：允许授权范围内对外传输",
+      "L2": "受限：仅暴露必要参数及授权结果",
+      "L3": "机密：获准私有环境执行，严格限制输出",
+      "L4": "严密：本地隔离执行，不进入 Cloudflare、外部模型及未经授权的第三方",
+      "rule": "能力、数据、客户端、执行环境及输出均纳入权限决策；高保密等级不得自动降级。"
+    },
+    "cloudflareFreeTier": {
+      "defaultResources": [
+        "Workers Free",
+        "D1",
+        "Queues（按需）",
+        "Cloudflare Access",
+        "Cloudflare Tunnel（可选）",
+        "Workers Secrets",
+        "Cron Triggers",
+        "SQLite-backed Durable Objects（确有状态协调需求时）",
+        "R2（默认关闭，经授权按需）"
+      ],
+      "forbidden": [
+        "自动升级 Workers Paid",
+        "自动开通付费资源",
+        "默认依赖付费数据库",
+        "新增必须付费的云服务器",
+        "默认调用付费模型服务",
+        "因免费资源不足自动产生额外费用"
+      ],
+      "avoidByDefault": [
+        "Redis",
+        "PostgreSQL",
+        "Kubernetes",
+        "付费 Containers",
+        "付费向量数据库"
+      ],
+      "budgetReference": {
+        "workersRequestsPerDay": 100000,
+        "httpCpuMsPerRequest": 10,
+        "memoryMb": 128,
+        "subrequestsPerRequest": 50,
+        "concurrentConnections": 6,
+        "d1ReadRowsPerDay": 5000000,
+        "d1WriteRowsPerDay": 100000,
+        "d1DatabaseMb": 500,
+        "d1TotalStorageGb": 5,
+        "queuesOperationsPerDay": 10000
+      },
+      "designTargets": {
+        "httpCpuP95Ms": 5,
+        "memoryPeakMb": 64,
+        "subrequests": 20,
+        "dailyUtilizationPct": 70
+      },
+      "revalidation": "参考值必须在部署时按 Cloudflare 官方最新限制及账户实际配置重新校验；共享账号中其他项目的消耗须纳入预算。"
+    },
+    "acceptance": {
+      "existingCloudFunctionsWithHomeServerOffline": "100% 通过（未安装、未注册、完全离线、网络不可达）",
+      "declaredA1Capabilities": "100% 独立运行通过",
+      "declaredA2Capabilities": "100% 满足对应备用路径验收条件",
+      "existingSecurityRegression": "100% 通过",
+      "professionalReferenceSamples": "100% 满足规定误差容限",
+      "unauthorizedOperationsSucceeded": 0,
+      "duplicateValidDispatches": 0,
+      "syntheticSecretLeaks": 0,
+      "removableDuplicateProductionLogic": "全部清理",
+      "unexplainedPerformanceRegression": "不允许",
+      "newCloudServiceCost": 0,
+      "caveat": "零事件目标仅代表规定测试范围的验收要求，不代表数学意义上的绝对安全保证。"
+    },
+    "closedLoops": [
+      "A 现有能力独立运行（HomeServer 不存在及完全离线）",
+      "B 通用 MCP 服务（GitHub 之外至少一个独立服务：注册、授权、发现、调用、停用、撤销）",
+      "C 云端独立专业计算（描述性统计、基础概率、相似因子，独立参考实现验证）",
+      "D 私有专业执行（Client → Hub → 授权私有节点 → 专业执行 → 受控结果）",
+      "E 私有行业技能（可调用但不可获取内部规则、完整知识及源码）",
+      "F 自动化资源调度（申请、分配、租约、交接、取消、确认、恢复、对账）",
+      "G 多节点故障切换（在线、离线、等价备用、无备用、恢复接入；不降低准确性和保密等级，不重复副作用）",
+      "H 隐私保护（合成机密标记不得出现在外部模型上下文、MCP 请求响应、云端日志、D1、Queues、CI 日志、公开构建产物）",
+      "I 免费资源（在实际 Cloudflare 免费环境验证；不以本地测试替代生产验收）",
+      "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
+    ],
+    "audit": {
+      "mainCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+      "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
+      "existingCapabilities": [
+        "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
+        "OAuth/PKCE/刷新轮换与撤销",
+        "Access + TOTP 管理认证",
+        "加密 GitHub 凭据与 Owner 隔离",
+        "模块注册与双入口 Resource",
+        "Runner 注册/心跳/租约/派发/对账",
+        "可信 Runtime 任务 journal 与 PR 交付",
+        "Swift 式管理后台与中英文界面",
+        "61+ 项本地测试与性能基线"
+      ],
+      "coverageNote": "现有 S00-S14 已覆盖审计、控制平面、协议、权限、执行、连接器、发现、GitHub 工具、工作流、Runner、专业能力合同、管理后台、自托管、多节点信任域与最终验收；新指令的主要内容通过映射继承。",
+      "gaps": [
+        "MCP Resources 与 Prompts 原语尚未实现（当前仅 Tools）",
+        "能力可用性等级（A1-A4）与数据保密等级（L1-L4）尚无统一合同与强制点",
+        "Cloudflare 免费资源预算配置、分级预警与限流尚未建立",
+        "云端轻量专业计算（描述性统计、基础概率、相似因子）尚无实现",
+        "私有知识资产（来源、版本、授权、保密等级、撤销）尚无统一合同",
+        "加密备份、完整性校验与定期恢复演练尚无实现（仅有测试项）"
+      ],
+      "externalDependencies": [
+        "HomeServer/Server Edge 实际关系需在 internal-vault 核实；本工作区仅含 mcp-hub",
+        "中央治理、私有测试包与部署凭据由 action-worker 提供",
+        "pnpm 中央基准 11.28.5 与 Node 26.13.1 为中央工具链要求，本机存在版本差异"
+      ]
+    },
+    "stageMapping": {
+      "S00": "现有架构审计、台账整合及功能基线（P0）",
+      "S01": "Cloudflare Free 独立控制平面（P0/P4）",
+      "S02": "MCP 协议及动态服务接入（P1）",
+      "S03": "统一身份、权限与凭据（P3）",
+      "S04": "执行入口、可靠性及资源限制（P11）",
+      "S05": "连接器与外部服务接入（P1/P5）",
+      "S06": "工具索引与智能发现（P2）",
+      "S07": "GitHub 专业工具面（P1）",
+      "S08": "声明式工作流与组合（P11）",
+      "S09": "Runner 与 Runtime 调度（P10）",
+      "S10": "专业能力、Skill Registry 与权益（P6/P7）",
+      "S11": "管理后台统一收敛（P12）",
+      "S12": "HomeServer / 自托管通用 Runtime（P5）",
+      "S13": "多节点信任域与跨节点发现（P10）",
+      "S14": "性能、资源、备份、隐私及生产验收（P9/P13/P14）"
+    }
+  }
 }
