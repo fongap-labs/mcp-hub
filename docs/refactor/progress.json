@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "809fd48298c488ec0f7cd3f3b29565b30a021b96",
-  "workingBranch": "codex/mcp-hub-idle-backoff",
-  "generatedAt": "2026-12-16T15:33:48Z",
+  "baseCommit": "c11aeb34483bbcf1367f646b2ae43e0d77815865",
+  "workingBranch": "codex/mcp-hub-runner-reconcile",
+  "generatedAt": "2026-12-16T17:10:10Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,13 +18,13 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 65,
+    "completed": 72,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 76,
+    "pending": 70,
     "regression": 0,
-    "awaitingReview": 1
+    "awaitingReview": 0
   },
   "tasks": [
     {
@@ -1905,18 +1905,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/control/dispatch.ts 集中管理派发、容量、租约与对账；src/control/runner-registry.ts 管理 Runner 身份与凭据",
+        "不存在第二个调度器或租约系统（docs/RUNNER_RUNTIME_AUDIT.md）"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S09-03",
@@ -1925,18 +1928,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "runner-registry.ts：Runner 注册、心跳、能力声明与凭据单向哈希存储",
+        "dispatch.ts 按 required_capabilities 与 runner capabilities_json 匹配；tests/runner-daemon.test.js 覆盖注册/心跳路径"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S09-04",
@@ -1945,18 +1951,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "dispatch.ts：并发容量上限、priority 排序、租约过期、quota_key 与 Runner 额度上报",
+        "tests/runner-daemon.test.js 覆盖续租、忙时拒绝与租约失败隔离"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S09-05",
@@ -1965,18 +1974,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "dispatch.ts：任务引用派发 next、accept、reject、cancel；Runner 只看到 task_ref 与不透明引用，不接触任务正文",
+        "tests/runtime-authenticated-executor.test.js 覆盖接受、拒绝、取消与错误凭据"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S09-06",
@@ -1985,18 +1997,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "reconcileDispatch 与 Runtime journal 的 uncertain 状态：可能已产生副作用的任务先对账，绝不自动重放",
+        "tests/runtime-authenticated-executor.test.js 覆盖不确定任务隔离与对账"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S09-07",
@@ -2005,7 +2020,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-idle-backoff",
@@ -2017,10 +2032,10 @@
         "tests/runner-daemon.test.js：1 秒空闲窗口内的轮询次数受界（4 次左右，未退避约 10 次）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S09-08",
@@ -2029,18 +2044,22 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Runner 凭据（mcrn_ 哈希）、Runtime key、MCP OAuth 令牌三者互不通用",
+        "启动入口互相拒绝对方机密：start-trusted-runtime.ts:22、start-coding-runner.ts:22-25",
+        "测试覆盖错误凭据、跨 Resource 令牌与信任域拒绝"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S09-09",
@@ -3349,7 +3368,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "809fd48298c488ec0f7cd3f3b29565b30a021b96",
+      "mainCommit": "c11aeb34483bbcf1367f646b2ae43e0d77815865",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
