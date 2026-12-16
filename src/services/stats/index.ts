@@ -3,11 +3,17 @@ import type { McpModule, McpTool } from '../../gateway/types.ts';
 import {
   binomialCumulative, binomialProbability, describe, normalProbability, similarityFactor,
 } from './engine.ts';
+import { STATS_METHODS } from './methods.ts';
 
 const NUMBER = { type: 'number' };
 const NUMBER_LIST = { type: 'array', items: { type: 'number' }, minItems: 1, maxItems: 1000 };
 
 const TOOLS: readonly McpTool[] = Object.freeze([
+  {
+    name: 'stats_methods',
+    description: 'List the professional methods with version, applicability, precision and limitations.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
   {
     name: 'stats_describe',
     description: 'Descriptive statistics (mean, median, quartiles, variance, standard deviation) for up to 1000 numeric values.',
@@ -51,6 +57,7 @@ export function listStatsTools(_env: Env, _auth: McpAuth): readonly McpTool[] {
 }
 
 export async function callStatsTool(name: string, args: DataObject, _env: Env, _auth: McpAuth): Promise<unknown> {
+  if (name === 'stats_methods') return { methods: STATS_METHODS };
   if (name === 'stats_describe') return describe(args.values as number[]);
   if (name === 'stats_normal_probability') {
     return normalProbability(
