@@ -13,7 +13,12 @@ export interface WorkflowStep {
   toolId: string;
   arguments: Record<string, unknown>;
   dependsOn?: readonly string[];
+  /** Projection of top-level fields from an object result. */
+  select?: readonly string[];
 }
+
+export type WorkflowAggregate =
+  | { mode: 'object' | 'array' | 'sum' | 'count'; sources: readonly string[] };
 
 export interface WorkflowLimits {
   maxSteps?: number;
@@ -24,6 +29,9 @@ export interface WorkflowLimits {
 export interface WorkflowDefinition {
   steps: readonly WorkflowStep[];
   limits?: WorkflowLimits;
+  /** Deterministic combination of step results, computed only when the
+   *  workflow completes. */
+  aggregate?: WorkflowAggregate;
 }
 
 export interface WorkflowStepResult {
@@ -36,6 +44,7 @@ export interface WorkflowStepResult {
 export interface WorkflowResult {
   status: 'completed' | 'failed' | 'cancelled';
   steps: WorkflowStepResult[];
+  aggregate?: unknown;
 }
 
 export interface WorkflowContext {
@@ -86,6 +95,18 @@ function validate(definition: WorkflowDefinition, limits: Required<WorkflowLimit
     for (const dependency of step.dependsOn ?? []) {
       if (!ids.has(dependency)) throw new WorkflowDefinitionError('unknown_dependency');
     }
+    const select: unknown = step.select;
+    if (select !== undefined && (!Array.isArray(select) || !select.every((key: unknown) => typeof key === 'string' && key))) {
+      throw new WorkflowDefinitionError('invalid_select');
+    }
+  }
+  const aggregate = definition.aggregate;
+  if (aggregate !== undefined) {
+    if (!aggregate || !['object', 'array', 'sum', 'count'].includes(aggregate.mode) ||
+        !Array.isArray(aggregate.sources) || aggregate.sources.length === 0) {
+      throw new WorkflowDefinitionError('invalid_aggregate');
+    }
+    for (const source of aggregate.sources) if (!ids.has(source)) throw new WorkflowDefinitionError('unknown_aggregate_source');
   }
   // Cycle detection over the declaration graph.
   const visiting = new Set<string>(), visited = new Set<string>();
@@ -134,7 +155,13 @@ export async function runWorkflow(
       const inputs: Record<string, unknown> = {};
       for (const dependency of step.dependsOn ?? []) inputs[dependency] = results.get(dependency)?.value;
       try {
-        return { id: step.id, status: 'completed' as const, value: await execute(step, inputs, { signal }) };
+        let value = await execute(step, inputs, { signal });
+        if (step.select !== undefined) {
+          if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid_projection');
+          const source = value as Record<string, unknown>;
+          value = Object.fromEntries(step.select.map(key => [key, source[key]]));
+        }
+        return { id: step.id, status: 'completed' as const, value };
       } catch (error) {
         return { id: step.id, status: 'failed' as const, error: error instanceof Error ? error.message.slice(0, 200) : 'tool_failed' };
       }
@@ -150,5 +177,16 @@ export async function runWorkflow(
     if (stopped) return { id: step.id, status: 'skipped' };
     return { id: step.id, status: 'skipped', error: 'not_scheduled' };
   });
-  return { status, steps: ordered };
+  let aggregate: unknown;
+  if (status === 'completed' && definition.aggregate !== undefined) {
+    const { mode, sources } = definition.aggregate;
+    const values = sources.map(source => results.get(source)?.value);
+    if (mode === 'object') aggregate = Object.fromEntries(sources.map((source, index) => [source, values[index]]));
+    else if (mode === 'array') aggregate = values;
+    else if (mode === 'count') aggregate = sources.filter(source => results.get(source)?.status === 'completed').length;
+    else if (values.every(value => typeof value === 'number' && Number.isFinite(value))) {
+      aggregate = (values as number[]).reduce((total, value) => total + value, 0);
+    }
+  }
+  return { status, steps: ordered, ...(aggregate === undefined ? {} : { aggregate }) };
 }
