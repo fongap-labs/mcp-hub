@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "146764e2164bcc91871bb22ecb3ec911a61d7e43",
-  "workingBranch": "codex/mcp-hub-tool-timeout",
-  "generatedAt": "2026-12-16T10:15:15Z",
+  "baseCommit": "c7e232b05eae33638b54d00095923b593f608dd6",
+  "workingBranch": "codex/mcp-hub-resilience",
+  "generatedAt": "2026-12-16T10:24:56Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 29,
+    "completed": 30,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 113,
+    "pending": 112,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -857,7 +857,7 @@
         "S02",
         "S03"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-tool-timeout",
@@ -869,10 +869,10 @@
         "tests/router-hardening.test.js：25ms 超时的工具在 2s 内返回 isError，内容为 timed out"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c7e232b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S04-03",
@@ -903,18 +903,23 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-resilience",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/resilience.ts：有界指数退避（等抖动，封顶 maxDelayMs），仅当调用方声明操作可安全重试时才重试",
+        "三态熔断器（closed/open/half-open）：阈值打开、冷却后半开单探针、成功关闭、失败重新打开",
+        "中止信号在每次重试前检查；外部写操作默认永不自动重试",
+        "tests/resilience.test.js 覆盖退避序列、次数上限、不可重试、中止、抖动边界与熔断恢复"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S04-05",
@@ -3206,7 +3211,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "146764e2164bcc91871bb22ecb3ec911a61d7e43",
+      "mainCommit": "c7e232b05eae33638b54d00095923b593f608dd6",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
