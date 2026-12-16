@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
-  "workingBranch": "codex/mcp-hub-baseline-hardening",
-  "generatedAt": "2026-12-16T05:43:25.384Z",
+  "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
+  "workingBranch": "codex/mcp-hub-core-contracts",
+  "generatedAt": "2026-12-16T06:45:23Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -11,20 +11,20 @@
     "typescript": "7.0.2",
     "wrangler": "^4.44.0"
   },
-  "gitHubCli": "authenticated as fongap; PR #131 created",
+  "gitHubCli": "authenticated as fongap; PR #131 merged, PR #132 open",
   "blockers": [
     "pnpm 11.28.5 本地不可用（PowerShell 执行策略），S01-06 受阻；可退化为 npm ci（package-lock.json 为唯一锁文件）",
     "Node v26.13.0 与中央基准 26.13.1 有补丁版本差异"
   ],
   "summary": {
     "total": 138,
-    "completed": 0,
+    "completed": 10,
     "verified": 0,
-    "inProgress": 0,
-    "blocked": 0,
-    "pending": 128,
+    "inProgress": 1,
+    "blocked": 2,
+    "pending": 120,
     "regression": 0,
-    "awaitingReview": 10
+    "awaitingReview": 5
   },
   "tasks": [
     {
@@ -76,202 +76,202 @@
       "stageId": "S00",
       "objective": "建立固定性能测试数据集",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "固定基准脚本 benchmarks/baseline.mjs（内存 SQLite、合成数据，不接触生产凭据）；报告 docs/baselines/S00_BASELINE.md"
+        "固定基准脚本 benchmarks/baseline.mjs；报告 docs/baselines/S00_BASELINE.md"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-04",
       "stageId": "S00",
       "objective": "统一工具 Schema 运行时校验",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "tool inputSchema 运行时校验 src/gateway/schema.ts；拒绝缺失/多余字段、枚举、边界、类型错误；tests/router-hardening.test.js"
+        "tool inputSchema 运行时校验；tests/router-hardening.test.js"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-05",
       "stageId": "S00",
       "objective": "检查 MCP 协议声明与实际能力一致性",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "仅声明已实现的 legacy 版本 2025-11-25/2025-06-18/2025-03-26；对 2026-07-28 返回 -32022；校验 MCP-Protocol-Version 与 _meta 一致（-32020）"
+        "仅声明已实现的 legacy 版本；对现代版本返回 -32022；头部一致性 -32020"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-06",
       "stageId": "S00",
       "objective": "实现请求及响应流式容量限制",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "请求体有界流式读取（64KB，超限提前取消）；上游响应有界读取（180KB）；工具响应 64KB 上限返回 413/-32003；tests/router-hardening.test.js、tests/github-limits.test.js"
+        "请求/上游响应有界流式读取；工具响应 64KB 上限；tests/router-hardening.test.js、tests/github-limits.test.js"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-07",
       "stageId": "S00",
       "objective": "修复 OAuth 签发、刷新、撤销的原子性风险",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "授权码签发、刷新轮换、授权族撤销改为 D1 batch 原子写入；失败即撤销整个 grant family；tests/token-rotation.test.js"
+        "OAuth 签发、轮换、撤销原子批次；失败即撤销授权族；tests/token-rotation.test.js"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-08",
       "stageId": "S00",
       "objective": "修复审批过期及权限变化风险",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "审批绑定 tool_id/arguments_digest/policy_version/client_auth_version（迁移 0006）；执行前二次校验；失效审批拒绝执行；不确定状态仅可人工对账关闭"
+        "审批绑定工具/参数摘要/策略版本/授权版本（迁移 0006）；执行前二次校验"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-09",
       "stageId": "S00",
       "objective": "完善凭据脱敏",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "脱敏覆盖私钥、JWT、GitHub、AWS、Google、Slack、支付、npm、GitLab、Basic、Cookie 及常见 key=value 凭据"
+        "扩展凭据脱敏范围；tests/router-hardening.test.js"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-10",
       "stageId": "S00",
       "objective": "检查数据库迁移编号及顺序",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "tests/migrations.test.js：迁移按唯一确定顺序应用；仅保留已上线的 0003 历史重复编号；测试统一使用全部迁移"
+        "tests/migrations.test.js 锁定迁移顺序与唯一 0003 历史重复"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [
         "migrations 中存在两个 0003 编号（resource_tool_policy、runner_registry_leases）"
       ],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-11",
       "stageId": "S00",
       "objective": "修复异常吞没及不可观测故障",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "空异常捕获改为有界、脱敏的结构化日志 src/observability.ts；HTTP 与定时任务失败可观测"
+        "空异常捕获改为有界脱敏结构化日志 src/observability.ts"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S00-12",
       "stageId": "S00",
       "objective": "修复并发刷新、重复审批及重复执行风险",
       "dependencies": [],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "45fc399a6b345b26f98be5e043adb23119f08952",
       "implementationCommit": "845d295",
       "branch": "codex/mcp-hub-baseline-hardening",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/131",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "并发刷新单赢家、并发审批单赢家、授权码并发兑换单赢家；重复执行被拒绝"
+        "并发刷新/审批/授权码兑换单赢家测试"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "维护者审核并合并 PR #131 后，在合并后的 main 上复验"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S01-01",
@@ -280,18 +280,20 @@
       "dependencies": [
         "S00"
       ],
-      "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "status": "awaiting_review",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
+      "implementationCommit": "fce964c",
+      "branch": "codex/mcp-hub-core-contracts",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Worker 入口仅装配：src/index.ts 导出 createWorkerApp，路由位于 src/app.ts"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
     },
     {
       "taskId": "S01-02",
@@ -300,18 +302,20 @@
       "dependencies": [
         "S00"
       ],
-      "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "status": "awaiting_review",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
+      "implementationCommit": "fce964c",
+      "branch": "codex/mcp-hub-core-contracts",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/contracts.ts 严格类型 + 运行时断言；合同不暴露 Env、D1 或明文凭据"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
     },
     {
       "taskId": "S01-03",
@@ -320,18 +324,20 @@
       "dependencies": [
         "S00"
       ],
-      "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "status": "in_progress",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
+      "implementationCommit": "fce964c",
+      "branch": "codex/mcp-hub-core-contracts",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "数据库、队列、时钟、随机数、网络、凭据存储端口已定义；D1/队列/Keyring 适配器已接入；网络与时钟端口尚未在调用链消费"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
     },
     {
       "taskId": "S01-04",
@@ -340,18 +346,20 @@
       "dependencies": [
         "S00"
       ],
-      "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "status": "awaiting_review",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
+      "implementationCommit": "fce964c",
+      "branch": "codex/mcp-hub-core-contracts",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Cloudflare 专属实现位于 src/adapters/cloudflare.ts"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
     },
     {
       "taskId": "S01-05",
@@ -360,13 +368,15 @@
       "dependencies": [
         "S00"
       ],
-      "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
+      "status": "blocked",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": null,
-      "branch": null,
+      "branch": "codex/mcp-hub-core-contracts",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "尚未迁移：runtime/*.mjs 需 Node 类型工具链，@types/node 依赖治理待确认"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
@@ -380,13 +390,15 @@
       "dependencies": [
         "S00"
       ],
-      "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
+      "status": "blocked",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": null,
-      "branch": null,
+      "branch": "codex/mcp-hub-core-contracts",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "本机 pnpm 受 PowerShell 执行策略限制；npm 锁文件仍是中央 CI 有效合同"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
@@ -403,17 +415,19 @@
         "S00"
       ],
       "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": null,
-      "branch": null,
+      "branch": "codex/mcp-hub-core-contracts",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "等待 S01-06 结论后统一锁文件与构建入口"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
     },
     {
       "taskId": "S01-08",
@@ -422,18 +436,20 @@
       "dependencies": [
         "S01-01"
       ],
-      "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "status": "awaiting_review",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
+      "implementationCommit": "fce964c",
+      "branch": "codex/mcp-hub-core-contracts",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "删除无代码引用的 src/mcp.ts、src/mcp-registry.ts 兼容层"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
     },
     {
       "taskId": "S01-09",
@@ -442,18 +458,20 @@
       "dependencies": [
         "S01-02"
       ],
-      "status": "pending",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "status": "awaiting_review",
+      "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
+      "implementationCommit": "fce964c",
+      "branch": "codex/mcp-hub-core-contracts",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/architecture.test.js 检查依赖方向与循环依赖"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
     },
     {
       "taskId": "S02-01",
