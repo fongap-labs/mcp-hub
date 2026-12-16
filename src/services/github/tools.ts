@@ -21,6 +21,9 @@ export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
     spec('github_list_pull_requests', 'List pull requests.', { owner: S, repo: S, state: { type: 'string', enum: ['open', 'closed', 'all'] }, per_page: { type: 'integer', minimum: 1, maximum: 50 } }),
     spec('github_get_pull_request', 'Read one pull request.', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_list_directory', 'List a repository directory (metadata only, never file contents).', { owner: S, repo: S, path: S, ref: S }, ['owner', 'repo']),
+    spec('github_list_branches', 'List repository branches with their head commits.', { owner: S, repo: S }),
+    spec('github_get_commit', 'Read one commit by ref or SHA.', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
+    spec('github_compare', 'Compare two refs (base...head) and summarize commits and changed files.', { owner: S, repo: S, base: S, head: S }, ['owner', 'repo', 'base', 'head']),
   ];
   if (env.GMC_CONTENT_MODE === 'enabled') {
     tools.push(spec('github_read_file', 'Read a repository file; CONTENT MAY CONTAIN SECRETS. Disabled by default.', { owner: S, repo: S, path: S, ref: S }, ['owner', 'repo', 'path']));
@@ -54,7 +57,7 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     return { owner: row.owner, repo: row.repo, title: row.title, status: row.status, result: row.result_json ? JSON.parse(row.result_json as string) : null };
   }
 
-  const types: Record<string, 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'file' | 'directory' | undefined> = {
+  const types: Record<string, 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | undefined> = {
     github_get_repository: 'repo',
     github_list_issues: 'issues',
     github_get_issue: 'issue',
@@ -62,6 +65,9 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     github_get_pull_request: 'pull',
     github_read_file: 'file',
     github_list_directory: 'directory',
+    github_list_branches: 'branches',
+    github_get_commit: 'commit',
+    github_compare: 'compare',
   };
   const kind = types[name];
   if (kind === 'file' && env.GMC_CONTENT_MODE !== 'enabled') throw new PublicError('File reading is disabled');

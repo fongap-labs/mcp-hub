@@ -10,7 +10,7 @@ import type {NetworkPort} from './core/ports.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
-export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'file' | 'directory';
+export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'file' | 'directory' | 'branches' | 'commit' | 'compare';
 export interface GitHubPathArgs {
   owner: string;
   repo?: string;
@@ -18,28 +18,37 @@ export interface GitHubPathArgs {
   number?: number;
   path?: string;
   ref?: string;
+  base?: string;
+  head?: string;
   state?: string;
   per_page?: number;
 }
-export function githubPath({owner,repo,kind,number,path,ref,state,per_page}: GitHubPathArgs): string {
+export function githubPath({owner,repo,kind,number,path,ref,base,head,state,per_page}: GitHubPathArgs): string {
   if(!validOwner(owner)) throw new PublicError('Invalid GitHub owner');
   const root='/repos/'+encodeURIComponent(owner);
   if(kind==='owner_identity') return '/users/'+encodeURIComponent(owner);
   if(!validRepo(repo)) throw new PublicError('Invalid repository name');
-  const base=root+'/'+encodeURIComponent(repo);
-  if(kind==='repo') return base;
-  if(kind==='issues') return base+'/issues?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
-  if(kind==='issue') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid issue number'); return base+'/issues/'+number;}
-  if(kind==='pulls') return base+'/pulls?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
-  if(kind==='pull') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid pull request number'); return base+'/pulls/'+number;}
+  const basePath=root+'/'+encodeURIComponent(repo);
+  const encodeRef=(value: unknown): string => {
+    if(typeof value!=='string'||value.length<1||value.length>200||!/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(value)||value.split('/').some(segment=>segment==='.'||segment==='..')) throw new PublicError('Invalid Git ref');
+    return value.split('/').map(encodeURIComponent).join('/');
+  };
+  if(kind==='repo') return basePath;
+  if(kind==='branches') return basePath+'/branches?per_page=50';
+  if(kind==='commit') return basePath+'/commits/'+encodeRef(ref);
+  if(kind==='compare') return basePath+'/compare/'+encodeRef(base)+'...'+encodeRef(head);
+  if(kind==='issues') return basePath+'/issues?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
+  if(kind==='issue') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid issue number'); return basePath+'/issues/'+number;}
+  if(kind==='pulls') return basePath+'/pulls?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
+  if(kind==='pull') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid pull request number'); return basePath+'/pulls/'+number;}
   if(kind==='file') {
     if(typeof path!=='string'||path.length>1000||path.startsWith('/')||path.split('/').some(x=>!x||x==='.'||x==='..'||/[\\\0-\x1f]/.test(x))) throw new PublicError('Invalid file path');
-    const target=base+'/contents/'+path.split('/').map(encodeURIComponent).join('/');
+    const target=basePath+'/contents/'+path.split('/').map(encodeURIComponent).join('/');
     return ref ? target+'?'+new URLSearchParams({ref:String(ref).slice(0,100)}) : target;
   }
   if(kind==='directory') {
     if(path!==undefined&&(typeof path!=='string'||path.length>1000||path.startsWith('/')||path.split('/').some(x=>!x||x==='.'||x==='..'||/[\\\0-\x1f]/.test(x)))) throw new PublicError('Invalid directory path');
-    const target=base+'/contents'+(path?'/'+path.split('/').map(encodeURIComponent).join('/'):'');
+    const target=basePath+'/contents'+(path?'/'+path.split('/').map(encodeURIComponent).join('/'):'');
     return ref ? target+'?'+new URLSearchParams({ref:String(ref).slice(0,100)}) : target;
   }
   throw new PublicError('Unsupported operation');
@@ -84,6 +93,20 @@ export function summarize(kind: GitHubKind, data: unknown): unknown {
   if(kind==='issues') return (Array.isArray(data)?data:[]).filter(v=>!field(v,'pull_request')).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),updated_at:field(v,'updated_at')}));
   if(kind==='pull') return {number:field(data,'number'),title:field(data,'title'),state:field(data,'state'),merged:field(data,'merged'),body:field(data,'body'),html_url:field(data,'html_url'),base:field(field(data,'base'),'ref'),head:field(field(data,'head'),'ref'),updated_at:field(data,'updated_at')};
   if(kind==='pulls') return (Array.isArray(data)?data:[]).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),base:field(field(v,'base'),'ref'),head:field(field(v,'head'),'ref'),updated_at:field(v,'updated_at')}));
+  if(kind==='branches') return (Array.isArray(data)?data:[]).slice(0,100).map(v=>({name:field(v,'name'),sha:field(field(v,'commit'),'sha'),protected:field(v,'protected')===true}));
+  if(kind==='commit') {
+    const commit=field(data,'commit');
+    const parents=field(data,'parents');
+    return {sha:field(data,'sha'),message:field(commit,'message'),
+      author:field(field(commit,'author'),'name'),date:field(field(commit,'author'),'date'),
+      parents:(Array.isArray(parents)?parents:[]).map((v: unknown)=>field(v,'sha'))};
+  }
+  if(kind==='compare') {
+    const commits=field(data,'commits'), files=field(data,'files');
+    return {status:field(data,'status'),ahead_by:field(data,'ahead_by'),behind_by:field(data,'behind_by'),total_commits:field(data,'total_commits'),
+      commits:(Array.isArray(commits)?commits:[]).slice(0,50).map((v: unknown)=>({sha:field(v,'sha'),message:field(field(v,'commit'),'message')})),
+      files:(Array.isArray(files)?files:[]).slice(0,100).map((v: unknown)=>({filename:field(v,'filename'),status:field(v,'status'),additions:field(v,'additions'),deletions:field(v,'deletions'),changes:field(v,'changes')}))};
+  }
   if(kind==='file') {
     if(field(data,'type')!=='file' || field(data,'encoding')!=='base64' || Number(field(data,'size'))>25000) throw new PublicError('Not a supported file or file is too large');
     return {path:field(data,'path'),sha:field(data,'sha'),encoding:'base64',content:field(data,'content')};
