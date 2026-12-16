@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "c11aeb34483bbcf1367f646b2ae43e0d77815865",
-  "workingBranch": "codex/mcp-hub-runner-reconcile",
-  "generatedAt": "2026-12-16T17:10:10Z",
+  "baseCommit": "a41d55c55d261a7e589f1ad0feb24d36b07d7931",
+  "workingBranch": "codex/mcp-hub-runtime-components",
+  "generatedAt": "2026-12-16T17:18:13Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 70,
+    "pending": 69,
     "regression": 0,
-    "awaitingReview": 0
+    "awaitingReview": 1
   },
   "tasks": [
     {
@@ -2068,18 +2068,22 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-runtime-components",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Trusted Runtime 入口接受可注入的组件工厂（executor、workspace preparer、task producer、task delivery），默认保持现有实现",
+        "resolveRuntimeComponents 纯函数合并覆盖项；tests/runtime-components.test.js 验证默认值与单项替换不影响其他组件",
+        "入口之外的环境可替换 Coding Engine 或交付实现，而无需修改 start-trusted-runtime.ts"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-01",
@@ -3368,7 +3372,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "c11aeb34483bbcf1367f646b2ae43e0d77815865",
+      "mainCommit": "a41d55c55d261a7e589f1ad0feb24d36b07d7931",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
