@@ -18,6 +18,7 @@
     "deleteClientPrefix": "Permanently delete client ",
     "deleteClientSuffix": "? This removes its registration, all OAuth tokens, and authorization requests; pending write operations will be denied and history retained. The client must be registered again. This cannot be undone.",
     "approveOperationConfirm": "Approve and execute this write operation on GitHub? Verify the repository and content first.",
+    "reconcileOperationConfirm": "Confirm that you checked GitHub and this write did not succeed. The request will be closed as failed and never re-executed.",
     "rekeyConfirm": "Confirm that both the old and new keys are configured.",
     "rekeyPrefix": "Migrated ",
     "rekeyInfix": " records; remaining ",
@@ -113,7 +114,9 @@
   },
   "PENDING_ROW": {
     "approve": "Approve and execute",
-    "deny": "Deny"
+    "deny": "Deny",
+    "processing": "Processing (outcome uncertain)",
+    "reconcile": "Mark failed after review"
   },
   "CONNECTION_ROW": {
     "enabled": "Enabled",

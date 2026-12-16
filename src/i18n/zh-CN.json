@@ -18,6 +18,7 @@
     "deleteClientPrefix": "确定永久删除客户端 ",
     "deleteClientSuffix": " ？将注销注册信息、全部 OAuth 令牌和授权请求；待审批写操作会被拒绝，历史记录保留。删除后必须重新注册，无法撤销。",
     "approveOperationConfirm": "确认人工审批并立即在 GitHub 执行该写操作？请先核对仓库和内容。",
+    "reconcileOperationConfirm": "确认已核对 GitHub 且该写操作未成功？请求将以失败关闭，且绝不会自动重试。",
     "rekeyConfirm": "确认已同时配置旧密钥和新密钥？",
     "rekeyPrefix": "已迁移 ",
     "rekeyInfix": " 条，剩余 ",
@@ -113,7 +114,9 @@
   },
   "PENDING_ROW": {
     "approve": "审批执行",
-    "deny": "拒绝"
+    "deny": "拒绝",
+    "processing": "处理中（结果不确定）",
+    "reconcile": "核对后标记失败"
   },
   "CONNECTION_ROW": {
     "enabled": "启用",

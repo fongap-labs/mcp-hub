@@ -3,6 +3,7 @@ import {unseal} from './crypto.ts';
 import type {Env} from './types.ts';
 import {McpPublicError} from './gateway/errors.ts';
 import {redact} from './gateway/redaction.ts';
+import {responseTextLimited, BodyLimitError} from './http.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
@@ -48,7 +49,9 @@ export async function apiFetch<T = GitHubResponse>(token: string,path: string,op
     signal:AbortSignal.timeout(12000)
   });
   if(!response.ok) throw new PublicError('GitHub request failed (HTTP '+response.status+'). Check this owner\'s Token permissions.');
-  const raw=await response.text(); if(raw.length>180000) throw new PublicError('GitHub response too large');
+  let raw: string;
+  try {raw=await responseTextLimited(response,180000);}
+  catch(error){if(error instanceof BodyLimitError)throw new PublicError('GitHub response too large');throw error;}
   try {return JSON.parse(raw) as T;} catch {throw new PublicError('Invalid response from GitHub');}
 }
 export async function getOwnerToken(env: Env,owner: string): Promise<string> {

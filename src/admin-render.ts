@@ -51,7 +51,12 @@ export function renderClientRow(copy: UiCopy,c: DbRow,escapeHtml: (value: unknow
 }
 
 export function renderPendingRow(copy: UiCopy,r: DbRow,escapeHtml: (value: unknown)=>string): string {
-  return `<tr><td>${escapeHtml(r.owner+'/'+r.repo)}</td><td><strong>${escapeHtml(r.title)}</strong><div class="muted">${escapeHtml(r.body.slice(0,300))}</div></td><td>${escapeHtml(new Date(r.expires_at*1000).toISOString().slice(11,19))} UTC</td><td><button type="button" class="approve-operation" data-operation="${escapeHtml(r.id)}">${copy.PENDING_ROW.approve}</button> <button type="button" class="deny-operation danger" data-operation="${escapeHtml(r.id)}">${copy.PENDING_ROW.deny}</button></td></tr>`;
+  const processing=r.status==='processing';
+  const review=processing
+    ? `<span class="muted">${copy.PENDING_ROW.processing}</span> <button type="button" class="reconcile-operation danger" data-operation="${escapeHtml(r.id)}">${copy.PENDING_ROW.reconcile}</button>`
+    : `<button type="button" class="approve-operation" data-operation="${escapeHtml(r.id)}">${copy.PENDING_ROW.approve}</button> <button type="button" class="deny-operation danger" data-operation="${escapeHtml(r.id)}">${copy.PENDING_ROW.deny}</button>`;
+  const expires=processing?'-':`${escapeHtml(new Date(r.expires_at*1000).toISOString().slice(11,19))} UTC`;
+  return `<tr><td>${escapeHtml(r.owner+'/'+r.repo)}</td><td><strong>${escapeHtml(r.title)}</strong><div class="muted">${escapeHtml(r.body.slice(0,300))}</div></td><td>${expires}</td><td>${review}</td></tr>`;
 }
 
 export function renderConnectionRow(copy: UiCopy,r: DbRow,escapeHtml: (value: unknown)=>string): string {

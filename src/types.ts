@@ -89,6 +89,7 @@ export interface McpAuth {
   allowedOwners: string[];
   allowedResources: string[];
   allowedTools: string[];
+  authVersion: number;
 }
 export interface AdminSession {
   exp: number;

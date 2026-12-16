@@ -2,6 +2,7 @@ import type { Env, McpAuth, DataObject } from '../../types.ts';
 import type { McpTool } from '../../gateway/types.ts';
 import { PublicError, githubPath, getOwnerToken, apiFetch, summarize } from '../../github.ts';
 import { now, randomId, validOwner, validRepo } from '../../util.ts';
+import { APPROVAL_POLICY_VERSION, GITHUB_CREATE_ISSUE_TOOL, approvalArgumentsDigest } from '../../approval.ts';
 
 const S = { type: 'string' };
 const N = { type: 'integer', minimum: 1 };
@@ -38,8 +39,16 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
   }
   if (name === 'github_operation_status') {
     if (typeof args.request_id !== 'string' || !/^[-_A-Za-z0-9]{43}$/.test(args.request_id)) throw new PublicError('Invalid request id');
-    const row = await env.MCP_DB.prepare('SELECT owner,repo,title,status,result_json,expires_at FROM approval_requests WHERE id=? AND client_id=?').bind(args.request_id, auth.clientId).first();
-    if (!row || !auth.allowedOwners.includes(row.owner) || (row.expires_at as number) <= now() && row.status === 'pending') throw new PublicError('Operation not available');
+    const row = await env.MCP_DB.prepare('SELECT owner,repo,title,body,status,result_json,expires_at,tool_id,arguments_digest,policy_version,client_auth_version FROM approval_requests WHERE id=? AND client_id=?').bind(args.request_id, auth.clientId).first();
+    if (!row || !auth.allowedOwners.includes(row.owner)) throw new PublicError('Operation not available');
+    // The approval is only meaningful while the tool, policy, authorization
+    // version and exact arguments it was created for are unchanged.
+    const digest = await approvalArgumentsDigest({ toolId: row.tool_id as string, owner: row.owner, repo: row.repo, title: row.title, body: row.body });
+    if (row.tool_id !== GITHUB_CREATE_ISSUE_TOOL || row.policy_version !== APPROVAL_POLICY_VERSION ||
+      row.client_auth_version !== auth.authVersion || digest !== row.arguments_digest) {
+      return { status: 'invalidated', message: 'The authorization or request binding changed. No result is available.' };
+    }
+    if (row.status === 'pending' && (row.expires_at as number) <= now()) return { status: 'expired' };
     return { owner: row.owner, repo: row.repo, title: row.title, status: row.status, result: row.result_json ? JSON.parse(row.result_json as string) : null };
   }
 
@@ -73,8 +82,10 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
       throw new PublicError('Invalid issue title or body');
     }
     const requestId = randomId();
-    await env.MCP_DB.prepare('INSERT INTO approval_requests(id,client_id,owner,repo,title,body,status,created_at,expires_at) VALUES(?,?,?,?,?,?,?, ?,?)')
-      .bind(requestId, auth.clientId, args.owner.toLowerCase(), args.repo, args.title, String(args.body || ''), 'pending', now(), now() + 600).run();
+    const body = String(args.body || '');
+    const digest = await approvalArgumentsDigest({ toolId: GITHUB_CREATE_ISSUE_TOOL, owner: args.owner.toLowerCase(), repo: args.repo, title: args.title, body });
+    await env.MCP_DB.prepare('INSERT INTO approval_requests(id,client_id,owner,repo,title,body,status,created_at,expires_at,tool_id,arguments_digest,policy_version,client_auth_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(requestId, auth.clientId, args.owner.toLowerCase(), args.repo, args.title, body, 'pending', now(), now() + 600, GITHUB_CREATE_ISSUE_TOOL, digest, APPROVAL_POLICY_VERSION, auth.authVersion).run();
     return { status: 'pending', request_id: requestId, message: 'Administrator approval is required. Use github_operation_status to check later.' };
   }
   const token = await getOwnerToken(env, args.owner);

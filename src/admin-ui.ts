@@ -119,6 +119,11 @@ function errorText(error){return error instanceof Error&&error.name==='McpHubUiE
     try{await api('/admin/api/operation',{id:b.dataset.operation,action:'deny'});location.reload()}
     catch(e){result.textContent=errorText(e)}
   }));
+  document.querySelectorAll('.reconcile-operation').forEach(b=>b.addEventListener('click',async()=>{
+    if(!confirm(COPY.reconcileOperationConfirm))return;
+    try{await api('/admin/api/approval-reconcile',{id:b.dataset.operation,action:'mark-failed'});location.reload()}
+    catch(e){result.textContent=errorText(e)}
+  }));
   document.getElementById('rekey')?.addEventListener('click',async()=>{
     if(!confirm(COPY.rekeyConfirm))return;
     try{const out=await api('/admin/api/rekey',{});result.textContent=COPY.rekeyPrefix+out.processed+COPY.rekeyInfix+out.remaining+COPY.rekeySuffix}
