@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "f5f371c03ceafd2f7502409bdec67ef527afe330",
-  "workingBranch": "codex/mcp-hub-protocol-s02",
-  "generatedAt": "2026-12-16T08:36:42Z",
+  "baseCommit": "494ae6fd3f5c8482efe6d10c8f8d416dbbd23549",
+  "workingBranch": "codex/mcp-hub-protocol-stream",
+  "generatedAt": "2026-12-16T08:47:49Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,13 +18,13 @@
   ],
   "summary": {
     "total": 138,
-    "completed": 16,
+    "completed": 20,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 118,
+    "pending": 116,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 1
   },
   "tasks": [
     {
@@ -481,7 +481,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-s02",
@@ -492,10 +492,10 @@
         "测试合同见 tests/router-hardening.test.js 与 docs/MCP_PROTOCOL_VERSION.md"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "494ae6f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-02",
@@ -504,7 +504,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-s02",
@@ -515,10 +515,10 @@
         "结论：不整体引入官方 SDK，继续使用 Workers 原生自研网关并以官方 specification 为行为依据（docs/MCP_PROTOCOL_VERSION.md）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "494ae6f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-03",
@@ -527,7 +527,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-s02",
@@ -538,10 +538,10 @@
         "server/discover、resultType 与旧版 initialize 兼容路径；npm run validate 62/62 通过"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "494ae6f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-04",
@@ -550,18 +550,22 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-stream",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Streamable HTTP POST 端点：JSON 响应、通知 202、GET/DELETE 405、现代未知方法 404",
+        "subscriptions/listen 返回长连 SSE，首条为 acknowledged（含 subscriptionId 与协商后的过滤集），客户端断开即关闭",
+        "Origin 头存在时必须匹配 MCP_PUBLIC_URL，否则 403（DNS-rebinding 防护）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S02-05",
@@ -570,18 +574,20 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "标准错误码 -32020/-32022 与 JSON-RPC -32602 已用于现代信封；旧版 -32001/-32003 为规范允许的遗留实现码，保留以免破坏现有客户端"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "494ae6f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-06",

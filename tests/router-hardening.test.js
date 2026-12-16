@@ -200,6 +200,41 @@ test('tools/list paginates with opaque cursors',async()=>{
   assert.equal((await invalid.json()).error.code,-32602,'Invalid cursors are Invalid params');
 });
 
+test('subscriptions/listen opens an SSE stream with an acknowledged filter',async()=>{
+  const controller=new AbortController();
+  const meta={ 'io.modelcontextprotocol/protocolVersion':'2026-07-28', 'io.modelcontextprotocol/clientCapabilities':{} };
+  const request=new Request(origin+'/',{method:'POST',signal:controller.signal,
+    headers:{'Content-Type':'application/json','MCP-Protocol-Version':'2026-07-28','Mcp-Method':'subscriptions/listen'},
+    body:JSON.stringify({jsonrpc:'2.0',id:7,method:'subscriptions/listen',params:{notifications:{toolsListChanged:true},_meta:meta}})});
+  const response=await processMcp(request,env,auth,server);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('Content-Type'),'text/event-stream');
+  const reader=response.body.getReader();
+  const first=await reader.read();
+  const text=new TextDecoder().decode(first.value);
+  assert.ok(text.startsWith('data: '));
+  const message=JSON.parse(text.slice(6));
+  assert.equal(message.method,'notifications/subscriptions/acknowledged');
+  assert.equal(message.params._meta['io.modelcontextprotocol/subscriptionId'],7);
+  assert.deepEqual(message.params.notifications,{},'Unsupported notification types are acknowledged as omitted');
+  controller.abort();
+  const end=await reader.read();
+  assert.equal(end.done,true,'Client disconnect ends the stream');
+  const invalid=await processMcp(rpcRequest('subscriptions/listen',{notifications:'nope',_meta:meta},{'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'subscriptions/listen'}),env,auth,server);
+  assert.equal((await invalid.json()).error.code,-32602);
+});
+
+test('streamable HTTP validates Origin and rejects cross-site callers',async()=>{
+  const secureEnv={MCP_PUBLIC_URL:origin};
+  const body=JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'});
+  const allowed=await processMcp(new Request(origin+'/',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body}),secureEnv,auth,server);
+  assert.equal(allowed.status,200);
+  const denied=await processMcp(new Request(origin+'/',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://evil.example'},body}),secureEnv,auth,server);
+  assert.equal(denied.status,403);
+  const noOrigin=await processMcp(new Request(origin+'/',{method:'POST',headers:{'Content-Type':'application/json'},body}),secureEnv,auth,server);
+  assert.equal(noOrigin.status,200,'Non-browser clients without Origin remain allowed');
+});
+
 test('redaction covers common credential shapes and tool output',async()=>{
   const pemFixture='-----BEGIN '+'PRIVATE KEY-----\nMIIEsecret\n-----END '+'PRIVATE KEY-----';
   const secrets=[
