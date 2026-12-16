@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "70cd4284fee99e6f5db66d07ae52685af83fe9db",
-  "workingBranch": "codex/mcp-hub-entitlements",
-  "generatedAt": "2026-12-16T22:18:13Z",
+  "baseCommit": "66bbdd4e35f2c4894975e7706a134026ce902e9b",
+  "workingBranch": "codex-mcp-hub-approval-binding",
+  "generatedAt": "2026-12-16T22:44:21Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -20,11 +20,11 @@
     "total": 144,
     "completed": 74,
     "verified": 0,
-    "inProgress": 1,
+    "inProgress": 0,
     "blocked": 1,
     "pending": 65,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 4
   },
   "tasks": [
     {
@@ -785,22 +785,24 @@
         "S01",
         "S02"
       ],
-      "status": "in_progress",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
-      "branch": "codex/mcp-hub-approval-contract",
+      "branch": "codex-mcp-hub-approval-binding",
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
         "src/approval.ts：通用 ApprovalBinding（toolId + arguments）与 v2 规范摘要（参数键排序，等价绑定同摘要）",
         "旧版 GitHub 审批摘要保持字节不变，已存审批仍可验证（tests/approval.test.js 锁定规范字符串）",
-        "工具或参数任一变化都会使摘要不同；非法绑定拒绝"
+        "工具或参数任一变化都会使摘要不同；非法绑定拒绝",
+        "verifyApprovalBinding：统一校验策略版本、授权版本、Owner/工具白名单与参数摘要；任一变化即失效，永不静默重绑",
+        "管理端审批路径使用该合同（保留唯一可审批工具的显式检查）；tests/approval.test.js 覆盖全部失效原因"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "剩余：将 admin 与 GitHub 工具的审批读写迁移到通用 ApprovalPort"
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S03-06",
@@ -3383,7 +3385,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "70cd4284fee99e6f5db66d07ae52685af83fe9db",
+      "mainCommit": "66bbdd4e35f2c4894975e7706a134026ce902e9b",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",

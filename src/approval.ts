@@ -49,3 +49,35 @@ export function canonicalApproval(binding: ApprovalBinding): string {
 export async function approvalDigest(binding: ApprovalBinding): Promise<string> {
   return sha(canonicalApproval(binding));
 }
+
+/** Stored state of one durable approval, as read before execution. */
+export interface ApprovalBindingState {
+  toolId: string;
+  argumentsDigest: string;
+  policyVersion: number;
+  clientAuthVersion: number;
+  currentAuthVersion: number;
+  clientAllowedOwners: readonly string[];
+  clientAllowedTools: readonly string[];
+  owner: string;
+}
+
+export type ApprovalInvalidation =
+  | 'policy_changed' | 'auth_changed' | 'owner_not_allowed' | 'tool_not_allowed' | 'arguments_changed';
+
+export type ApprovalBindingVerdict = { valid: true } | { valid: false; reason: ApprovalInvalidation };
+
+/**
+ * One contract for every approvable tool: a stored approval is usable only
+ * while the policy, the client authorization, the owner/tool allowlists and
+ * the exact arguments still match. It is never silently rebound to newer
+ * authorization; the caller must invalidate it instead.
+ */
+export function verifyApprovalBinding(state: ApprovalBindingState, currentArgumentsDigest: string): ApprovalBindingVerdict {
+  if (state.policyVersion !== APPROVAL_POLICY_VERSION) return { valid: false, reason: 'policy_changed' };
+  if (state.clientAuthVersion !== state.currentAuthVersion) return { valid: false, reason: 'auth_changed' };
+  if (!state.clientAllowedOwners.includes(state.owner)) return { valid: false, reason: 'owner_not_allowed' };
+  if (!state.clientAllowedTools.includes(state.toolId)) return { valid: false, reason: 'tool_not_allowed' };
+  if (state.argumentsDigest !== currentArgumentsDigest) return { valid: false, reason: 'arguments_changed' };
+  return { valid: true };
+}
