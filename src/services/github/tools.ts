@@ -25,6 +25,8 @@ export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
     spec('github_list_branches', 'List repository branches with their head commits.', { owner: S, repo: S }),
     spec('github_get_commit', 'Read one commit by ref or SHA.', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
     spec('github_get_check_runs', 'Read CI check runs for a ref or SHA (PR gate status).', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
+    spec('github_list_workflow_runs', 'List recent GitHub Actions workflow runs.', { owner: S, repo: S }),
+    spec('github_get_workflow_jobs', 'List jobs (with failed steps) for one Actions run.', { owner: S, repo: S, run_id: { type: 'integer', minimum: 1 } }, ['owner', 'repo', 'run_id']),
     spec('github_compare', 'Compare two refs (base...head) and summarize commits and changed files.', { owner: S, repo: S, base: S, head: S }, ['owner', 'repo', 'base', 'head']),
   ];
   if (env.GMC_CONTENT_MODE === 'enabled') {
@@ -59,7 +61,7 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     return { owner: row.owner, repo: row.repo, title: row.title, status: row.status, result: row.result_json ? JSON.parse(row.result_json as string) : null };
   }
 
-  const types: Record<string, 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | undefined> = {
+  const types: Record<string, 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | 'workflow_runs' | 'workflow_jobs' | undefined> = {
     github_get_repository: 'repo',
     github_list_issues: 'issues',
     github_get_issue: 'issue',
@@ -71,6 +73,8 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     github_list_branches: 'branches',
     github_get_commit: 'commit',
     github_get_check_runs: 'check_runs',
+    github_list_workflow_runs: 'workflow_runs',
+    github_get_workflow_jobs: 'workflow_jobs',
     github_compare: 'compare',
   };
   const kind = types[name];
@@ -85,8 +89,11 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     repo: args.repo,
     kind: kind || 'repo',
     number: typeof args.number === 'number' ? args.number : undefined,
+    runId: typeof args.run_id === 'number' ? args.run_id : undefined,
     path: typeof args.path === 'string' ? args.path : undefined,
     ref: typeof args.ref === 'string' ? args.ref : undefined,
+    base: typeof args.base === 'string' ? args.base : undefined,
+    head: typeof args.head === 'string' ? args.head : undefined,
     state: typeof args.state === 'string' ? args.state : undefined,
     per_page: typeof args.per_page === 'number' ? args.per_page : undefined,
   });
