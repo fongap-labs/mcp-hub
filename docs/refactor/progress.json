@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "c277b6e6cb285b85a3cccf93d164c79e56577f0d",
-  "workingBranch": "codex/mcp-hub-workflow-authorization",
-  "generatedAt": "2026-12-16T15:11:17Z",
+  "baseCommit": "59ea5f59e496a7ff896e9c7531dd1dce532f96b5",
+  "workingBranch": "codex/mcp-hub-runner-audit",
+  "generatedAt": "2026-12-16T15:20:39Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 63,
+    "completed": 64,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 78,
+    "pending": 77,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -1756,7 +1756,7 @@
         "S04",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-workflow-authorization",
@@ -1768,10 +1768,10 @@
         "tests/workflow.test.js 覆盖独立授权、拒绝传播与授权异常"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "59ea5f5",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S08-05",
@@ -1881,18 +1881,22 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-runner-audit",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "docs/RUNNER_RUNTIME_AUDIT.md：Hub / Trusted Runtime / Coding Runner / Action Worker / Delta 职责矩阵与边界对照",
+        "信任域隔离有代码证据：Runtime 拒绝 Runner Hub 凭据、Runner 拒绝 Runtime 机密、Runner 凭据仅存哈希",
+        "未发现重复调度器、租约系统或权限引擎；HomeServer/Server Edge 关系记录为需在 internal-vault 核实"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S09-02",
@@ -3341,7 +3345,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "c277b6e6cb285b85a3cccf93d164c79e56577f0d",
+      "mainCommit": "59ea5f59e496a7ff896e9c7531dd1dce532f96b5",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
