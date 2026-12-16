@@ -11,6 +11,26 @@ import { createAuthorizedGithubDelivery } from './github-pr-delivery.mjs';
 
 type Environment = Record<string, string | undefined>;
 
+/** Runtime implementations are injected so trusted environments can replace
+ *  them (for example a different coding engine) without touching the entrypoint. */
+export interface TrustedRuntimeComponents {
+  createExecutor?: typeof createClaudeCodeExecutor;
+  createWorkspacePreparer?: typeof createGitWorktreePreparer;
+  createTaskProducer?: typeof createAuthorizedTaskProducer;
+  createTaskDelivery?: typeof createAuthorizedGithubDelivery;
+}
+
+export type ResolvedRuntimeComponents = Required<TrustedRuntimeComponents>;
+
+export function resolveRuntimeComponents(components: TrustedRuntimeComponents = {}): ResolvedRuntimeComponents {
+  return {
+    createExecutor: components.createExecutor ?? createClaudeCodeExecutor,
+    createWorkspacePreparer: components.createWorkspacePreparer ?? createGitWorktreePreparer,
+    createTaskProducer: components.createTaskProducer ?? createAuthorizedTaskProducer,
+    createTaskDelivery: components.createTaskDelivery ?? createAuthorizedGithubDelivery,
+  };
+}
+
 function requireConfig(env: Environment, key: string): string {
   const value = env[key];
   if (typeof value !== 'string' || !value.trim()) throw new Error('missing_' + key);
@@ -18,7 +38,9 @@ function requireConfig(env: Environment, key: string): string {
 }
 
 /** Node-only trusted side: contains Hub Runtime key and encrypted task store. */
-export async function startTrustedRuntime(env: Environment = process.env): Promise<void> {
+export async function startTrustedRuntime(env: Environment = process.env,
+  components: TrustedRuntimeComponents = {}): Promise<void> {
+  const implementations = resolveRuntimeComponents(components);
   if (env.MCP_RUNNER_HUB_TOKEN) throw new Error('runner_hub_token_must_not_enter_runtime');
   const runnerId = requireConfig(env, 'MCP_RUNNER_ID');
   if (!/^runner_[A-Za-z0-9_-]{43}$/.test(runnerId)) throw new TypeError('invalid_runner_id');
@@ -39,10 +61,10 @@ export async function startTrustedRuntime(env: Environment = process.env): Promi
   try {
     const runtimeClient = new RuntimeDispatchClient(
       requireConfig(env, 'MCP_HUB_ORIGIN'), requireConfig(env, 'MCP_RUNTIME_KEY'));
-    const executor = createClaudeCodeExecutor({
+    const executor = implementations.createExecutor({
       executablePath: requireConfig(env, 'MCP_CLAUDE_EXECUTABLE'),
       workspaceRoots,
-      workspacePreparer: createGitWorktreePreparer({ workspaceRoots }),
+      workspacePreparer: implementations.createWorkspacePreparer({ workspaceRoots }),
     });
     // No new tasks until the previous process's incomplete work is safely held.
     journal.recoverAfterRestart();
@@ -54,11 +76,11 @@ export async function startTrustedRuntime(env: Environment = process.env): Promi
       let allowedActors: AllowedActor[];
       try { allowedActors = JSON.parse(env.MCP_RUNTIME_ACTORS_JSON) as AllowedActor[]; }
       catch { throw new TypeError('invalid_runtime_actor_allowlist'); }
-      taskProducer = createAuthorizedTaskProducer({
+      taskProducer = implementations.createTaskProducer({
         journal, runtimeClient, allowedActors,
         allowedRepositories: Object.keys(workspaceRoots),
       });
-      taskDelivery = createAuthorizedGithubDelivery({
+      taskDelivery = implementations.createTaskDelivery({
         journal, workspaceRoots, allowedActors,
       });
     }
