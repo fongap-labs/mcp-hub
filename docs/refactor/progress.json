@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "df78fec3ceacfc859d0852455a2dad28f5fc5721",
-  "workingBranch": "codex/mcp-hub-stats-engine",
-  "generatedAt": "2026-12-16T09:56:06Z",
+  "baseCommit": "80d5e44afab5e123ab261346b9718df208ad05b5",
+  "workingBranch": "codex/mcp-hub-resource-budget",
+  "generatedAt": "2026-12-16T10:06:15Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 27,
+    "completed": 28,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 115,
+    "pending": 114,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -2927,24 +2927,29 @@
       "dependencies": [
         "S00"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-resource-budget",
       "pullRequest": null,
       "acceptanceCriteria": [
         "资源预算集中配置，不散落硬编码至业务模块",
         "分级预警与限流：优先保留身份、权限及控制操作，必要时暂停低优先级任务",
         "共享账号中其他项目的消耗纳入预算核算"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/resource-budget.ts：Workers/D1/Queues 等 10 个维度集中配置，业务模块不散落平台限制",
+        "分级阈值 70% 警告、90% 严重、100% 耗尽；控制操作在严重级别仍可执行，后台任务在严重级别暂停",
+        "预算合法性校验（正整数、缺失维度拒绝）；设计目标低于硬限制（CPU P95 5ms、内存 64MB、子请求 20、日常使用率 70%）",
+        "tests/resource-budget.test.js 覆盖默认预算、非法配置、阈值边界与准入策略"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [
         "参考额度须在部署时按 Cloudflare 官方限制与账户实际配置重新校验。"
       ],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S02-10",
@@ -3011,7 +3016,7 @@
         "S01",
         "S02"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-stats-engine",
@@ -3031,12 +3036,12 @@
       "performanceEvidence": [
         "本机 Node v26.13.0（非 Cloudflare CPU 实测）：describe(1000 点) 约 0.14ms/次，f2(1000 点) 约 0.05ms/次，正态 CDF 约 0.0007ms/次；均远低于 10ms HTTP CPU 上限"
       ],
-      "verificationCommit": null,
+      "verificationCommit": "80d5e44",
       "knownRisks": [
         "复杂分析仍应交由可信节点上的 R/Python 专业引擎；不得为可用性降低准确性。"
       ],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-11",
@@ -3197,7 +3202,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "df78fec3ceacfc859d0852455a2dad28f5fc5721",
+      "mainCommit": "80d5e44afab5e123ab261346b9718df208ad05b5",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
