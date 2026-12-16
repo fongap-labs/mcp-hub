@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "494ae6fd3f5c8482efe6d10c8f8d416dbbd23549",
-  "workingBranch": "codex/mcp-hub-protocol-stream",
-  "generatedAt": "2026-12-16T08:47:49Z",
+  "baseCommit": "c39ec8825a7ffc40b8d5c18d267273a7f8653d9e",
+  "workingBranch": "codex/mcp-hub-protocol-results",
+  "generatedAt": "2026-12-16T08:58:43Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,13 +18,13 @@
   ],
   "summary": {
     "total": 138,
-    "completed": 20,
+    "completed": 21,
     "verified": 0,
-    "inProgress": 0,
+    "inProgress": 1,
     "blocked": 1,
-    "pending": 116,
+    "pending": 112,
     "regression": 0,
-    "awaitingReview": 1
+    "awaitingReview": 3
   },
   "tasks": [
     {
@@ -550,7 +550,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-stream",
@@ -562,10 +562,10 @@
         "Origin 头存在时必须匹配 MCP_PUBLIC_URL，否则 403（DNS-rebinding 防护）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c39ec88",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-05",
@@ -596,18 +596,22 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-results",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "结构化输出：工具声明 outputSchema 时校验并返回 structuredContent（失败为 -32603）",
+        "取消：HTTP 请求 signal 经 ExecutionContext 传入 ConnectorRuntime；订阅流断开即关闭",
+        "剩余：notifications/progress 与实际的 list_changed 事件（当前目录静态，订阅过滤器协商为空集）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "补齐 progress 通知后完成"
     },
     {
       "taskId": "S02-07",
@@ -616,18 +620,20 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-results",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/registry.test.js：单一注册表、toolPolicyId 编码无歧义、模块/入口/路径/Resource/metadata 重复校验"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S02-08",
@@ -636,18 +642,20 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-results",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/registry.test.js：/ 与 /github 双入口，共享唯一模块声明但 Resource 各自独立；metadata 与 admin 路径映射正确"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S02-09",
@@ -656,18 +664,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-results",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "协议合同：tests/router-hardening.test.js（代际判定、头部校验、discover、缓存字段、分页、结构化输出、SSE）",
+        "工具注册合同：tests/registry.test.js；架构依赖检查：tests/architecture.test.js"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S03-01",

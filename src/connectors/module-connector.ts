@@ -44,6 +44,7 @@ export class ModuleConnector implements Connector {
       name: tool.name,
       description: tool.description,
       inputSchema: tool.inputSchema,
+      ...(tool.outputSchema === undefined ? {} : { outputSchema: tool.outputSchema }),
       requiredPermissions: tool.risk && tool.risk !== 'read' ? ['mcp:read', 'mcp:write'] : ['mcp:read'],
       risk: tool.risk ?? 'read',
     }));
@@ -51,7 +52,8 @@ export class ModuleConnector implements Connector {
 
   async executeTool(request: ToolExecutionRequest, context: ExecutionContext): Promise<ToolExecutionResult> {
     const content = await this.#server.module.callTool(
-      request.toolName, request.arguments, this.#env, authFor(context.identity), this.#runtime,
+      request.toolName, request.arguments, this.#env, authFor(context.identity),
+      context.signal === undefined ? this.#runtime : { ...this.#runtime, signal: context.signal },
     );
     return { content };
   }

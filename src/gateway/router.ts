@@ -18,6 +18,7 @@ import {
   MODERN_CACHE_TTL_MS, completeResult, validateModernRequest,
 } from './modern.ts';
 import { openSubscriptionStream } from './stream.ts';
+import { validateArguments } from '../core/schema.ts';
 
 type RpcId = string | number | null;
 
@@ -194,9 +195,16 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
     try {
       const result = await activeRuntime.execution.execute(
         { toolId: toolPolicyId(server.module.id, tool.name), connectorId: server.module.id, toolName: tool.name, arguments: args as DataObject },
-        { requestId: activeRuntime.random.id(), identity, resourceId: server.id },
+        { requestId: activeRuntime.random.id(), identity, resourceId: server.id, signal: request.signal },
       );
       const content = resultText(result.content);
+      if (modern && tool.outputSchema !== undefined) {
+        const validation = validateArguments(tool.outputSchema, result.content);
+        if (!validation.ok) {
+          return json(rpcError(id, -32603, 'Invalid structured output: ' + (validation.message ?? 'schema mismatch')));
+        }
+        return boundedResult(id, completeResult(server, { ...content, structuredContent: result.content }));
+      }
       return boundedResult(id, modern ? completeResult(server, content) : content);
     } catch (error) {
       if (error instanceof InvalidToolArguments) return json(rpcError(id, -32602, `Invalid arguments: ${error.message}`));

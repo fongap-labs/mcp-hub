@@ -21,10 +21,19 @@ const calls=[];
 const module={
   id:'demo',description:'demo module',instructions:'demo instructions',
   endpoints:[{id:'default',path:'/',resourcePath:'',metadataPath:'/.well-known/oauth-protected-resource',name:'demo',title:'Demo'}],
-  listTools:()=>[{name:'echo',description:'echo',inputSchema:toolSchema},{name:'huge',description:'huge',inputSchema:{type:'object',properties:{},additionalProperties:false}}],
-  callTool:async (name,args)=>{
+  listTools:()=>[
+    {name:'echo',description:'echo',inputSchema:toolSchema},
+    {name:'huge',description:'huge',inputSchema:{type:'object',properties:{},additionalProperties:false}},
+    {name:'structured',description:'structured',inputSchema:{type:'object',properties:{},additionalProperties:false},outputSchema:{type:'object',properties:{ok:{type:'boolean'}},required:['ok'],additionalProperties:false}},
+    {name:'bad-output',description:'bad output',inputSchema:{type:'object',properties:{},additionalProperties:false},outputSchema:{type:'object',properties:{ok:{type:'boolean'}},required:['ok']}},
+    {name:'signal',description:'signal',inputSchema:{type:'object',properties:{},additionalProperties:false}},
+  ],
+  callTool:async (name,args,_env,_auth,runtime)=>{
     calls.push({name,args});
     if(name==='huge')return {data:'x'.repeat(70000)};
+    if(name==='structured')return {ok:true};
+    if(name==='bad-output')return {ok:'yes'};
+    if(name==='signal')return {isSignal:runtime?.signal instanceof AbortSignal};
     return {ok:true};
   },
 };
@@ -222,6 +231,25 @@ test('subscriptions/listen opens an SSE stream with an acknowledged filter',asyn
   assert.equal(end.done,true,'Client disconnect ends the stream');
   const invalid=await processMcp(rpcRequest('subscriptions/listen',{notifications:'nope',_meta:meta},{'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'subscriptions/listen'}),env,auth,server);
   assert.equal((await invalid.json()).error.code,-32602);
+});
+
+test('modern tool results expose validated structured content',async()=>{
+  const meta={ 'io.modelcontextprotocol/protocolVersion':'2026-07-28', 'io.modelcontextprotocol/clientCapabilities':{} };
+  const headers={'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'tools/call'};
+  const structuredAuth={...auth,allowedTools:['demo:structured','demo:bad-output','demo:signal']};
+  const ok=await processMcp(rpcRequest('tools/call',{name:'structured',arguments:{},_meta:meta},{...headers,'Mcp-Name':'structured'}),env,structuredAuth,server);
+  assert.equal(ok.status,200);
+  const okBody=await ok.json();
+  assert.equal(okBody.result.resultType,'complete');
+  assert.deepEqual(okBody.result.structuredContent,{ok:true});
+  const bad=await processMcp(rpcRequest('tools/call',{name:'bad-output',arguments:{},_meta:meta},{...headers,'Mcp-Name':'bad-output'}),env,structuredAuth,server);
+  assert.equal(bad.status,200);
+  assert.equal((await bad.json()).error.code,-32603,'Output violating the declared schema is a server error');
+  const legacy=await processMcp(rpcRequest('tools/call',{name:'structured',arguments:{}}),env,structuredAuth,server);
+  assert.equal((await legacy.json()).result.structuredContent,undefined,'Legacy results never gain modern fields');
+  const signal=await processMcp(rpcRequest('tools/call',{name:'signal',arguments:{},_meta:meta},{...headers,'Mcp-Name':'signal'}),env,structuredAuth,server);
+  const signalText=(await signal.json()).result.content[0].text;
+  assert.ok(signalText.includes('"isSignal":true'),'The request signal reaches the connector: '+signalText);
 });
 
 test('streamable HTTP validates Origin and rejects cross-site callers',async()=>{

@@ -6,6 +6,8 @@ export interface McpTool {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  /** Declared by the tool itself; results are validated against it. */
+  outputSchema?: Record<string, unknown>;
   /** Declared by the tool itself; defaults to read when omitted. */
   risk?: ToolRisk;
 }
@@ -15,6 +17,8 @@ export interface ConnectorRuntime {
   credentials?: CredentialProvider;
   clock?: Clock;
   network?: NetworkPort;
+  /** Aborted when the client disconnects from the response stream. */
+  signal?: AbortSignal;
 }
 
 export interface McpEndpointDefinition {
