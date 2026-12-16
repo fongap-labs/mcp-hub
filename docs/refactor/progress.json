@@ -2,8 +2,8 @@
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
   "baseCommit": "66bbdd4e35f2c4894975e7706a134026ce902e9b",
-  "workingBranch": "codex/mcp-hub-skill-registry",
-  "generatedAt": "2026-12-16T22:47:19Z",
+  "workingBranch": "main",
+  "generatedAt": "2026-12-16T22:50:22Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -20,11 +20,11 @@
     "total": 144,
     "completed": 74,
     "verified": 0,
-    "inProgress": 1,
+    "inProgress": 0,
     "blocked": 1,
-    "pending": 64,
+    "pending": 59,
     "regression": 0,
-    "awaitingReview": 4
+    "awaitingReview": 10
   },
   "tasks": [
     {
@@ -785,22 +785,24 @@
         "S01",
         "S02"
       ],
-      "status": "in_progress",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
-      "branch": "codex/mcp-hub-approval-contract",
+      "branch": "codex-mcp-hub-approval-binding",
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
         "src/approval.ts：通用 ApprovalBinding（toolId + arguments）与 v2 规范摘要（参数键排序，等价绑定同摘要）",
         "旧版 GitHub 审批摘要保持字节不变，已存审批仍可验证（tests/approval.test.js 锁定规范字符串）",
-        "工具或参数任一变化都会使摘要不同；非法绑定拒绝"
+        "工具或参数任一变化都会使摘要不同；非法绑定拒绝",
+        "verifyApprovalBinding：统一校验策略版本、授权版本、Owner/工具白名单与参数摘要；任一变化即失效，永不静默重绑",
+        "管理端审批路径使用该合同（保留唯一可审批工具的显式检查）；tests/approval.test.js 覆盖全部失效原因"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "剩余：将 admin 与 GitHub 工具的审批读写迁移到通用 ApprovalPort"
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S03-06",
@@ -2241,18 +2243,22 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-ip-boundary",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/ip-boundary.ts：按资产类型（源码、提示词、内部规则、知识、模型权重、训练数据、配置）声明披露等级",
+        "默认拒绝：未声明的资产类型一律不可披露；never 对所有者也不可披露；owner-only 仅限所有者；summary/interface 仅返回有界元数据",
+        "tests/ip-boundary.test.js 覆盖默认拒绝、等级语义、非法声明与请求"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-08",
@@ -2263,18 +2269,22 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-synthetic-skill",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/services/synthetic：合成规则服务（确定性分段规则 + 结构化结果），注册为独立 /synthetic MCP Resource",
+        "接口只返回结果与元数据：规则实现、提示词及内部规则声明为 never，知识为 summary，配置为 owner-only；未声明资产默认拒绝",
+        "tests/synthetic-skill.test.js 覆盖确定性、输入边界、披露策略与工具路由；公开测试仅使用合成规则"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-09",
@@ -2306,18 +2316,22 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-design-system",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/ui/design-system.ts：颜色、间距、圆角、字体与断点集中为冻结的设计令牌，并生成确定的 CSS 自定义属性",
+        "管理样式表消费 --mcp-* 变量，原始品牌/危险色只出现在令牌块中",
+        "tests/design-system.test.js 同时锁定两个语言包的键集合与非空值（各 179 项）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-02",
@@ -2705,18 +2719,22 @@
         "S05",
         "S12"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-node-trust",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/node-trust.ts：节点以 ID + 公钥指纹标识，能力显式授予，信任状态 trusted/suspended/revoked",
+        "授权按能力、状态与到期时间判定；暂停可恢复，撤销为终态；密钥轮换保持信任记录",
+        "tests/node-trust.test.js 4 项测试"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S13-02",
@@ -3235,22 +3253,26 @@
       "dependencies": [
         "S09"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-knowledge-contract",
       "pullRequest": null,
       "acceptanceCriteria": [
         "知识资产具备来源、版本、所有权、授权范围、适用条件、有效期、保密等级及删除撤销机制",
         "支持受控检索与脱敏摘要，不默认开放原文导出",
         "不同用户、组织、工作区及数据资源之间不得越权访问"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/knowledge.ts：知识资产声明来源、版本、所有权、授权主体、适用条件、有效期、保密等级与访问模式",
+        "默认拒绝；原文导出必须显式授权；撤销/到期/生效时间失败关闭；版本解析按注册顺序且确定",
+        "tests/knowledge.test.js 4 项测试"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-13",
