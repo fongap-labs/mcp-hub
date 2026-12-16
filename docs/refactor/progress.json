@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "55d1f440e841057cab51aef35b0f55f15c5c04e0",
-  "workingBranch": "codex/mcp-hub-classification",
-  "generatedAt": "2026-12-16T09:43:13Z",
+  "baseCommit": "df78fec3ceacfc859d0852455a2dad28f5fc5721",
+  "workingBranch": "codex/mcp-hub-stats-engine",
+  "generatedAt": "2026-12-16T09:56:06Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 26,
+    "completed": 27,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 116,
+    "pending": 115,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -2981,7 +2981,7 @@
       "dependencies": [
         "S02"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-classification",
@@ -2998,22 +2998,23 @@
         "tests/classification.test.js 覆盖声明校验、等级比较、位置矩阵与策略拒绝"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "df78fec",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-10",
       "stageId": "S10",
       "objective": "实现云端轻量专业计算（描述性统计、基础概率、相似因子）",
       "dependencies": [
-        "S09"
+        "S01",
+        "S02"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-stats-engine",
       "pullRequest": null,
       "acceptanceCriteria": [
         "方法及版本标识、固定输入测试集、独立参考计算结果与数值误差容限",
@@ -3021,14 +3022,21 @@
         "相似因子区分用户指定口径与法规/指南口径，不将计算结果等同于监管结论",
         "记录 CPU、内存、计算口径及资源开销"
       ],
-      "testEvidence": [],
-      "performanceEvidence": [],
+      "testEvidence": [
+        "src/services/stats/engine.ts：描述性统计（R-7 分位数、样本/总体方差）、正态累积概率、二项分布、Moore 相似因子；全部结果带方法名与版本",
+        "独立参考值验证：Phi(1)=0.8413447460685429、Phi(1.96)、P(X=2;n=5,p=.5)=0.3125、f2=92.47425010840047（tests/stats-engine.test.js）",
+        "边界与异常输入：空数组、NaN、标准差为 0、k>n、p 越界、曲线长度不一致均明确拒绝",
+        "相似因子仅返回数学结果并声明不构成监管或质量放行结论"
+      ],
+      "performanceEvidence": [
+        "本机 Node v26.13.0（非 Cloudflare CPU 实测）：describe(1000 点) 约 0.14ms/次，f2(1000 点) 约 0.05ms/次，正态 CDF 约 0.0007ms/次；均远低于 10ms HTTP CPU 上限"
+      ],
       "verificationCommit": null,
       "knownRisks": [
         "复杂分析仍应交由可信节点上的 R/Python 专业引擎；不得为可用性降低准确性。"
       ],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-11",
@@ -3189,7 +3197,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
+      "mainCommit": "df78fec3ceacfc859d0852455a2dad28f5fc5721",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",

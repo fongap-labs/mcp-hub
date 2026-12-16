@@ -46,11 +46,12 @@ test('registration rejects duplicate or inconsistent declarations', () => {
 });
 
 test('the deployed entries are the aggregate and standalone GitHub resources', () => {
-  assert.deepEqual(MCP_SERVERS.map(server => server.path), ['/', '/github']);
-  assert.deepEqual(MCP_SERVERS.map(server => server.resourcePath), ['', '/github']);
-  assert.ok(MCP_SERVERS.every(server => server.module === MCP_SERVERS[0].module),
-    'Both entries share one module declaration; authorization still differs per Resource');
+  assert.deepEqual(MCP_SERVERS.map(server => server.path), ['/', '/github', '/stats']);
+  assert.deepEqual(MCP_SERVERS.map(server => server.resourcePath), ['', '/github', '/stats']);
+  assert.equal(MCP_SERVERS.filter(server => server.module.id === 'github').length, 2,
+    'GitHub serves the aggregate and standalone entries from one module declaration');
   assert.equal(serverForPath('/github')?.module.id, 'github');
+  assert.equal(serverForPath('/stats')?.module.id, 'stats');
   assert.equal(serverForMetadata('/.well-known/oauth-protected-resource/github')?.path, '/github');
   assert.equal(moduleForAdminPath('/admin/github')?.id, 'github');
   assert.equal(moduleForAdminPath('/admin/unknown'), undefined);
