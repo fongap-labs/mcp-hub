@@ -1,7 +1,7 @@
 import type { Env, McpAuth, DataObject } from '../../types.ts';
 import type { ConnectorRuntime, McpTool } from '../../gateway/types.ts';
 import type { ToolRisk } from '../../core/contracts.ts';
-import { PublicError, githubPath, getOwnerToken, apiFetch, summarize } from '../../github.ts';
+import { PublicError, githubPath, getOwnerToken, apiFetch, summarize, type GitHubKind } from '../../github.ts';
 import { now, randomId, validOwner, validRepo } from '../../util.ts';
 import { APPROVAL_POLICY_VERSION, GITHUB_CREATE_ISSUE_TOOL, approvalArgumentsDigest } from '../../approval.ts';
 
@@ -27,6 +27,9 @@ export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
     spec('github_get_check_runs', 'Read CI check runs for a ref or SHA (PR gate status).', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
     spec('github_list_workflow_runs', 'List recent GitHub Actions workflow runs.', { owner: S, repo: S }),
     spec('github_get_workflow_jobs', 'List jobs (with failed steps) for one Actions run.', { owner: S, repo: S, run_id: { type: 'integer', minimum: 1 } }, ['owner', 'repo', 'run_id']),
+    spec('github_list_rulesets', 'List repository rulesets (read-only).', { owner: S, repo: S }),
+    spec('github_get_ruleset', 'Read one repository ruleset (read-only).', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
+    spec('github_get_branch_protection', 'Read branch protection settings (read-only).', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
     spec('github_compare', 'Compare two refs (base...head) and summarize commits and changed files.', { owner: S, repo: S, base: S, head: S }, ['owner', 'repo', 'base', 'head']),
   ];
   if (env.GMC_CONTENT_MODE === 'enabled') {
@@ -61,7 +64,7 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     return { owner: row.owner, repo: row.repo, title: row.title, status: row.status, result: row.result_json ? JSON.parse(row.result_json as string) : null };
   }
 
-  const types: Record<string, 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | 'workflow_runs' | 'workflow_jobs' | undefined> = {
+  const types: Record<string, GitHubKind | undefined> = {
     github_get_repository: 'repo',
     github_list_issues: 'issues',
     github_get_issue: 'issue',
@@ -75,6 +78,9 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     github_get_check_runs: 'check_runs',
     github_list_workflow_runs: 'workflow_runs',
     github_get_workflow_jobs: 'workflow_jobs',
+    github_list_rulesets: 'rulesets',
+    github_get_ruleset: 'ruleset',
+    github_get_branch_protection: 'branch_protection',
     github_compare: 'compare',
   };
   const kind = types[name];
