@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "70cd4284fee99e6f5db66d07ae52685af83fe9db",
+  "baseCommit": "66bbdd4e35f2c4894975e7706a134026ce902e9b",
   "workingBranch": "codex/mcp-hub-knowledge-contract",
-  "generatedAt": "2026-12-16T22:24:14Z",
+  "generatedAt": "2026-12-16T22:47:37Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,13 +18,13 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 73,
+    "completed": 74,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 67,
+    "pending": 64,
     "regression": 0,
-    "awaitingReview": 2
+    "awaitingReview": 4
   },
   "tasks": [
     {
@@ -2094,7 +2094,7 @@
         "S05",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-professional-methods",
@@ -2106,10 +2106,10 @@
         "相似因子等结果明确不构成监管、医学或质量放行结论"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "70cd428",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-02",
@@ -2164,18 +2164,20 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-entitlements",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/entitlements.ts：按 principal/skill/version 授予配额，默认拒绝，多项授权按注册顺序尝试"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-05",
@@ -2186,18 +2188,20 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-entitlements",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "原子预留（quota - consumed - reserved）与幂等计量/释放：重放返回同一 consumed，已提交不可释放"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-06",
@@ -2208,18 +2212,21 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-entitlements",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "撤销为终态且仅作用于单个授权；到期在检查时判定；版本钉定必须显式匹配；已预留工作在到期后仍可计量",
+        "tests/entitlements.test.js 8 项测试"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-07",
@@ -3380,7 +3387,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "70cd4284fee99e6f5db66d07ae52685af83fe9db",
+      "mainCommit": "66bbdd4e35f2c4894975e7706a134026ce902e9b",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
