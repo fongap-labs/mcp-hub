@@ -30,6 +30,49 @@ export interface McpEndpointDefinition {
   readonly title: string;
 }
 
+export interface McpResource {
+  uri: string;
+  name: string;
+  description?: string;
+  mimeType?: string;
+}
+
+export interface McpResourceTemplate {
+  uriTemplate: string;
+  name: string;
+  description?: string;
+  mimeType?: string;
+}
+
+export interface McpResourceContent {
+  uri: string;
+  mimeType?: string;
+  text?: string;
+  blob?: string;
+}
+
+export interface McpPromptArgument {
+  name: string;
+  description?: string;
+  required?: boolean;
+}
+
+export interface McpPrompt {
+  name: string;
+  description?: string;
+  arguments?: readonly McpPromptArgument[];
+}
+
+export interface McpPromptMessage {
+  role: 'user' | 'assistant';
+  content: { type: 'text'; text: string };
+}
+
+export interface McpPromptResult {
+  description?: string;
+  messages: readonly McpPromptMessage[];
+}
+
 export interface McpModule {
   readonly id: string;
   readonly description: string;
@@ -37,6 +80,12 @@ export interface McpModule {
   readonly endpoints: readonly McpEndpointDefinition[];
   readonly listTools: (env: Env, auth: McpAuth) => readonly McpTool[];
   readonly callTool: (name: string, args: DataObject, env: Env, auth: McpAuth, runtime?: ConnectorRuntime) => Promise<unknown>;
+  /** Optional primitives: declared only when the module actually implements them. */
+  readonly listResources?: (env: Env, auth: McpAuth) => readonly McpResource[] | Promise<readonly McpResource[]>;
+  readonly listResourceTemplates?: (env: Env, auth: McpAuth) => readonly McpResourceTemplate[] | Promise<readonly McpResourceTemplate[]>;
+  readonly readResource?: (uri: string, env: Env, auth: McpAuth) => Promise<{ contents: readonly McpResourceContent[] }>;
+  readonly listPrompts?: (env: Env, auth: McpAuth) => readonly McpPrompt[] | Promise<readonly McpPrompt[]>;
+  readonly getPrompt?: (name: string, args: Record<string, string>, env: Env, auth: McpAuth) => Promise<McpPromptResult>;
 }
 
 export interface McpServer extends McpEndpointDefinition {

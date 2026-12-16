@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
 import {processMcp} from '../src/gateway/router.ts';
 import {redact} from '../src/gateway/redaction.ts';
+import {PublicError} from '../src/github.ts';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
 const origin='https://mcp.example';
@@ -261,6 +262,66 @@ test('streamable HTTP validates Origin and rejects cross-site callers',async()=>
   assert.equal(denied.status,403);
   const noOrigin=await processMcp(new Request(origin+'/',{method:'POST',headers:{'Content-Type':'application/json'},body}),secureEnv,auth,server);
   assert.equal(noOrigin.status,200,'Non-browser clients without Origin remain allowed');
+});
+
+test('resources and prompts are served only when declared',async()=>{
+  const richModule={
+    id:'rich',description:'rich module',instructions:'rich instructions',
+    endpoints:[{id:'rich',path:'/rich',resourcePath:'/rich',metadataPath:'/.well-known/oauth-protected-resource/rich',name:'rich',title:'Rich'}],
+    listTools:()=>[],callTool:async()=>({}),
+    listResources:()=>[{uri:'note://demo',name:'demo note',mimeType:'text/plain'}],
+    listResourceTemplates:()=>[{uriTemplate:'note://{id}',name:'note'}],
+    readResource:async uri=>{
+      if(uri!=='note://demo')throw new PublicError('Resource not found');
+      return {contents:[{uri,mimeType:'text/plain',text:'hello'}]};
+    },
+    listPrompts:()=>[{name:'greet',description:'greeting',arguments:[{name:'who',required:true}]}],
+    getPrompt:async(name,args)=>{
+      if(name!=='greet')throw new PublicError('Prompt not found');
+      return {description:'greeting',messages:[{role:'user',content:{type:'text',text:'Hello '+args.who}}]};
+    },
+  };
+  const richServer={...richModule.endpoints[0],module:richModule};
+  const richAuth={...auth,allowedResources:['rich'],allowedTools:[]};
+  const meta={ 'io.modelcontextprotocol/protocolVersion':'2026-07-28', 'io.modelcontextprotocol/clientCapabilities':{} };
+  const headers={'MCP-Protocol-Version':'2026-07-28'};
+
+  const discover=await processMcp(rpcRequest('server/discover',{_meta:meta},{...headers,'Mcp-Method':'server/discover'}),env,richAuth,richServer);
+  const capabilities=(await discover.json()).result.capabilities;
+  assert.ok(capabilities.resources,'Declared resources are advertised');
+  assert.ok(capabilities.prompts,'Declared prompts are advertised');
+
+  const list=await processMcp(rpcRequest('resources/list',{_meta:meta},{...headers,'Mcp-Method':'resources/list'}),env,richAuth,richServer);
+  const listBody=await list.json();
+  assert.equal(listBody.result.resultType,'complete');
+  assert.equal(listBody.result.resources[0].uri,'note://demo');
+  assert.equal(listBody.result.cacheScope,'private');
+
+  const templates=await processMcp(rpcRequest('resources/templates/list',{_meta:meta},{...headers,'Mcp-Method':'resources/templates/list'}),env,richAuth,richServer);
+  assert.equal((await templates.json()).result.resourceTemplates[0].uriTemplate,'note://{id}');
+
+  const read=await processMcp(rpcRequest('resources/read',{uri:'note://demo',_meta:meta},{...headers,'Mcp-Method':'resources/read','Mcp-Name':'note://demo'}),env,richAuth,richServer);
+  assert.equal((await read.json()).result.contents[0].text,'hello');
+
+  const readNoName=await processMcp(rpcRequest('resources/read',{uri:'note://demo',_meta:meta},{...headers,'Mcp-Method':'resources/read'}),env,richAuth,richServer);
+  assert.equal((await readNoName.json()).error.code,-32020);
+  const readMissing=await processMcp(rpcRequest('resources/read',{uri:'note://missing',_meta:meta},{...headers,'Mcp-Method':'resources/read','Mcp-Name':'note://missing'}),env,richAuth,richServer);
+  assert.equal((await readMissing.json()).error.code,-32602,'Unknown resources are Invalid params');
+
+  const prompts=await processMcp(rpcRequest('prompts/list',{_meta:meta},{...headers,'Mcp-Method':'prompts/list'}),env,richAuth,richServer);
+  assert.equal((await prompts.json()).result.prompts[0].name,'greet');
+  const prompt=await processMcp(rpcRequest('prompts/get',{name:'greet',arguments:{who:'World'},_meta:meta},{...headers,'Mcp-Method':'prompts/get','Mcp-Name':'greet'}),env,richAuth,richServer);
+  const promptBody=await prompt.json();
+  assert.equal(promptBody.result.messages[0].content.text,'Hello World');
+  const badArgs=await processMcp(rpcRequest('prompts/get',{name:'greet',arguments:{who:42},_meta:meta},{...headers,'Mcp-Method':'prompts/get','Mcp-Name':'greet'}),env,richAuth,richServer);
+  assert.equal((await badArgs.json()).error.code,-32602);
+
+  // Undeclared primitives stay absent: no capability and no magic empty list.
+  const missing=await processMcp(rpcRequest('resources/list',{_meta:meta},{...headers,'Mcp-Method':'resources/list'}),env,auth,server);
+  assert.equal(missing.status,404);
+  assert.equal((await missing.json()).error.code,-32601);
+  const legacyCapabilities=(await (await processMcp(rpcRequest('initialize',{capabilities:{},clientInfo:{name:'c',version:'1'}}),env,auth,server)).json()).result.capabilities;
+  assert.deepEqual(Object.keys(legacyCapabilities),['tools']);
 });
 
 test('redaction covers common credential shapes and tool output',async()=>{
