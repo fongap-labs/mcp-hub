@@ -183,6 +183,25 @@ test('stop and abort exit the daemon run loop without provisioning new work', as
   } finally { fx.cleanup(); }
 });
 
+test('idle polling backs off instead of hammering the Hub', async () => {
+  const fx = fixture();
+  const { runner, calls } = harness();
+  const daemon = makeDaemon(fx, runner, {
+    async loadAcceptedTask() { return finished; },
+    async cancellationRequested() {},
+  }, { pollMs: 100 });
+  try {
+    const ac = new AbortController();
+    const running = daemon.run({ signal: ac.signal });
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    ac.abort();
+    await running;
+    const polls = calls.filter(call => call[0] === 'next').length;
+    assert.ok(polls >= 2, `The daemon still polls while idle, saw ${polls}`);
+    assert.ok(polls <= 6, `Idle backoff must bound polling, saw ${polls}`);
+  } finally { fx.cleanup(); }
+});
+
 test('invalid options fail before a Runner connects', () => {
   const fx = fixture(), { runner } = harness();
   try {

@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "59ea5f59e496a7ff896e9c7531dd1dce532f96b5",
-  "workingBranch": "codex/mcp-hub-runner-audit",
-  "generatedAt": "2026-12-16T15:20:39Z",
+  "baseCommit": "809fd48298c488ec0f7cd3f3b29565b30a021b96",
+  "workingBranch": "codex/mcp-hub-idle-backoff",
+  "generatedAt": "2026-12-16T15:33:48Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 64,
+    "completed": 65,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 77,
+    "pending": 76,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -1881,7 +1881,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-runner-audit",
@@ -1893,10 +1893,10 @@
         "未发现重复调度器、租约系统或权限引擎；HomeServer/Server Edge 关系记录为需在 internal-vault 核实"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "809fd48",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S09-02",
@@ -2005,18 +2005,22 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-idle-backoff",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Runner 空闲轮询自适应退避：无派发工作时等待时间翻倍（上限 8x），有工作时立即复位",
+        "退避不会越过下一次心跳或租约续期截止时间；中止信号仍即时退出",
+        "tests/runner-daemon.test.js：1 秒空闲窗口内的轮询次数受界（4 次左右，未退避约 10 次）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S09-08",
@@ -3345,7 +3349,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "59ea5f59e496a7ff896e9c7531dd1dce532f96b5",
+      "mainCommit": "809fd48298c488ec0f7cd3f3b29565b30a021b96",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
