@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "781bb477740821ed167ecbf0c9500ffcb7e24993",
-  "workingBranch": "codex/mcp-hub-authorized-cache",
-  "generatedAt": "2026-12-16T10:44:56Z",
+  "baseCommit": "7c5692226b8a1202fc4b119d6ccfa935fdb6e507",
+  "workingBranch": "codex/mcp-hub-keyed-semaphore",
+  "generatedAt": "2026-12-16T10:53:27Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 32,
+    "completed": 33,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 110,
+    "pending": 109,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -882,18 +882,22 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-keyed-semaphore",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/keyed-semaphore.ts：连接器/客户端/租户级每键配额 + 全局并发上限，FIFO 有界队列",
+        "过载立即拒绝（capacity_exceeded），排队中可中止（acquire_aborted），释放幂等",
+        "tests/keyed-semaphore.test.js 覆盖同键串行、跨键并发、全局上限、队列溢出、中止与幂等释放"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S04-04",
@@ -954,7 +958,7 @@
         "S02",
         "S03"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-authorized-cache",
@@ -967,10 +971,10 @@
         "tests/authorized-cache.test.js 覆盖命中/过期、七维隔离、撤销清除与容量上限"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "7c56922",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S04-07",
@@ -3220,7 +3224,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "781bb477740821ed167ecbf0c9500ffcb7e24993",
+      "mainCommit": "7c5692226b8a1202fc4b119d6ccfa935fdb6e507",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
