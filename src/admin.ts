@@ -214,7 +214,7 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
     if(env.GMC_WRITE_MODE!=='approval')return json({error:'Write operations disabled in Worker configuration'},403);
     const req=await env.MCP_DB.prepare("SELECT r.*, c.allowed_owners AS client_allowed_owners, c.allowed_tools AS client_allowed_tools, c.auth_version AS client_current_auth_version FROM approval_requests r JOIN oauth_clients c ON r.client_id=c.client_id WHERE r.id=? AND r.status='pending' AND r.expires_at>? AND c.approved=1 AND c.allow_write=1").bind(data.id,now()).first();
     if(!req)return json({error:'Request not eligible for approval'},409);
-    const digest=await approvalArgumentsDigest({toolId:String(req.tool_id||''),owner:req.owner,repo:req.repo,title:req.title,body:req.body});
+    const digest=await approvalArgumentsDigest({owner:req.owner,repo:req.repo,title:req.title,body:req.body});
     const bindingValid=req.tool_id===GITHUB_CREATE_ISSUE_TOOL&&req.policy_version===APPROVAL_POLICY_VERSION&&
       req.client_auth_version===req.client_current_auth_version&&
       JSON.parse(String(req.client_allowed_owners)).includes(req.owner)&&

@@ -44,7 +44,7 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     if (!row || !auth.allowedOwners.includes(row.owner)) throw new PublicError('Operation not available');
     // The approval is only meaningful while the tool, policy, authorization
     // version and exact arguments it was created for are unchanged.
-    const digest = await approvalArgumentsDigest({ toolId: row.tool_id as string, owner: row.owner, repo: row.repo, title: row.title, body: row.body });
+    const digest = await approvalArgumentsDigest({ owner: row.owner, repo: row.repo, title: row.title, body: row.body });
     if (row.tool_id !== GITHUB_CREATE_ISSUE_TOOL || row.policy_version !== APPROVAL_POLICY_VERSION ||
       row.client_auth_version !== auth.authVersion || digest !== row.arguments_digest) {
       return { status: 'invalidated', message: 'The authorization or request binding changed. No result is available.' };
@@ -84,7 +84,7 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     }
     const requestId = randomId();
     const body = String(args.body || '');
-    const digest = await approvalArgumentsDigest({ toolId: GITHUB_CREATE_ISSUE_TOOL, owner: args.owner.toLowerCase(), repo: args.repo, title: args.title, body });
+    const digest = await approvalArgumentsDigest({ owner: args.owner.toLowerCase(), repo: args.repo, title: args.title, body });
     await env.MCP_DB.prepare('INSERT INTO approval_requests(id,client_id,owner,repo,title,body,status,created_at,expires_at,tool_id,arguments_digest,policy_version,client_auth_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
       .bind(requestId, auth.clientId, args.owner.toLowerCase(), args.repo, args.title, body, 'pending', now(), now() + 600, GITHUB_CREATE_ISSUE_TOOL, digest, APPROVAL_POLICY_VERSION, auth.authVersion).run();
     return { status: 'pending', request_id: requestId, message: 'Administrator approval is required. Use github_operation_status to check later.' };
