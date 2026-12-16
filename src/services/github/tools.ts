@@ -90,6 +90,6 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     return { status: 'pending', request_id: requestId, message: 'Administrator approval is required. Use github_operation_status to check later.' };
   }
   const token = await getOwnerToken(env, args.owner, runtime?.credentials);
-  const data = await apiFetch(token, path);
+  const data = await apiFetch(token, path, {}, runtime?.network);
   return summarize(kind || 'repo', data);
 }

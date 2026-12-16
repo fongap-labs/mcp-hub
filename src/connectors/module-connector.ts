@@ -1,9 +1,9 @@
 import type { Env, McpAuth } from '../types.ts';
-import type { McpServer } from '../gateway/types.ts';
+import type { ConnectorRuntime, McpServer } from '../gateway/types.ts';
 import { toolPolicyId } from '../gateway/registry.ts';
 import { BRAND_VERSION } from '../brand.ts';
 import type {
-  Connector, ConnectorDescriptor, ConnectorHealth, CredentialProvider,
+  Connector, ConnectorDescriptor, ConnectorHealth,
   ExecutionContext, ExecutionIdentity, ToolDescriptor, ToolExecutionRequest, ToolExecutionResult,
 } from '../core/contracts.ts';
 
@@ -24,12 +24,12 @@ export class ModuleConnector implements Connector {
   readonly id: string;
   readonly #server: McpServer;
   readonly #env: Env;
-  readonly #credentials: CredentialProvider | undefined;
+  readonly #runtime: ConnectorRuntime;
 
-  constructor(server: McpServer, env: Env, credentials?: CredentialProvider) {
+  constructor(server: McpServer, env: Env, runtime: ConnectorRuntime = {}) {
     this.#server = server;
     this.#env = env;
-    this.#credentials = credentials;
+    this.#runtime = runtime;
     this.id = server.module.id;
   }
 
@@ -51,16 +51,16 @@ export class ModuleConnector implements Connector {
 
   async executeTool(request: ToolExecutionRequest, context: ExecutionContext): Promise<ToolExecutionResult> {
     const content = await this.#server.module.callTool(
-      request.toolName, request.arguments, this.#env, authFor(context.identity),
-      this.#credentials ? { credentials: this.#credentials } : undefined,
+      request.toolName, request.arguments, this.#env, authFor(context.identity), this.#runtime,
     );
     return { content };
   }
 
   async checkHealth(): Promise<ConnectorHealth> {
+    const checkedAt = this.#runtime.clock?.isoNow();
     try {
       await this.#env.MCP_DB.prepare('SELECT 1 AS ok').first();
-      return { healthy: true, details: 'database_reachable' };
+      return { healthy: true, details: `database_reachable${checkedAt ? ` checked_at=${checkedAt}` : ''}` };
     } catch {
       return { healthy: false, details: 'database_unavailable' };
     }

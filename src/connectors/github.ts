@@ -2,7 +2,7 @@ import type { CredentialHandle, CredentialProvider, CredentialRequest, Connector
 import { CredentialUnavailable } from '../core/contracts.ts';
 import type { CredentialStore, Database } from '../core/ports.ts';
 import type { Env } from '../types.ts';
-import type { McpServer } from '../gateway/types.ts';
+import type { ConnectorRuntime, McpServer } from '../gateway/types.ts';
 import { ModuleConnector } from './module-connector.ts';
 
 /** Resolves GitHub owner credentials through the credential store. The raw
@@ -34,6 +34,6 @@ class GitHubCredentialProvider implements CredentialProvider {
   }
 }
 
-export function createGitHubConnector(server: McpServer, env: Env, store: CredentialStore): Connector {
-  return new ModuleConnector(server, env, new GitHubCredentialProvider(env.MCP_DB, store));
+export function createGitHubConnector(server: McpServer, env: Env, store: CredentialStore, runtime: Omit<ConnectorRuntime, 'credentials'> = {}): Connector {
+  return new ModuleConnector(server, env, { ...runtime, credentials: new GitHubCredentialProvider(env.MCP_DB, store) });
 }

@@ -7,7 +7,7 @@ import { DefaultPolicyEngine } from '../core/policy.ts';
 import { createGitHubConnector } from '../connectors/github.ts';
 import { ModuleConnector } from '../connectors/module-connector.ts';
 import { keyringCredentialStore } from '../adapters/cloudflare.ts';
-import { cryptoRandom } from '../adapters/platform.ts';
+import { cryptoRandom, fetchNetwork, systemClock } from '../adapters/platform.ts';
 
 /** Per-request composition root for one MCP server. */
 export interface McpRuntime {
@@ -19,8 +19,8 @@ export interface McpRuntime {
 export function createServerRuntime(env: Env, server: McpServer, random: RandomSource = cryptoRandom): McpRuntime {
   const policy = new DefaultPolicyEngine();
   const connector = server.module.id === 'github'
-    ? createGitHubConnector(server, env, keyringCredentialStore(env))
-    : new ModuleConnector(server, env);
+    ? createGitHubConnector(server, env, keyringCredentialStore(env), { clock: systemClock, network: fetchNetwork })
+    : new ModuleConnector(server, env, { clock: systemClock, network: fetchNetwork });
   const connectors = new ConnectorRegistry().register(connector);
   return { policy, execution: new DefaultExecutionEngine(connectors, policy), random };
 }

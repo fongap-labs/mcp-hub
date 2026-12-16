@@ -1,5 +1,6 @@
 import type { Env, McpAuth, DataObject } from '../types.ts';
 import type { CredentialProvider, ToolRisk } from '../core/contracts.ts';
+import type { Clock, NetworkPort } from '../core/ports.ts';
 
 export interface McpTool {
   name: string;
@@ -12,6 +13,8 @@ export interface McpTool {
 /** Request-scoped capabilities handed to a connector implementation. */
 export interface ConnectorRuntime {
   credentials?: CredentialProvider;
+  clock?: Clock;
+  network?: NetworkPort;
 }
 
 export interface McpEndpointDefinition {

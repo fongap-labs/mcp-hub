@@ -6,6 +6,7 @@ import {redact} from './gateway/redaction.ts';
 import {responseTextLimited, BodyLimitError} from './http.ts';
 import type {CredentialProvider} from './core/contracts.ts';
 import {CredentialUnavailable} from './core/contracts.ts';
+import type {NetworkPort} from './core/ports.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
@@ -42,8 +43,9 @@ export interface GitHubApiOptions { method?: 'GET'|'POST'; body?: Record<string,
 export interface GitHubResponse { [key: string]: unknown; full_name?: string; private?: boolean; description?: string; default_branch?: string; login?: string; type?: string; number?: number; title?: string; html_url?: string; state?: string; }
 const obj=(value: unknown): Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const field=(value: unknown, key: string): unknown => obj(value)[key];
-export async function apiFetch<T = GitHubResponse>(token: string,path: string,options: GitHubApiOptions={}): Promise<T> {
-  const response=await fetch('https://api.github.com'+path,{
+export async function apiFetch<T = GitHubResponse>(token: string,path: string,options: GitHubApiOptions={},network?: NetworkPort): Promise<T> {
+  const doFetch = network ? network.fetch.bind(network) : fetch;
+  const response=await doFetch('https://api.github.com'+path,{
     method:options.method||'GET',
     headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'mcp-hub', ...(options.body?{'Content-Type':'application/json'}:{})},
     body:options.body?JSON.stringify(options.body):undefined,
