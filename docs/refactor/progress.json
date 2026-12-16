@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "8cda83c5fbe269e146323c2a3467568229f4b3a1",
-  "workingBranch": "codex/mcp-hub-professional-methods",
-  "generatedAt": "2026-12-16T17:27:46Z",
+  "baseCommit": "70cd4284fee99e6f5db66d07ae52685af83fe9db",
+  "workingBranch": "codex/mcp-hub-node-trust",
+  "generatedAt": "2026-12-16T22:37:22Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 68,
+    "pending": 67,
     "regression": 0,
-    "awaitingReview": 1
+    "awaitingReview": 2
   },
   "tasks": [
     {
@@ -2694,18 +2694,22 @@
         "S05",
         "S12"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-node-trust",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/node-trust.ts：节点以 ID + 公钥指纹标识，能力显式授予，信任状态 trusted/suspended/revoked",
+        "授权按能力、状态与到期时间判定；暂停可恢复，撤销为终态；密钥轮换保持信任记录",
+        "tests/node-trust.test.js 4 项测试"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S13-02",
@@ -3376,7 +3380,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "8cda83c5fbe269e146323c2a3467568229f4b3a1",
+      "mainCommit": "70cd4284fee99e6f5db66d07ae52685af83fe9db",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
