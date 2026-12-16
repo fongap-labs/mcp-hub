@@ -10,6 +10,8 @@ export interface McpTool {
   outputSchema?: Record<string, unknown>;
   /** Declared by the tool itself; defaults to read when omitted. */
   risk?: ToolRisk;
+  /** Per-call limit in milliseconds; the gateway bounds it. */
+  timeoutMs?: number;
 }
 
 /** Request-scoped capabilities handed to a connector implementation. */

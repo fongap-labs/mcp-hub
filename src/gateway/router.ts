@@ -26,6 +26,26 @@ type ToolCallOutcome =
   | { result: unknown }
   | { error: { code: number; message: string; data?: unknown } };
 
+const DEFAULT_TOOL_TIMEOUT_MS = 30000;
+const MAX_TOOL_TIMEOUT_MS = 120000;
+
+class ToolTimeoutError extends Error {
+  constructor() { super('tool_timeout'); this.name = 'ToolTimeoutError'; }
+}
+
+function toolTimeoutMs(timeoutMs: number | undefined): number {
+  return typeof timeoutMs === 'number' && Number.isSafeInteger(timeoutMs) && timeoutMs > 0
+    ? Math.min(timeoutMs, MAX_TOOL_TIMEOUT_MS)
+    : DEFAULT_TOOL_TIMEOUT_MS;
+}
+
+function timeoutRejection(signal: AbortSignal): Promise<never> {
+  return new Promise((_, reject) => {
+    if (signal.aborted) reject(new ToolTimeoutError());
+    else signal.addEventListener('abort', () => reject(new ToolTimeoutError()), { once: true });
+  });
+}
+
 export const MAX_REQUEST_BYTES = 65536;
 // Mirrors the request cap so a single tool call cannot exhaust Worker memory
 // or egress bandwidth with an unbounded result.
@@ -222,13 +242,18 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
     }
     const execute = async (report?: ProgressReporter): Promise<ToolCallOutcome> => {
       try {
-        const result = await activeRuntime.execution.execute(
+        // The connector sees one signal that fires on client disconnect or on
+        // the tool deadline; the deadline alone rejects the gateway response.
+        const deadline = AbortSignal.timeout(toolTimeoutMs(tool.timeoutMs));
+        const signal = AbortSignal.any([request.signal, deadline]);
+        const execution = activeRuntime.execution.execute(
           { toolId: toolPolicyId(server.module.id, tool.name), connectorId: server.module.id, toolName: tool.name, arguments: args as DataObject },
           {
-            requestId: activeRuntime.random.id(), identity, resourceId: server.id, signal: request.signal,
+            requestId: activeRuntime.random.id(), identity, resourceId: server.id, signal,
             ...(report ? { reportProgress: report } : {}),
           },
         );
+        const result = await Promise.race([execution, timeoutRejection(deadline)]);
         const content = resultText(result.content);
         if (modern && tool.outputSchema !== undefined) {
           const validation = validateArguments(tool.outputSchema, result.content);
@@ -239,6 +264,10 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
         }
         return { result: modern ? completeResult(server, content) : content };
       } catch (error) {
+        if (error instanceof ToolTimeoutError) {
+          const failure = toolError('Tool execution timed out');
+          return { result: modern ? completeResult(server, failure) : failure };
+        }
         if (error instanceof InvalidToolArguments) return { error: { code: -32602, message: `Invalid arguments: ${error.message}` } };
         if (error instanceof ToolNotAuthorized) return { error: { code: -32602, message: 'Unknown or unauthorized tool' } };
         const failure = toolError(error instanceof McpPublicError ? error.message : 'Operation failed');

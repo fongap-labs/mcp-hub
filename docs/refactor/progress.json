@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "80d5e44afab5e123ab261346b9718df208ad05b5",
-  "workingBranch": "codex/mcp-hub-resource-budget",
-  "generatedAt": "2026-12-16T10:06:15Z",
+  "baseCommit": "146764e2164bcc91871bb22ecb3ec911a61d7e43",
+  "workingBranch": "codex/mcp-hub-tool-timeout",
+  "generatedAt": "2026-12-16T10:15:15Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 28,
+    "completed": 29,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 114,
+    "pending": 113,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -857,18 +857,22 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-tool-timeout",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "工具声明 timeoutMs（默认 30s，上限 120s）经 AbortSignal.timeout 与客户端断开信号合并为单一 AbortSignal，传入 ExecutionContext 与 ConnectorRuntime",
+        "网关以 Promise.race 在截止时间返回有界 tool error（Tool execution timed out），不依赖工具自身是否响应取消",
+        "tests/router-hardening.test.js：25ms 超时的工具在 2s 内返回 isError，内容为 timed out"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S04-03",
@@ -2927,7 +2931,7 @@
       "dependencies": [
         "S00"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-resource-budget",
@@ -2944,12 +2948,12 @@
         "tests/resource-budget.test.js 覆盖默认预算、非法配置、阈值边界与准入策略"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "146764e",
       "knownRisks": [
         "参考额度须在部署时按 Cloudflare 官方限制与账户实际配置重新校验。"
       ],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-10",
@@ -3202,7 +3206,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "80d5e44afab5e123ab261346b9718df208ad05b5",
+      "mainCommit": "146764e2164bcc91871bb22ecb3ec911a61d7e43",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
