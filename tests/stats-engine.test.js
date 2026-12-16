@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   STATS_METHOD_VERSION, binomialCumulative, binomialProbability, describe, normalProbability, similarityFactor,
 } from '../src/services/stats/engine.ts';
+import { STATS_METHODS, methodDescriptor } from '../src/services/stats/methods.ts';
+import { callStatsTool, listStatsTools } from '../src/services/stats/index.ts';
 
 function close(actual, expected, tolerance, label) {
   assert.ok(Math.abs(actual - expected) <= tolerance,
@@ -60,4 +62,25 @@ test('similarity factor follows the Moore formula', () => {
   close(result.value, 92.47425010840047, 1e-9, 'f2');
   assert.match(result.interpretation, /not a regulatory/);
   assert.throws(() => similarityFactor([1, 2], [1]), /profile_length_mismatch/);
+});
+
+test('every engine method has a versioned professional descriptor', async () => {
+  const methodIds = [
+    describe([1]).method,
+    normalProbability(0).method,
+    binomialProbability(1, 2, 0.5).method,
+    similarityFactor([1], [2]).method,
+  ];
+  for (const methodId of methodIds) {
+    const descriptor = methodDescriptor(methodId);
+    assert.ok(descriptor, methodId);
+    assert.equal(descriptor.version, STATS_METHOD_VERSION);
+    assert.ok(descriptor.applicability.length > 0);
+    assert.ok(descriptor.limitations.length > 0);
+    assert.ok(descriptor.precision.numericTolerance > 0);
+  }
+  assert.equal(STATS_METHODS.length, methodIds.length);
+  assert.ok(listStatsTools({}, {}).some(tool => tool.name === 'stats_methods'));
+  const result = await callStatsTool('stats_methods', {}, {}, {});
+  assert.deepEqual(result.methods, STATS_METHODS);
 });
