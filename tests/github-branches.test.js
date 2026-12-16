@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PublicError, githubPath, summarize } from '../src/github.ts';
+
+test('branch, commit and compare paths are fixed to the GitHub API', () => {
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'branches' }), '/repos/acme/demo/branches?per_page=50');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'commit', ref: 'main' }), '/repos/acme/demo/commits/main');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'commit', ref: 'feature/x' }), '/repos/acme/demo/commits/feature/x');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'compare', base: 'main', head: 'feature/x' }), '/repos/acme/demo/compare/main...feature/x');
+  for (const ref of ['../etc', 'a/../b', '', 'a b', 'x'.repeat(201)]) {
+    assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'commit', ref }), PublicError, ref);
+  }
+  assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'compare', base: 'main', head: '../x' }), PublicError);
+});
+
+test('branch, commit and compare summaries are bounded and structured', () => {
+  const branches = summarize('branches', Array.from({ length: 120 }, (_, index) => ({
+    name: 'b' + index, commit: { sha: 'a'.repeat(40) }, protected: index === 0,
+  })));
+  assert.equal(branches.length, 100);
+  assert.deepEqual(branches[0], { name: 'b0', sha: 'a'.repeat(40), protected: true });
+  const commit = summarize('commit', {
+    sha: 'f'.repeat(40), commit: { message: 'msg', author: { name: 'A', date: '2026-01-01' } },
+    parents: [{ sha: 'p'.repeat(40) }],
+  });
+  assert.equal(commit.sha, 'f'.repeat(40));
+  assert.equal(commit.message, 'msg');
+  assert.equal(commit.author, 'A');
+  assert.deepEqual(commit.parents, ['p'.repeat(40)]);
+  const compare = summarize('compare', {
+    status: 'ahead', ahead_by: 2, behind_by: 0, total_commits: 2,
+    commits: [{ sha: '1'.repeat(40), commit: { message: 'one' } }],
+    files: [{ filename: 'a.ts', status: 'modified', additions: 1, deletions: 2, changes: 3, patch: 'SECRET' }],
+  });
+  assert.equal(compare.status, 'ahead');
+  assert.equal(compare.files.length, 1);
+  assert.equal(compare.files[0].filename, 'a.ts');
+  assert.ok(!JSON.stringify(compare).includes('SECRET'), 'Patches are never returned');
+});
