@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
   "workingBranch": "codex/mcp-hub-core-contracts",
-  "generatedAt": "2026-12-16T06:45:23Z",
+  "generatedAt": "2026-12-16T06:52:20Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -21,8 +21,8 @@
     "completed": 10,
     "verified": 0,
     "inProgress": 1,
-    "blocked": 2,
-    "pending": 120,
+    "blocked": 1,
+    "pending": 121,
     "regression": 0,
     "awaitingReview": 5
   },
@@ -324,20 +324,20 @@
       "dependencies": [
         "S00"
       ],
-      "status": "in_progress",
+      "status": "awaiting_review",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
       "branch": "codex/mcp-hub-core-contracts",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "数据库、队列、时钟、随机数、网络、凭据存储端口已定义；D1/队列/Keyring 适配器已接入；网络与时钟端口尚未在调用链消费"
+        "数据库、队列、时钟、随机数、网络、凭据存储端口已定义并被调用链消费：clock 用于健康检查，network 用于 GitHub 上游请求，random 用于执行请求标识，credentials 用于 Owner 凭据解析"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
+      "nextAction": "在 PR #132 等待审核"
     },
     {
       "taskId": "S01-04",
@@ -368,20 +368,20 @@
       "dependencies": [
         "S00"
       ],
-      "status": "blocked",
+      "status": "in_progress",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
-      "implementationCommit": null,
+      "implementationCommit": "4712a6c",
       "branch": "codex/mcp-hub-core-contracts",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "尚未迁移：runtime/*.mjs 需 Node 类型工具链，@types/node 依赖治理待确认"
+        "已完成 runtime/runner-task-transport 迁移为严格 TypeScript（保留 .mjs 兼容转发）；tsconfig.runtime.json 与 typecheck:runtime 已接入 check"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "按文件继续迁移剩余 runtime 模块，每步保持中央测试包通过"
     },
     {
       "taskId": "S01-06",
@@ -436,20 +436,18 @@
       "dependencies": [
         "S01-01"
       ],
-      "status": "awaiting_review",
+      "status": "pending",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
       "branch": "codex/mcp-hub-core-contracts",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
-      "testEvidence": [
-        "删除无代码引用的 src/mcp.ts、src/mcp-registry.ts 兼容层"
-      ],
+      "testEvidence": [],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
+      "nextAction": "mcp.ts/mcp-registry.ts 被中央测试包引用，不能删除；其余兼容层需在迁移完成后清理"
     },
     {
       "taskId": "S01-09",
