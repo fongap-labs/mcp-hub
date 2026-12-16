@@ -93,22 +93,30 @@ test('oversized tool results are rejected with a bounded MCP error',async()=>{
 });
 
 test('protocol versions are negotiated honestly',async()=>{
-  const modern=await processMcp(rpcRequest('initialize',{protocolVersion:'2026-07-28',capabilities:{},clientInfo:{name:'c',version:'1'}}),env,auth,server);
-  assert.equal((await modern.json()).result.protocolVersion,'2025-11-25','Unimplemented modern revision must not be echoed');
+  const modernInit=await processMcp(rpcRequest('initialize',{protocolVersion:'2026-07-28',capabilities:{},clientInfo:{name:'c',version:'1'}}),env,auth,server);
+  assert.equal(modernInit.status,200);
+  assert.equal((await modernInit.json()).result.protocolVersion,'2025-11-25','Legacy initialize must not echo a modern revision');
   const legacy=await processMcp(rpcRequest('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'c',version:'1'}}),env,auth,server);
   assert.equal((await legacy.json()).result.protocolVersion,'2025-06-18');
   const missing=await processMcp(rpcRequest('initialize',{capabilities:{},clientInfo:{name:'c',version:'1'}}),env,auth,server);
   assert.equal((await missing.json()).result.protocolVersion,'2025-11-25');
 
-  const modernMeta=await processMcp(rpcRequest('tools/list',{_meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28'}}),env,auth,server);
-  assert.equal(modernMeta.status,400);
-  const versionError=await modernMeta.json();
-  assert.equal(versionError.error.code,-32022);
-  assert.deepEqual(versionError.error.data,{supported:['2025-11-25','2025-06-18','2025-03-26'],requested:'2026-07-28'});
+  const meta={ 'io.modelcontextprotocol/protocolVersion':'2026-07-28', 'io.modelcontextprotocol/clientCapabilities':{} };
+  const modernHeaders={'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'tools/list'};
 
-  const badHeader=await processMcp(rpcRequest('tools/list',{}, {'MCP-Protocol-Version':'2026-07-28'}),env,auth,server);
-  assert.equal(badHeader.status,400);
-  assert.equal((await badHeader.json()).error.code,-32022);
+  // Modern requests must mirror the body version in the header.
+  const noHeaders=await processMcp(rpcRequest('tools/list',{_meta:meta}),env,auth,server);
+  assert.equal(noHeaders.status,400);
+  assert.equal((await noHeaders.json()).error.code,-32020,'Missing MCP-Protocol-Version is a header mismatch');
+  const headerOnly=await processMcp(rpcRequest('tools/list',{}, {'MCP-Protocol-Version':'2026-07-28'}),env,auth,server);
+  assert.equal(headerOnly.status,400);
+  assert.equal((await headerOnly.json()).error.code,-32020,'Missing _meta version is a header mismatch');
+
+  const unknown=await processMcp(rpcRequest('tools/list',{_meta:{'io.modelcontextprotocol/protocolVersion':'1900-01-01'}}),env,auth,server);
+  assert.equal(unknown.status,400);
+  const versionError=await unknown.json();
+  assert.equal(versionError.error.code,-32022);
+  assert.deepEqual(versionError.error.data,{supported:['2026-07-28','2025-11-25','2025-06-18','2025-03-26'],requested:'1900-01-01'});
 
   const mismatch=await processMcp(rpcRequest('tools/list',{_meta:{'io.modelcontextprotocol/protocolVersion':'2025-11-25'}},{'MCP-Protocol-Version':'2025-06-18'}),env,auth,server);
   assert.equal(mismatch.status,400);
@@ -116,6 +124,80 @@ test('protocol versions are negotiated honestly',async()=>{
 
   const matching=await processMcp(rpcRequest('tools/list',{_meta:{'io.modelcontextprotocol/protocolVersion':'2025-11-25'}},{'MCP-Protocol-Version':'2025-11-25'}),env,auth,server);
   assert.equal(matching.status,200);
+
+  // Modern requests are stateless: no initialize, per-request metadata.
+  const matchingModern=await processMcp(rpcRequest('tools/list',{_meta:meta},modernHeaders),env,auth,server);
+  assert.equal(matchingModern.status,200);
+  const modernList=await matchingModern.json();
+  assert.equal(modernList.result.resultType,'complete');
+  assert.equal(modernList.result.ttlMs,300000);
+  assert.equal(modernList.result.cacheScope,'private');
+  assert.ok(modernList.result._meta['io.modelcontextprotocol/serverInfo'].name);
+  const modernInitialize=await processMcp(rpcRequest('initialize',{_meta:meta}, {'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'initialize'}),env,auth,server);
+  assert.equal(modernInitialize.status,404,'initialize does not exist in the stateless revision');
+  assert.equal((await modernInitialize.json()).error.code,-32601);
+});
+
+test('modern requests validate headers, capabilities and discovery',async()=>{
+  const meta={ 'io.modelcontextprotocol/protocolVersion':'2026-07-28', 'io.modelcontextprotocol/clientCapabilities':{} };
+  const headers={'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'tools/list'};
+
+  const missingCaps=await processMcp(rpcRequest('tools/list',{_meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28'}},headers),env,auth,server);
+  assert.equal(missingCaps.status,400);
+  assert.equal((await missingCaps.json()).error.code,-32602,'clientCapabilities is required in _meta');
+
+  const methodMismatch=await processMcp(rpcRequest('tools/list',{_meta:meta},{...headers,'Mcp-Method':'tools/call'}),env,auth,server);
+  assert.equal(methodMismatch.status,400);
+  assert.equal((await methodMismatch.json()).error.code,-32020);
+
+  const callHeaders={...headers,'Mcp-Method':'tools/call','Mcp-Name':'huge'};
+  const nameMismatch=await processMcp(rpcRequest('tools/call',{name:'echo',arguments:{name:'ok'},_meta:meta},callHeaders),env,auth,server);
+  assert.equal(nameMismatch.status,400);
+  assert.equal((await nameMismatch.json()).error.code,-32020,'Mcp-Name must match the body');
+
+  const missingName=await processMcp(rpcRequest('tools/call',{name:'echo',arguments:{name:'ok'},_meta:meta},{...headers,'Mcp-Method':'tools/call'}),env,auth,server);
+  assert.equal(missingName.status,400);
+  assert.equal((await missingName.json()).error.code,-32020,'Mcp-Name is required for tools/call');
+
+  const call=await processMcp(rpcRequest('tools/call',{name:'echo',arguments:{name:'ok'},_meta:meta},{...headers,'Mcp-Method':'tools/call','Mcp-Name':'echo'}),env,auth,server);
+  assert.equal(call.status,200);
+  const callBody=await call.json();
+  assert.equal(callBody.result.resultType,'complete');
+  assert.equal(callBody.result.isError,undefined);
+
+  const encodedName=await processMcp(rpcRequest('tools/call',{name:'echo',arguments:{name:'ok'},_meta:meta},{...headers,'Mcp-Method':'tools/call','Mcp-Name':'=?base64?'+Buffer.from('echo').toString('base64')+'?='}),env,auth,server);
+  assert.equal(encodedName.status,200,'Base64 sentinel header values are decoded before comparison');
+
+  const discover=await processMcp(rpcRequest('server/discover',{_meta:meta},{'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'server/discover'}),env,auth,server);
+  assert.equal(discover.status,200);
+  const discoverBody=await discover.json();
+  assert.deepEqual(discoverBody.result.supportedVersions,['2026-07-28','2025-11-25','2025-06-18','2025-03-26']);
+  assert.equal(discoverBody.result.resultType,'complete');
+  assert.equal(discoverBody.result.cacheScope,'public');
+  assert.ok(discoverBody.result._meta['io.modelcontextprotocol/serverInfo']);
+
+  const unknownMethod=await processMcp(rpcRequest('resources/list',{_meta:meta},{'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'resources/list'}),env,auth,server);
+  assert.equal(unknownMethod.status,404,'Unknown methods are a transport-level 404 in the modern revision');
+  assert.equal((await unknownMethod.json()).error.code,-32601);
+});
+
+test('tools/list paginates with opaque cursors',async()=>{
+  const many=Array.from({length:51},(_,index)=>({name:'tool'+index,description:'many',inputSchema:{type:'object',properties:{}}}));
+  const manyModule={id:'many',description:'many module',instructions:'many instructions',
+    endpoints:[{id:'many',path:'/many',resourcePath:'/many',metadataPath:'/.well-known/oauth-protected-resource/many',name:'many',title:'Many'}],
+    listTools:()=>many,callTool:async()=>({})};
+  const manyServer={...manyModule.endpoints[0],module:manyModule};
+  const manyAuth={...auth,allowedResources:['many'],allowedTools:many.map(tool=>'many:'+tool.name)};
+  const first=await processMcp(rpcRequest('tools/list',{}),{},manyAuth,manyServer);
+  const firstBody=await first.json();
+  assert.equal(firstBody.result.tools.length,50);
+  assert.equal(typeof firstBody.result.nextCursor,'string');
+  const second=await processMcp(rpcRequest('tools/list',{cursor:firstBody.result.nextCursor}),{},manyAuth,manyServer);
+  const secondBody=await second.json();
+  assert.equal(secondBody.result.tools.length,1);
+  assert.equal(secondBody.result.nextCursor,undefined);
+  const invalid=await processMcp(rpcRequest('tools/list',{cursor:'not-a-cursor'}),{},manyAuth,manyServer);
+  assert.equal((await invalid.json()).error.code,-32602,'Invalid cursors are Invalid params');
 });
 
 test('redaction covers common credential shapes and tool output',async()=>{
