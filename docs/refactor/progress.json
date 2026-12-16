@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "bcca89bb5840df95786e3de2579f417f46fe297c",
-  "workingBranch": "codex/mcp-hub-single-flight",
-  "generatedAt": "2026-12-16T10:34:53Z",
+  "baseCommit": "781bb477740821ed167ecbf0c9500ffcb7e24993",
+  "workingBranch": "codex/mcp-hub-authorized-cache",
+  "generatedAt": "2026-12-16T10:44:56Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 31,
+    "completed": 32,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 111,
+    "pending": 110,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -929,7 +929,7 @@
         "S02",
         "S03"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-single-flight",
@@ -941,10 +941,10 @@
         "tests/single-flight.test.js 覆盖并发合并、缓存命中与过期、失败不缓存、键独立与容量上限"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "781bb47",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S04-06",
@@ -954,18 +954,23 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-authorized-cache",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/authorized-cache.ts：缓存键覆盖 tenant、client、authVersion、resource、tool、owner、保密等级，任一维度不同即不共享",
+        "鉴权版本变化自然失效（键变化），并提供按客户端清除（purgeClient）与 TTL/容量上限",
+        "键为定长字段数组的规范 JSON，避免分隔符歧义；owner 比较大小写不敏感",
+        "tests/authorized-cache.test.js 覆盖命中/过期、七维隔离、撤销清除与容量上限"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S04-07",
@@ -3215,7 +3220,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "bcca89bb5840df95786e3de2579f417f46fe297c",
+      "mainCommit": "781bb477740821ed167ecbf0c9500ffcb7e24993",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
