@@ -6,7 +6,9 @@ import { BRAND_NAME, BRAND_SOURCE, BRAND_VERSION } from '../brand.ts';
 import { encoder, json } from '../util.ts';
 import { requestTextLimited, BodyLimitError } from '../http.ts';
 import { toolPolicyId } from './registry.ts';
-import { validateArguments } from './schema.ts';
+import { createServerRuntime, type McpRuntime } from './runtime.ts';
+import type { ExecutionIdentity } from '../core/contracts.ts';
+import { InvalidToolArguments, ToolNotAuthorized } from '../core/execution.ts';
 import {
   LATEST_LEGACY_PROTOCOL_VERSION, META_PROTOCOL_VERSION, PROTOCOL_VERSION_HEADER,
   UNSUPPORTED_PROTOCOL_VERSION, isLegacyProtocolVersion, supportedProtocolVersions,
@@ -50,7 +52,7 @@ function objectOrEmpty(value: unknown): DataObject {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as DataObject : {};
 }
 
-export async function processMcp(request: Request, env: Env, auth: McpAuth, server: McpServer): Promise<Response> {
+export async function processMcp(request: Request, env: Env, auth: McpAuth, server: McpServer, runtime?: McpRuntime): Promise<Response> {
   if (request.method === 'GET' || request.method === 'DELETE') return new Response(null, { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } });
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!(request.headers.get('Content-Type') || '').toLowerCase().includes('application/json')) return json({ error: 'Content type must be application/json' }, 415);
@@ -80,8 +82,19 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
     return json(rpcError(id ?? null, -32020, 'Protocol version header does not match the request metadata'), 400);
   }
   if (id === undefined) return new Response(null, { status: 202, headers: { 'Cache-Control': 'no-store' } });
-  if (!auth.scopes.includes('mcp:read')) return json(rpcError(id, -32001, 'Insufficient scope'), 403);
-  if (!auth.allowedResources.includes(server.id)) return json(rpcError(id, -32001, 'Resource is not authorized'), 403);
+  const activeRuntime = runtime ?? createServerRuntime(env, server);
+  // mcp.ts stays a compatibility entrypoint: legacy callers may omit the
+  // OAuth-issued identity fields. Complete them with stable defaults so the
+  // execution contract remains strict without rejecting those callers.
+  const identity: ExecutionIdentity = {
+    clientId: auth.clientId || 'legacy', tenantId: 'default', scopes: auth.scopes,
+    allowedResources: auth.allowedResources, allowedTools: auth.allowedTools,
+    allowedOwners: auth.allowedOwners, authVersion: auth.authVersion ?? 0,
+  };
+  const access = await activeRuntime.policy.evaluate({ identity, resourceId: server.id });
+  if (!access.allowed) {
+    return json(rpcError(id, -32001, access.reason === 'insufficient_scope' ? 'Insufficient scope' : 'Resource is not authorized'), 403);
+  }
 
   if (rpc.method === 'initialize') {
     const requestedVersion = params.protocolVersion;
@@ -105,12 +118,15 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
     if (!tool) return json(rpcError(id, -32602, 'Unknown or unauthorized tool'));
     const args = params.arguments ?? {};
     if (!args || typeof args !== 'object' || Array.isArray(args)) return json(rpcError(id, -32602, 'Invalid arguments'));
-    const validation = validateArguments(tool.inputSchema, args);
-    if (!validation.ok) return json(rpcError(id, -32602, `Invalid arguments: ${validation.message}`));
     try {
-      const result = await server.module.callTool(tool.name, args as DataObject, env, auth);
-      return boundedResult(id, resultText(result));
+      const result = await activeRuntime.execution.execute(
+        { toolId: toolPolicyId(server.module.id, tool.name), connectorId: server.module.id, toolName: tool.name, arguments: args as DataObject },
+        { requestId: activeRuntime.random.id(), identity, resourceId: server.id },
+      );
+      return boundedResult(id, resultText(result.content));
     } catch (error) {
+      if (error instanceof InvalidToolArguments) return json(rpcError(id, -32602, `Invalid arguments: ${error.message}`));
+      if (error instanceof ToolNotAuthorized) return json(rpcError(id, -32602, 'Unknown or unauthorized tool'));
       return json(rpcResult(id, toolError(error instanceof McpPublicError ? error.message : 'Operation failed')));
     }
   }

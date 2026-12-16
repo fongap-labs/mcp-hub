@@ -1,9 +1,20 @@
 import type { Env, McpAuth, DataObject } from '../types.ts';
+import type { CredentialProvider, ToolRisk } from '../core/contracts.ts';
+import type { Clock, NetworkPort } from '../core/ports.ts';
 
 export interface McpTool {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  /** Declared by the tool itself; defaults to read when omitted. */
+  risk?: ToolRisk;
+}
+
+/** Request-scoped capabilities handed to a connector implementation. */
+export interface ConnectorRuntime {
+  credentials?: CredentialProvider;
+  clock?: Clock;
+  network?: NetworkPort;
 }
 
 export interface McpEndpointDefinition {
@@ -21,7 +32,7 @@ export interface McpModule {
   readonly instructions: string;
   readonly endpoints: readonly McpEndpointDefinition[];
   readonly listTools: (env: Env, auth: McpAuth) => readonly McpTool[];
-  readonly callTool: (name: string, args: DataObject, env: Env, auth: McpAuth) => Promise<unknown>;
+  readonly callTool: (name: string, args: DataObject, env: Env, auth: McpAuth, runtime?: ConnectorRuntime) => Promise<unknown>;
 }
 
 export interface McpServer extends McpEndpointDefinition {

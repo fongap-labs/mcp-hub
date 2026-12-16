@@ -10,16 +10,17 @@
     "db:migrate:local": "wrangler d1 migrations apply mcp-hub --local",
     "db:migrate:remote": "wrangler d1 migrations apply mcp-hub --remote",
     "test": "node --experimental-strip-types --experimental-sqlite --test tests/*.test.js",
-    "check": "npm run typecheck",
+    "check": "npm run typecheck && npm run typecheck:runtime",
     "cf:db:create": "node scripts/with-secondary-cloudflare.mjs d1 create mcp-hub",
     "cf:migrate": "node scripts/with-secondary-cloudflare.mjs d1 migrations apply mcp-hub --remote",
     "cf:deploy": "node scripts/with-secondary-cloudflare.mjs deploy",
     "cf:secrets": "node scripts/with-secondary-cloudflare.mjs secret bulk .secrets.json",
     "typecheck": "tsc --noEmit --project tsconfig.json",
+    "typecheck:runtime": "tsc --noEmit --project tsconfig.runtime.json",
     "validate": "npm run check && npm test",
     "check:deploy": "node scripts/deployment-config.mjs preflight",
-    "runtime:trusted": "node --experimental-strip-types --experimental-sqlite runtime/start-trusted-runtime.mjs",
-    "runtime:runner": "node --experimental-strip-types --experimental-sqlite runtime/start-coding-runner.mjs"
+    "runtime:trusted": "node --experimental-strip-types --experimental-sqlite runtime/start-trusted-runtime.ts",
+    "runtime:runner": "node --experimental-strip-types --experimental-sqlite runtime/start-coding-runner.ts"
   },
   "devDependencies": {
     "typescript": "7.0.2",
