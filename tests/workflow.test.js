@@ -104,6 +104,18 @@ test('step projections feed downstream steps and the final result', async () => 
   assert.equal(invalid.steps[0].error, 'invalid_projection');
 });
 
+test('retained step values are bounded by output size', async () => {
+  const result = await runWorkflow({
+    steps: [{ id: 'a', toolId: 't', arguments: {} }, { id: 'b', toolId: 't', arguments: {}, dependsOn: ['a'] }],
+    limits: { maxOutputBytes: 64 },
+  }, async step => step.id === 'a' ? { data: 'x'.repeat(200) } : 'small');
+  assert.equal(result.status, 'failed');
+  assert.equal(result.steps[0].error, 'output_too_large');
+  assert.equal(result.steps[1].status, 'skipped', 'Oversized output never reaches downstream steps');
+  await assert.rejects(runWorkflow({ steps: [{ id: 'a', toolId: 't', arguments: {} }], limits: { maxOutputBytes: 0 } },
+    async () => 'x'), /invalid_max_output_bytes/);
+});
+
 test('aggregates are deterministic combinations of step results', async () => {
   const definition = mode => ({
     steps: [

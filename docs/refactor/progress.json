@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "eb96c4c9ab3045e6e92397e666afda0738affaed",
-  "workingBranch": "codex/mcp-hub-workflow-aggregate",
-  "generatedAt": "2026-12-16T14:13:59Z",
+  "baseCommit": "721ac01fa4357f72261592757e8a173b952c52a9",
+  "workingBranch": "codex/mcp-hub-workflow-limits",
+  "generatedAt": "2026-12-16T14:23:28Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 57,
+    "completed": 58,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 84,
+    "pending": 83,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -1728,7 +1728,7 @@
         "S04",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-workflow-aggregate",
@@ -1740,10 +1740,10 @@
         "tests/workflow.test.js 覆盖投影传递、敏感字段排除与聚合边界"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "721ac01",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S08-04",
@@ -1774,18 +1774,22 @@
         "S04",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-workflow-limits",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "统一限制：步数（调用次数）、并发、整体时间与单个步骤输出字节上限（默认 64KB，最大 1MB）均有界并校验",
+        "超限输出使该步骤失败且不传递给下游；内存峰值无法在本地可信测量，已在基线中说明测量方式限制",
+        "tests/workflow.test.js 覆盖输出上限、下游跳过与非法限制值"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S08-06",
@@ -3317,7 +3321,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "eb96c4c9ab3045e6e92397e666afda0738affaed",
+      "mainCommit": "721ac01fa4357f72261592757e8a173b952c52a9",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
