@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
   "workingBranch": "codex/mcp-hub-core-contracts",
-  "generatedAt": "2026-12-16T07:11:29Z",
+  "generatedAt": "2026-12-16T07:16:50Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -13,7 +13,7 @@
   },
   "gitHubCli": "authenticated as fongap; PR #131 merged, PR #132 open",
   "blockers": [
-    "pnpm 11.28.5 本地不可用（PowerShell 执行策略），S01-06 受阻；可退化为 npm ci（package-lock.json 为唯一锁文件）",
+    "pnpm 版本为 10.34.9（.cmd 可用），中央基准要求 11.28.5；锁文件迁移需中央 CI 安装合同验证",
     "Node v26.13.0 与中央基准 26.13.1 有补丁版本差异"
   ],
   "summary": {
@@ -375,14 +375,14 @@
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "已迁移为严格 TypeScript 的 runtime 模块：runner-task-transport、runtime-task-port、authorized-task-producer、claude-code-executor、runner-daemon、start-coding-runner、git-worktree-preparer、worktree-change-collector、start-trusted-runtime（均保留 .mjs 兼容转发）",
+        "已迁移为严格 TypeScript 的 runtime 模块：runner-task-transport、runtime-task-port、authorized-task-producer、claude-code-executor、runner-daemon、start-coding-runner、git-worktree-preparer、worktree-change-collector、start-trusted-runtime、authenticated-task-service（均保留 .mjs 兼容转发）",
         "tsconfig.runtime.json 启用 Node 类型与 allowJs 并通过 typecheck:runtime；npm run validate 61/61 通过"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "按文件继续迁移剩余 3 个 runtime 模块（authenticated-task-service、github-pr-delivery、sqlite-task-journal）"
+      "nextAction": "继续迁移 github-pr-delivery 与 sqlite-task-journal"
     },
     {
       "taskId": "S01-06",
@@ -404,7 +404,7 @@
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [
-        "pnpm 本地不可用（PowerShell 执行策略）"
+        "pnpm.cmd 可用（10.34.9），但中央基准要求 11.28.5；锁文件迁移需先验证中央 CI 的安装合同"
       ],
       "nextAction": null
     },

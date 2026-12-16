@@ -1,8 +1,8 @@
 # 任务台账：MCP Hub 全面重构与能力升级
 由 `docs/refactor/progress.json` 机器可读状态生成，两者保持同步；不维护两套独立状态。
-**仓库**: fongap-labs/mcp-hub  | **分支**: main  | **工作分支**: codex/mcp-hub-core-contracts  | **基线 Commit**: 8ade467dd078a9456d2672b9a8f3df4cda8bf126  | **生成时间**: 2026-12-16T07:11:29Z
+**仓库**: fongap-labs/mcp-hub  | **分支**: main  | **工作分支**: codex/mcp-hub-core-contracts  | **基线 Commit**: 8ade467dd078a9456d2672b9a8f3df4cda8bf126  | **生成时间**: 2026-12-16T07:16:50Z
 ## 阻塞（本次执行）
-- pnpm 11.28.5 本地不可用（PowerShell 执行策略），S01-06 受阻；可退化为 npm ci（package-lock.json 为唯一锁文件）
+- pnpm 版本为 10.34.9（.cmd 可用），中央基准要求 11.28.5；锁文件迁移需中央 CI 安装合同验证
 - Node v26.13.0 与中央基准 26.13.1 有补丁版本差异
 ## 进度汇总
 - 总计: 138  | 已完成: 10  | 已验证: 0  | 进行中: 1  | 待审核: 5  | 受阻: 1  | 待执行: 121  | 回归: 0
