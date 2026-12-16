@@ -1,13 +1,16 @@
 import type { Env, McpAuth, DataObject } from '../../types.ts';
 import type { ConnectorRuntime, McpTool } from '../../gateway/types.ts';
 import type { ToolRisk } from '../../core/contracts.ts';
-import { PublicError, githubPath, getOwnerToken, apiFetch, summarize, type GitHubKind } from '../../github.ts';
+import { PublicError, githubPath, getOwnerToken, apiFetch, apiFetchText, summarize, redact, type GitHubKind } from '../../github.ts';
 import { now, randomId, validOwner, validRepo } from '../../util.ts';
 import { APPROVAL_POLICY_VERSION, GITHUB_CREATE_ISSUE_TOOL, approvalArgumentsDigest } from '../../approval.ts';
 
 const S = { type: 'string' };
 const N = { type: 'integer', minimum: 1 };
 const P = { type: 'integer', minimum: 1, maximum: 1000 };
+/** Logs are tail-sliced: the failure context is at the end, and the whole
+ *  payload must stay well below the MCP response cap. */
+const MAX_LOG_CHARS = 20000;
 
 function spec(name: string, description: string, props: Record<string, unknown>, required: string[] = ['owner', 'repo'], risk?: ToolRisk): McpTool {
   return { name, description, inputSchema: { type: 'object', properties: props, required, additionalProperties: false }, ...(risk ? { risk } : {}) };
@@ -28,6 +31,7 @@ export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
     spec('github_get_check_runs', 'Read CI check runs for a ref or SHA (PR gate status).', { owner: S, repo: S, ref: S, page: P }, ['owner', 'repo', 'ref']),
     spec('github_list_workflow_runs', 'List recent GitHub Actions workflow runs.', { owner: S, repo: S, page: P }),
     spec('github_get_workflow_jobs', 'List jobs (with failed steps) for one Actions run.', { owner: S, repo: S, run_id: { type: 'integer', minimum: 1 } }, ['owner', 'repo', 'run_id']),
+    spec('github_get_job_logs', 'Read a bounded, redacted slice of one Actions job log.', { owner: S, repo: S, job_id: { type: 'integer', minimum: 1 } }, ['owner', 'repo', 'job_id']),
     spec('github_list_rulesets', 'List repository rulesets (read-only).', { owner: S, repo: S, page: P }),
     spec('github_get_ruleset', 'Read one repository ruleset (read-only).', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_get_branch_protection', 'Read branch protection settings (read-only).', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
@@ -82,6 +86,7 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     github_get_check_runs: 'check_runs',
     github_list_workflow_runs: 'workflow_runs',
     github_get_workflow_jobs: 'workflow_jobs',
+    github_get_job_logs: 'job_logs',
     github_list_rulesets: 'rulesets',
     github_get_ruleset: 'ruleset',
     github_get_branch_protection: 'branch_protection',
@@ -121,6 +126,13 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     await env.MCP_DB.prepare('INSERT INTO approval_requests(id,client_id,owner,repo,title,body,status,created_at,expires_at,tool_id,arguments_digest,policy_version,client_auth_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
       .bind(requestId, auth.clientId, args.owner.toLowerCase(), args.repo, args.title, body, 'pending', now(), now() + 600, GITHUB_CREATE_ISSUE_TOOL, digest, APPROVAL_POLICY_VERSION, auth.authVersion).run();
     return { status: 'pending', request_id: requestId, message: 'Administrator approval is required. Use github_operation_status to check later.' };
+  }
+  if (kind === 'job_logs') {
+    const token = await getOwnerToken(env, args.owner, runtime?.credentials);
+    const raw = await apiFetchText(token, path, { network: runtime?.network });
+    const redacted = redact(raw);
+    const truncated = redacted.length > MAX_LOG_CHARS;
+    return { truncated, bytes: raw.length, log: truncated ? redacted.slice(-MAX_LOG_CHARS) : redacted };
   }
   const token = await getOwnerToken(env, args.owner, runtime?.credentials);
   const data = await apiFetch(token, path, {}, runtime?.network);

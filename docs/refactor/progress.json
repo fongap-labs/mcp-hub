@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "9cfc5bd0cfa9d1e462752dbfc68f054f9eb95729",
-  "workingBranch": "codex/mcp-hub-ci-diagnosis",
-  "generatedAt": "2026-12-16T13:41:20Z",
+  "baseCommit": "c2a7bb5a9b70228aaf66bec59d69533a694851d1",
+  "workingBranch": "codex/mcp-hub-github-logs",
+  "generatedAt": "2026-12-16T13:51:52Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 54,
+    "completed": 55,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 87,
+    "pending": 86,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -1557,18 +1557,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-github-logs",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "新增 github_get_job_logs：固定 API 路径，重定向目标必须为允许的 GitHub 日志主机（githubusercontent.com / blob.core.windows.net）且通过公网 HTTPS 校验",
+        "日志有界读取（200KB 上限）并脱敏；返回尾部最多 20000 字符、截断标记与原始字节数",
+        "tests/github-logs.test.js：合法重定向、非 GitHub/私有主机拒绝、超限拒绝、job_id 校验"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S07-07",
@@ -1653,7 +1657,7 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-ci-diagnosis",
@@ -1664,10 +1668,10 @@
         "全程仅使用有界元数据摘要，不读取日志或 patch；测试断言证据中不含敏感原文"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c2a7bb5",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S08-01",
@@ -3304,7 +3308,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "9cfc5bd0cfa9d1e462752dbfc68f054f9eb95729",
+      "mainCommit": "c2a7bb5a9b70228aaf66bec59d69533a694851d1",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
