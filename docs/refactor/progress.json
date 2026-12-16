@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "66bbdd4e35f2c4894975e7706a134026ce902e9b",
+  "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
   "workingBranch": "main",
-  "generatedAt": "2026-12-16T22:50:22Z",
+  "generatedAt": "2026-12-16T22:53:50Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -3409,7 +3409,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "66bbdd4e35f2c4894975e7706a134026ce902e9b",
+      "mainCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
