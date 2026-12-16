@@ -58,6 +58,26 @@ function objectOrEmpty(value: unknown): DataObject {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as DataObject : {};
 }
 
+/** Capabilities are declared from what the module actually implements. */
+function moduleCapabilities(server: McpServer): DataObject {
+  const module = server.module;
+  return {
+    tools: { listChanged: false },
+    ...(module.listResources || module.readResource ? { resources: { listChanged: false } } : {}),
+    ...(module.listPrompts || module.getPrompt ? { prompts: { listChanged: false } } : {}),
+  };
+}
+
+function resultFor(modern: boolean, server: McpServer, result: DataObject,
+  cache?: { ttlMs: number; cacheScope: 'public' | 'private' }): DataObject {
+  return modern ? completeResult(server, result, cache) : result;
+}
+
+function primitiveFailure(id: RpcId, error: unknown): Response {
+  if (error instanceof McpPublicError) return json(rpcError(id, -32602, error.message));
+  return json(rpcError(id, -32603, 'Internal error'));
+}
+
 // Opaque cursor pagination for list RPCs. Page size is server-chosen.
 const LIST_PAGE_SIZE = 50;
 
@@ -146,7 +166,7 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
     if (rpc.method === 'server/discover') {
       return boundedResult(id, completeResult(server, {
         supportedVersions: supportedProtocolVersions(),
-        capabilities: { tools: { listChanged: false } },
+        capabilities: moduleCapabilities(server),
         instructions: `${server.module.description} ${server.module.instructions}`,
       }, { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'public' }));
     }
@@ -168,7 +188,7 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
       const version = isLegacyProtocolVersion(requestedVersion) ? requestedVersion : LATEST_LEGACY_PROTOCOL_VERSION;
       return json(rpcResult(id, {
         protocolVersion: version,
-        capabilities: { tools: { listChanged: false } },
+        capabilities: moduleCapabilities(server),
         serverInfo: { name: server.name, title: `${BRAND_NAME} · ${server.title} · ${BRAND_SOURCE} (Independent)`, version: BRAND_VERSION.slice(1) },
         instructions: `${server.module.description} ${server.module.instructions}`,
       }));
@@ -212,6 +232,57 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
       const failure = toolError(error instanceof McpPublicError ? error.message : 'Operation failed');
       return json(rpcResult(id, modern ? completeResult(server, failure) : failure));
     }
+  }
+  if (rpc.method === 'resources/list' || rpc.method === 'resources/templates/list' || rpc.method === 'resources/read' ||
+      rpc.method === 'prompts/list' || rpc.method === 'prompts/get') {
+    const module = server.module;
+    const unsupported = (): Response => json(rpcError(id, -32601, 'Method not found'), modern ? 404 : 200);
+    if (rpc.method === 'resources/list') {
+      if (!module.listResources) return unsupported();
+      const resources = await module.listResources(env, auth);
+      return boundedResult(id, resultFor(modern, server, { resources },
+        { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'private' }));
+    }
+    if (rpc.method === 'resources/templates/list') {
+      if (!module.listResourceTemplates) return unsupported();
+      const resourceTemplates = await module.listResourceTemplates(env, auth);
+      return boundedResult(id, resultFor(modern, server, { resourceTemplates },
+        { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'private' }));
+    }
+    if (rpc.method === 'resources/read') {
+      if (!module.readResource) return unsupported();
+      const uri = params.uri;
+      if (typeof uri !== 'string' || !uri) return json(rpcError(id, -32602, 'Invalid params'));
+      try {
+        const { contents } = await module.readResource(uri, env, auth);
+        return boundedResult(id, resultFor(modern, server, { contents },
+          { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'private' }));
+      } catch (error) { return primitiveFailure(id, error); }
+    }
+    if (rpc.method === 'prompts/list') {
+      if (!module.listPrompts) return unsupported();
+      const prompts = await module.listPrompts(env, auth);
+      return boundedResult(id, resultFor(modern, server, { prompts },
+        { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'private' }));
+    }
+    // prompts/get
+    if (!module.getPrompt) return unsupported();
+    const name = params.name;
+    if (typeof name !== 'string' || !name) return json(rpcError(id, -32602, 'Invalid params'));
+    const rawArgs = params.arguments ?? {};
+    if (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs)) return json(rpcError(id, -32602, 'Invalid params'));
+    const promptArgs: Record<string, string> = {};
+    for (const [key, value] of Object.entries(rawArgs)) {
+      if (typeof value !== 'string') return json(rpcError(id, -32602, 'Invalid params'));
+      promptArgs[key] = value;
+    }
+    try {
+      const prompt = await module.getPrompt(name, promptArgs, env, auth);
+      return boundedResult(id, resultFor(modern, server, {
+        messages: prompt.messages,
+        ...(prompt.description === undefined ? {} : { description: prompt.description }),
+      }));
+    } catch (error) { return primitiveFailure(id, error); }
   }
   return json(rpcError(id, -32601, 'Method not found'), modern ? 404 : 200);
 }

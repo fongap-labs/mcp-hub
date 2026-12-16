@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
-  "workingBranch": "codex/mcp-hub-program-integration",
-  "generatedAt": "2026-12-16T09:05:53Z",
+  "baseCommit": "bb2d72364362718ee8bee55bb5c503915e70a6c7",
+  "workingBranch": "codex/mcp-hub-protocol-resources",
+  "generatedAt": "2026-12-16T09:15:59Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 118,
+    "pending": 117,
     "regression": 0,
-    "awaitingReview": 0
+    "awaitingReview": 1
   },
   "tasks": [
     {
@@ -2952,22 +2952,26 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-resources",
       "pullRequest": null,
       "acceptanceCriteria": [
         "resources/list、resources/read、resources/templates/list 与 prompts/list、prompts/get 按锁定版本实现",
         "结果携带 resultType、ttlMs、cacheScope，并受同一授权策略约束",
         "不支持的能力准确声明，不虚报协议兼容性"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "resources/list、resources/templates/list、resources/read、prompts/list、prompts/get 双时代实现，结果带 resultType 与 ttlMs/cacheScope",
+        "能力声明取自模块实际实现（capabilities.resources/prompts 仅在声明时出现）；未声明时现代请求 404 -32601",
+        "tests/router-hardening.test.js：列表、读取、提示渲染、Mcp-Name 校验、未知资源/提示 -32602、参数类型校验"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S03-08",
