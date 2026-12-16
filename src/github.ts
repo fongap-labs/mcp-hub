@@ -7,16 +7,18 @@ import {responseTextLimited, BodyLimitError} from './http.ts';
 import type {CredentialProvider} from './core/contracts.ts';
 import {CredentialUnavailable} from './core/contracts.ts';
 import type {NetworkPort} from './core/ports.ts';
+import {assertSafeTarget} from './core/network-guard.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
-export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | 'workflow_runs' | 'workflow_jobs' | 'rulesets' | 'ruleset' | 'branch_protection' | 'releases' | 'release' | 'release_assets';
+export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | 'check_runs' | 'workflow_runs' | 'workflow_jobs' | 'rulesets' | 'ruleset' | 'branch_protection' | 'releases' | 'release' | 'release_assets' | 'job_logs';
 export interface GitHubPathArgs {
   owner: string;
   repo?: string;
   kind: GitHubKind;
   number?: number;
   runId?: number;
+  jobId?: number;
   path?: string;
   ref?: string;
   base?: string;
@@ -25,7 +27,7 @@ export interface GitHubPathArgs {
   per_page?: number;
   page?: number;
 }
-export function githubPath({owner,repo,kind,number,runId,path,ref,base,head,state,per_page,page}: GitHubPathArgs): string {
+export function githubPath({owner,repo,kind,number,runId,jobId,path,ref,base,head,state,per_page,page}: GitHubPathArgs): string {
   if(!validOwner(owner)) throw new PublicError('Invalid GitHub owner');
   const root='/repos/'+encodeURIComponent(owner);
   if(kind==='owner_identity') return '/users/'+encodeURIComponent(owner);
@@ -44,6 +46,7 @@ export function githubPath({owner,repo,kind,number,runId,path,ref,base,head,stat
   if(kind==='check_runs') return paged(basePath+'/commits/'+encodeRef(ref)+'/check-runs?per_page=100');
   if(kind==='workflow_runs') return paged(basePath+'/actions/runs?per_page=50');
   if(kind==='workflow_jobs') {if(!Number.isSafeInteger(runId)||!runId||runId<1) throw new PublicError('Invalid workflow run id'); return basePath+'/actions/runs/'+runId+'/jobs?per_page=100';}
+  if(kind==='job_logs') {if(!Number.isSafeInteger(jobId)||!jobId||jobId<1) throw new PublicError('Invalid job id'); return basePath+'/actions/jobs/'+jobId+'/logs';}
   if(kind==='rulesets') return paged(basePath+'/rulesets?per_page=50');
   if(kind==='ruleset') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid ruleset id'); return basePath+'/rulesets/'+number;}
   if(kind==='branch_protection') return basePath+'/branches/'+encodeRef(ref)+'/protection';
@@ -86,8 +89,31 @@ export async function apiFetch<T = GitHubResponse>(token: string,path: string,op
   catch(error){if(error instanceof BodyLimitError)throw new PublicError('GitHub response too large');throw error;}
   try {return JSON.parse(raw) as T;} catch {throw new PublicError('Invalid response from GitHub');}
 }
-export async function getOwnerToken(env: Env,owner: string,credentials?: CredentialProvider): Promise<string> {
-  if(!validOwner(owner)) throw new PublicError('Invalid GitHub owner');
+const GITHUB_LOG_HOST_SUFFIXES: readonly string[] = ['.githubusercontent.com', '.blob.core.windows.net'];
+export interface GitHubTextOptions { maxBytes?: number; network?: NetworkPort }
+/** Text variant of apiFetch for endpoints that redirect to signed storage,
+ *  such as Actions job logs. The redirect target must be an allowlisted
+ *  GitHub log host; the body is read with a hard byte limit. */
+export async function apiFetchText(token: string,path: string,{maxBytes=200000,network}: GitHubTextOptions={}): Promise<string> {
+  const doFetch = network ? network.fetch.bind(network) : fetch;
+  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'mcp-hub'};
+  const first=await doFetch('https://api.github.com'+path,{headers,redirect:'manual',signal:AbortSignal.timeout(12000)});
+  if(first.status===401) throw new PublicError('GitHub identity required');
+  if(first.status===403||first.status===404) throw new PublicError('GitHub request failed (HTTP '+first.status+'). Check this owner\'s Token permissions.');
+  let response=first;
+  if(first.status>=300&&first.status<400) {
+    const location=first.headers.get('Location');
+    if(!location) throw new PublicError('Invalid response from GitHub');
+    let target: URL;
+    try { target=assertSafeTarget(location); } catch { throw new PublicError('Unexpected log host'); }
+    if(!GITHUB_LOG_HOST_SUFFIXES.some(suffix=>target.hostname.endsWith(suffix))) throw new PublicError('Unexpected log host');
+    response=await doFetch(target.href,{redirect:'error',signal:AbortSignal.timeout(12000)});
+  }
+  if(!response.ok) throw new PublicError('GitHub request failed (HTTP '+response.status+'). Check this owner\'s Token permissions.');
+  try { return await responseTextLimited(response,maxBytes); }
+  catch(error){ if(error instanceof BodyLimitError) throw new PublicError('GitHub response too large'); throw error; }
+}
+export async function getOwnerToken(env: Env,owner: string,credentials?: CredentialProvider): Promise<string> {  if(!validOwner(owner)) throw new PublicError('Invalid GitHub owner');
   if(credentials){
     try {
       const handle=await credentials.resolve({tenantId:'default',connectorId:'github',subject:owner.toLowerCase()});
