@@ -1,4 +1,5 @@
 import type { Clock, NetworkPort, RandomSource } from '../core/ports.ts';
+import { assertSafeTarget } from '../core/network-guard.ts';
 import { randomId } from '../util.ts';
 
 /** Platform-neutral primitives. A self-hosted host reuses these unchanged. */
@@ -14,5 +15,9 @@ export const cryptoRandom: RandomSource = Object.freeze({
 });
 
 export const fetchNetwork: NetworkPort = Object.freeze({
-  fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, init),
+  fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+    const target = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    assertSafeTarget(target);
+    return fetch(input, init);
+  },
 });
