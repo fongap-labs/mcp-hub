@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "721ac01fa4357f72261592757e8a173b952c52a9",
-  "workingBranch": "codex/mcp-hub-workflow-limits",
-  "generatedAt": "2026-12-16T14:23:28Z",
+  "baseCommit": "4e507bdc9b6182b5e9a5b53d752a08459e58465e",
+  "workingBranch": "codex/mcp-hub-workflow-isolation",
+  "generatedAt": "2026-12-16T14:32:21Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 58,
+    "completed": 61,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 83,
+    "pending": 80,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -1707,18 +1707,21 @@
         "S04",
         "S06"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "runWorkflow 以确定性波次执行：依赖满足才调度，独立步骤至多 maxParallel 并发",
+        "tests/workflow.test.js 覆盖顺序链与并发上限"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "eb96c4c",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S08-03",
@@ -1774,7 +1777,7 @@
         "S04",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-workflow-limits",
@@ -1786,10 +1789,10 @@
         "tests/workflow.test.js 覆盖输出上限、下游跳过与非法限制值"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "4e507bd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S08-06",
@@ -1799,18 +1802,21 @@
         "S04",
         "S06"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "失败停止调度、依赖步骤标记 skipped；整体截止时间与外部 AbortSignal 合并并贯穿步骤执行",
+        "tests/workflow.test.js 覆盖失败跳过与取消/超时"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "eb96c4c",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已按现有实现核对；无需重复开发"
     },
     {
       "taskId": "S08-07",
@@ -1820,18 +1826,22 @@
         "S04",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-workflow-isolation",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "步骤仅能看到显式声明的依赖结果，未声明依赖的步骤结果不可见（无环境权限）",
+        "每个步骤都是独立的执行器调用，引擎不拥有额外工具访问；资源耗尽测试验证 20 步在并发上限内完成",
+        "tests/workflow.test.js 覆盖间接越权隔离与资源上限"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S08-08",
@@ -3321,7 +3331,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "721ac01fa4357f72261592757e8a173b952c52a9",
+      "mainCommit": "4e507bdc9b6182b5e9a5b53d752a08459e58465e",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
