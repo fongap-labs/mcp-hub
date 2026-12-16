@@ -10,7 +10,7 @@ import type {NetworkPort} from './core/ports.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
-export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'file';
+export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'file' | 'directory';
 export interface GitHubPathArgs {
   owner: string;
   repo?: string;
@@ -35,6 +35,11 @@ export function githubPath({owner,repo,kind,number,path,ref,state,per_page}: Git
   if(kind==='file') {
     if(typeof path!=='string'||path.length>1000||path.startsWith('/')||path.split('/').some(x=>!x||x==='.'||x==='..'||/[\\\0-\x1f]/.test(x))) throw new PublicError('Invalid file path');
     const target=base+'/contents/'+path.split('/').map(encodeURIComponent).join('/');
+    return ref ? target+'?'+new URLSearchParams({ref:String(ref).slice(0,100)}) : target;
+  }
+  if(kind==='directory') {
+    if(path!==undefined&&(typeof path!=='string'||path.length>1000||path.startsWith('/')||path.split('/').some(x=>!x||x==='.'||x==='..'||/[\\\0-\x1f]/.test(x)))) throw new PublicError('Invalid directory path');
+    const target=base+'/contents'+(path?'/'+path.split('/').map(encodeURIComponent).join('/'):'');
     return ref ? target+'?'+new URLSearchParams({ref:String(ref).slice(0,100)}) : target;
   }
   throw new PublicError('Unsupported operation');
@@ -82,6 +87,10 @@ export function summarize(kind: GitHubKind, data: unknown): unknown {
   if(kind==='file') {
     if(field(data,'type')!=='file' || field(data,'encoding')!=='base64' || Number(field(data,'size'))>25000) throw new PublicError('Not a supported file or file is too large');
     return {path:field(data,'path'),sha:field(data,'sha'),encoding:'base64',content:field(data,'content')};
+  }
+  if(kind==='directory') {
+    if(!Array.isArray(data)) throw new PublicError('Not a directory');
+    return data.slice(0,100).map(v=>({name:field(v,'name'),path:field(v,'path'),type:field(v,'type'),size:field(v,'size'),sha:field(v,'sha')}));
   }
   return data;
 }
