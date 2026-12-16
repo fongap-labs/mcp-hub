@@ -166,6 +166,9 @@ test('modern requests validate headers, capabilities and discovery',async()=>{
   const missingCaps=await processMcp(rpcRequest('tools/list',{_meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28'}},headers),env,auth,server);
   assert.equal(missingCaps.status,400);
   assert.equal((await missingCaps.json()).error.code,-32602,'clientCapabilities is required in _meta');
+  const malformedCaps=await processMcp(rpcRequest('tools/list',{_meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28','io.modelcontextprotocol/clientCapabilities':{sampling:'yes'}}},headers),env,auth,server);
+  assert.equal(malformedCaps.status,400);
+  assert.equal((await malformedCaps.json()).error.code,-32602,'Malformed client capabilities are Invalid params');
 
   const methodMismatch=await processMcp(rpcRequest('tools/list',{_meta:meta},{...headers,'Mcp-Method':'tools/call'}),env,auth,server);
   assert.equal(methodMismatch.status,400);
