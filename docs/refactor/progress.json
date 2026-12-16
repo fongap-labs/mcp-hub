@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
-  "workingBranch": "codex/mcp-hub-core-contracts",
-  "generatedAt": "2026-12-16T08:08:35Z",
+  "baseCommit": "f5f371c03ceafd2f7502409bdec67ef527afe330",
+  "workingBranch": "codex/mcp-hub-protocol-s02",
+  "generatedAt": "2026-12-16T08:36:42Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -11,7 +11,7 @@
     "typescript": "7.0.2",
     "wrangler": "^4.44.0"
   },
-  "gitHubCli": "authenticated as fongap; PR #131 and PR #132 merged",
+  "gitHubCli": "authenticated as fongap; PR #131, PR #132 and PR #133 merged",
   "blockers": [
     "pnpm 版本为 10.34.9（.cmd 可用），中央基准要求 11.28.5；锁文件迁移需中央 CI 安装合同验证",
     "Node v26.13.0 与中央基准 26.13.1 有补丁版本差异"
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 121,
+    "pending": 118,
     "regression": 0,
-    "awaitingReview": 0
+    "awaitingReview": 3
   },
   "tasks": [
     {
@@ -481,18 +481,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-s02",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "锁定 2026-07-28 为现代协议版本，2025-11-25/2025-06-18/2025-03-26 继续以握手兼容；常量唯一来源 src/gateway/protocol.ts",
+        "测试合同见 tests/router-hardening.test.js 与 docs/MCP_PROTOCOL_VERSION.md"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S02-02",
@@ -501,18 +504,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-s02",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "@modelcontextprotocol/sdk 1.32.2：解包约 4.49MB，依赖 Express/raw-body/cross-spawn 等 Node 组件，engines node>=18，不适配 Workers",
+        "结论：不整体引入官方 SDK，继续使用 Workers 原生自研网关并以官方 specification 为行为依据（docs/MCP_PROTOCOL_VERSION.md）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S02-03",
@@ -521,18 +527,21 @@
       "dependencies": [
         "S01"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-protocol-s02",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "双时代判定与无状态请求信封：_meta 版本/能力必填，MCP-Protocol-Version、Mcp-Method、Mcp-Name 头与请求体一致校验（-32020/-32022/-32602）",
+        "server/discover、resultType 与旧版 initialize 兼容路径；npm run validate 62/62 通过"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S02-04",

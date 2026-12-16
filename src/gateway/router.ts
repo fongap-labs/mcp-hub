@@ -11,8 +11,12 @@ import type { ExecutionIdentity } from '../core/contracts.ts';
 import { InvalidToolArguments, ToolNotAuthorized } from '../core/execution.ts';
 import {
   LATEST_LEGACY_PROTOCOL_VERSION, META_PROTOCOL_VERSION, PROTOCOL_VERSION_HEADER,
-  UNSUPPORTED_PROTOCOL_VERSION, isLegacyProtocolVersion, supportedProtocolVersions,
+  UNSUPPORTED_PROTOCOL_VERSION, isLegacyProtocolVersion, isModernProtocolVersion,
+  supportedProtocolVersions,
 } from './protocol.ts';
+import {
+  MODERN_CACHE_TTL_MS, completeResult, validateModernRequest,
+} from './modern.ts';
 
 type RpcId = string | number | null;
 
@@ -52,6 +56,25 @@ function objectOrEmpty(value: unknown): DataObject {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as DataObject : {};
 }
 
+// Opaque cursor pagination for list RPCs. Page size is server-chosen.
+const LIST_PAGE_SIZE = 50;
+
+function encodeCursor(offset: number): string {
+  return btoa(JSON.stringify({ list: 'tools', offset }));
+}
+
+function decodeCursor(cursor: unknown): number | null {
+  if (cursor === undefined) return 0;
+  if (typeof cursor !== 'string' || cursor.length > 512) return null;
+  try {
+    const parsed = JSON.parse(atob(cursor)) as { list?: unknown; offset?: unknown };
+    if (parsed.list !== 'tools' || !Number.isSafeInteger(parsed.offset) || (parsed.offset as number) < 0) return null;
+    return parsed.offset as number;
+  } catch {
+    return null;
+  }
+}
+
 export async function processMcp(request: Request, env: Env, auth: McpAuth, server: McpServer, runtime?: McpRuntime): Promise<Response> {
   if (request.method === 'GET' || request.method === 'DELETE') return new Response(null, { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } });
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -74,12 +97,24 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
   const meta = objectOrEmpty(params._meta ?? rpc._meta);
   const metaVersion = typeof meta[META_PROTOCOL_VERSION] === 'string' ? meta[META_PROTOCOL_VERSION] as string : null;
   const headerVersion = request.headers.get(PROTOCOL_VERSION_HEADER);
-  // Modern (stateless) revisions carry the version per request. Reject them
-  // explicitly instead of silently interpreting them with legacy semantics.
-  if (metaVersion !== null && !isLegacyProtocolVersion(metaVersion)) return json(unsupportedVersion(id ?? null, metaVersion), 400);
-  if (headerVersion !== null && !isLegacyProtocolVersion(headerVersion)) return json(unsupportedVersion(id ?? null, headerVersion), 400);
-  if (metaVersion !== null && headerVersion !== null && metaVersion !== headerVersion) {
-    return json(rpcError(id ?? null, -32020, 'Protocol version header does not match the request metadata'), 400);
+  // Era selection: modern requests declare version, capabilities and identity
+  // per request; legacy requests use the initialize handshake. A dual-era
+  // server serves both on the same endpoint.
+  const modern = isModernProtocolVersion(metaVersion) ||
+    (metaVersion === null && isModernProtocolVersion(headerVersion));
+  if (modern) {
+    const validation = validateModernRequest(request, rpc.method, params, meta);
+    if (!validation.ok) {
+      return json(rpcError(id ?? null, validation.code, validation.message, validation.data), validation.status);
+    }
+  } else {
+    // Legacy contract: reject modern metadata and mismatched headers instead
+    // of silently interpreting them with handshake semantics.
+    if (metaVersion !== null && !isLegacyProtocolVersion(metaVersion)) return json(unsupportedVersion(id ?? null, metaVersion), 400);
+    if (headerVersion !== null && !isLegacyProtocolVersion(headerVersion)) return json(unsupportedVersion(id ?? null, headerVersion), 400);
+    if (metaVersion !== null && headerVersion !== null && metaVersion !== headerVersion) {
+      return json(rpcError(id ?? null, -32020, 'Protocol version header does not match the request metadata'), 400);
+    }
   }
   if (id === undefined) return new Response(null, { status: 202, headers: { 'Cache-Control': 'no-store' } });
   const activeRuntime = runtime ?? createServerRuntime(env, server);
@@ -96,22 +131,45 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
     return json(rpcError(id, -32001, access.reason === 'insufficient_scope' ? 'Insufficient scope' : 'Resource is not authorized'), 403);
   }
 
-  if (rpc.method === 'initialize') {
-    const requestedVersion = params.protocolVersion;
-    if (requestedVersion !== undefined && typeof requestedVersion !== 'string') return json(rpcError(id, -32602, 'Invalid params'));
-    // Legacy negotiation: a version we do not implement is answered with the
-    // latest version we do implement; the client disconnects if it cannot.
-    const version = isLegacyProtocolVersion(requestedVersion) ? requestedVersion : LATEST_LEGACY_PROTOCOL_VERSION;
-    return json(rpcResult(id, {
-      protocolVersion: version,
-      capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: server.name, title: `${BRAND_NAME} · ${server.title} · ${BRAND_SOURCE} (Independent)`, version: BRAND_VERSION.slice(1) },
-      instructions: `${server.module.description} ${server.module.instructions}`,
-    }));
+  if (modern) {
+    if (rpc.method === 'server/discover') {
+      return boundedResult(id, completeResult(server, {
+        supportedVersions: supportedProtocolVersions(),
+        capabilities: { tools: { listChanged: false } },
+        instructions: `${server.module.description} ${server.module.instructions}`,
+      }, { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'public' }));
+    }
+    // The stateless revision removed the handshake and ping.
+    if (rpc.method === 'initialize' || rpc.method === 'ping') {
+      return json(rpcError(id, -32601, 'Method not found'), 404);
+    }
+  } else {
+    if (rpc.method === 'initialize') {
+      const requestedVersion = params.protocolVersion;
+      if (requestedVersion !== undefined && typeof requestedVersion !== 'string') return json(rpcError(id, -32602, 'Invalid params'));
+      // Legacy negotiation: a version we do not implement is answered with the
+      // latest version we do implement; the client disconnects if it cannot.
+      const version = isLegacyProtocolVersion(requestedVersion) ? requestedVersion : LATEST_LEGACY_PROTOCOL_VERSION;
+      return json(rpcResult(id, {
+        protocolVersion: version,
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: server.name, title: `${BRAND_NAME} · ${server.title} · ${BRAND_SOURCE} (Independent)`, version: BRAND_VERSION.slice(1) },
+        instructions: `${server.module.description} ${server.module.instructions}`,
+      }));
+    }
+    if (rpc.method === 'ping') return json(rpcResult(id, {}));
   }
-  if (rpc.method === 'ping') return json(rpcResult(id, {}));
   const allowedTools = server.module.listTools(env, auth).filter(tool => auth.allowedTools.includes(toolPolicyId(server.module.id, tool.name)));
-  if (rpc.method === 'tools/list') return boundedResult(id, { tools: allowedTools });
+  if (rpc.method === 'tools/list') {
+    const offset = decodeCursor(params.cursor);
+    if (offset === null) return json(rpcError(id, -32602, 'Invalid cursor'));
+    const page = allowedTools.slice(offset, offset + LIST_PAGE_SIZE);
+    const nextOffset = offset + LIST_PAGE_SIZE;
+    const list = { tools: page, ...(nextOffset < allowedTools.length ? { nextCursor: encodeCursor(nextOffset) } : {}) };
+    return boundedResult(id, modern
+      ? completeResult(server, list, { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'private' })
+      : list);
+  }
   if (rpc.method === 'tools/call') {
     const name = params.name;
     const tool = typeof name === 'string' ? allowedTools.find(candidate => candidate.name === name) : undefined;
@@ -123,12 +181,14 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
         { toolId: toolPolicyId(server.module.id, tool.name), connectorId: server.module.id, toolName: tool.name, arguments: args as DataObject },
         { requestId: activeRuntime.random.id(), identity, resourceId: server.id },
       );
-      return boundedResult(id, resultText(result.content));
+      const content = resultText(result.content);
+      return boundedResult(id, modern ? completeResult(server, content) : content);
     } catch (error) {
       if (error instanceof InvalidToolArguments) return json(rpcError(id, -32602, `Invalid arguments: ${error.message}`));
       if (error instanceof ToolNotAuthorized) return json(rpcError(id, -32602, 'Unknown or unauthorized tool'));
-      return json(rpcResult(id, toolError(error instanceof McpPublicError ? error.message : 'Operation failed')));
+      const failure = toolError(error instanceof McpPublicError ? error.message : 'Operation failed');
+      return json(rpcResult(id, modern ? completeResult(server, failure) : failure));
     }
   }
-  return json(rpcError(id, -32601, 'Method not found'));
+  return json(rpcError(id, -32601, 'Method not found'), modern ? 404 : 200);
 }
