@@ -101,7 +101,8 @@ export interface RunnerDaemonOptions {
 }
 
 export interface RunnerDaemon {
-  tick(): Promise<void>;
+  /** Runs one control-plane cycle; true when it consumed dispatch work. */
+  tick(): Promise<boolean>;
   run(options?: { signal?: AbortSignal }): Promise<void>;
   stop(): void;
   shutdown(): Promise<void>;
@@ -195,8 +196,8 @@ export function createRunnerDaemon({
     notify({ type: 'quarantined' });
   };
 
-  async function tick(): Promise<void> {
-    if (locked || stopped || quarantined) return;
+  async function tick(): Promise<boolean> {
+    if (locked || stopped || quarantined) return false;
     locked = true;
     try {
       if (!registered) {
@@ -229,7 +230,7 @@ export function createRunnerDaemon({
       }
       const next = await runner.next();
       if (!next || typeof next !== 'object') throw new Error('invalid_dispatch_response');
-      if (!next.dispatch) return;
+      if (!next.dispatch) return false;
       const offer = next.dispatch;
       if (next.action === 'cancel') {
         if (!seenCancellations.has(offer.dispatchId)) {
@@ -238,12 +239,12 @@ export function createRunnerDaemon({
           if (active?.offer.dispatchId === offer.dispatchId) active.cancelling = true;
           notify({ type: 'cancel_requested', dispatchId: offer.dispatchId });
         }
-        return;
+        return true;
       }
       if (next.action !== 'offer') throw new Error('invalid_dispatch_action');
       if (active) {
         await runner.reject(offer.dispatchId, offer.leaseId, 'busy');
-        return;
+        return true;
       }
 
       // Once acceptance has been attempted, any failure is ambiguous.
@@ -259,7 +260,7 @@ export function createRunnerDaemon({
       if (stopped || quarantined) {
         quarantine();
         await fenceActive();
-        return;
+        return true;
       }
       void Promise.resolve().then(() => runtimePort.loadAcceptedTask(offer)).then(result => {
         if (result?.status === 'reconciliation_pending') {
@@ -276,9 +277,11 @@ export function createRunnerDaemon({
       }).finally(() => {
         if (active === flight) active = null;
       });
+      return true;
     } catch {
       quarantine();
       await fenceActive();
+      return false;
     } finally {
       locked = false;
     }
@@ -286,11 +289,19 @@ export function createRunnerDaemon({
 
   async function run({ signal }: { signal?: AbortSignal } = {}): Promise<void> {
     if (signal?.aborted) return;
+    let idleExponent = 0;
     while (!stopped && !quarantined && !signal?.aborted) {
-      await tick();
+      const worked = await tick();
       if (stopped || quarantined || signal?.aborted) break;
+      // Idle backoff: double the wait while nothing is dispatched, reset on
+      // work. Never sleep past the next heartbeat or lease renewal.
+      idleExponent = worked ? 0 : Math.min(idleExponent + 1, 3);
+      const backoff = Math.min(pollMs * 8, pollMs * 2 ** idleExponent);
+      const untilHeartbeat = Math.max(0, nextHeartbeat - clock());
+      const untilRenew = active && !active.cancelling ? Math.max(0, nextRenew - clock()) : backoff;
+      const delay = Math.max(1, Math.min(backoff, untilHeartbeat, untilRenew));
       await new Promise<void>(resolveWait => {
-        const timeout = setTimeout(done, pollMs);
+        const timeout = setTimeout(done, delay);
         function done() { clearTimeout(timeout); signal?.removeEventListener('abort', done); resolveWait(); }
         signal?.addEventListener('abort', done, { once: true });
         if (signal?.aborted) done();
