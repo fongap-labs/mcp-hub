@@ -2,10 +2,11 @@ import type { Env } from '../types.ts';
 import type { McpModule, McpServer } from './types.ts';
 import { githubModule } from '../services/github/index.ts';
 import { statsModule } from '../services/stats/index.ts';
+import { syntheticModule } from '../services/synthetic/index.ts';
 
 export type { McpEndpointDefinition, McpModule, McpServer, McpTool } from './types.ts';
 
-export const MCP_MODULES: readonly McpModule[] = Object.freeze([githubModule, statsModule]);
+export const MCP_MODULES: readonly McpModule[] = Object.freeze([githubModule, statsModule, syntheticModule]);
 
 export function registerMcpModules(modules: readonly McpModule[]): readonly McpServer[] {
   const moduleIds = new Set<string>();
