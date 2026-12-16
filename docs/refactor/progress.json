@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
   "workingBranch": "codex/mcp-hub-core-contracts",
-  "generatedAt": "2026-12-16T07:03:00Z",
+  "generatedAt": "2026-12-16T07:04:54Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -375,14 +375,14 @@
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "已迁移为严格 TypeScript：runtime/runner-task-transport、runtime-task-port、authorized-task-producer、claude-code-executor、runner-daemon、start-coding-runner（均保留 .mjs 兼容转发）",
+        "已迁移为严格 TypeScript：runner-task-transport、runtime-task-port、authorized-task-producer、claude-code-executor、runner-daemon、start-coding-runner、git-worktree-preparer（均保留 .mjs 兼容转发）",
         "tsconfig.runtime.json 启用 Node 类型并通过 typecheck:runtime；npm run validate 58/58 通过"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "按文件继续迁移剩余 6 个 runtime 模块，每步保持中央测试包通过"
+      "nextAction": "按文件继续迁移剩余 5 个 runtime 模块，每步保持中央测试包通过"
     },
     {
       "taskId": "S01-06",
