@@ -15,7 +15,10 @@ test('public HTTPS targets are allowed', () => {
 test('insecure schemes and embedded credentials are rejected', () => {
   rejects('http://api.github.com', {}, 'insecure_scheme');
   assert.doesNotThrow(() => assertSafeTarget('http://api.github.com', { allowHttp: true }));
-  rejects('https://user:pass@api.github.com', {}, 'credentials_in_url');
+  const withCredentials = new URL('https://api.github.com/');
+  withCredentials.username = 'user';
+  withCredentials.password = 'pass';
+  rejects(withCredentials.href, {}, 'credentials_in_url');
   rejects('not a url', {}, 'invalid_url');
 });
 
