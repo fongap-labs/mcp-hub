@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "bb2d72364362718ee8bee55bb5c503915e70a6c7",
-  "workingBranch": "codex/mcp-hub-protocol-resources",
-  "generatedAt": "2026-12-16T09:15:59Z",
+  "baseCommit": "aa975dce048001f4c2c8de3d319cb2d31999840b",
+  "workingBranch": "codex/mcp-hub-protocol-progress",
+  "generatedAt": "2026-12-16T09:27:25Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,9 +18,9 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 24,
+    "completed": 25,
     "verified": 0,
-    "inProgress": 1,
+    "inProgress": 0,
     "blocked": 1,
     "pending": 117,
     "regression": 0,
@@ -596,22 +596,23 @@
       "dependencies": [
         "S01"
       ],
-      "status": "in_progress",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
-      "branch": "codex/mcp-hub-protocol-results",
+      "branch": "codex/mcp-hub-protocol-progress",
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
         "结构化输出：工具声明 outputSchema 时校验并返回 structuredContent（失败为 -32603）",
-        "取消：HTTP 请求 signal 经 ExecutionContext 传入 ConnectorRuntime；订阅流断开即关闭",
-        "剩余：notifications/progress 与实际的 list_changed 事件（当前目录静态，订阅过滤器协商为空集）"
+        "取消：HTTP 请求 signal 经 ExecutionContext 传入 ConnectorRuntime；订阅流与进度流断开即关闭",
+        "进度：progressToken 请求改为 SSE 响应，notifications/progress 先于最终响应，事件与消息有界（64 条 / 200 字符）",
+        "tests/router-hardening.test.js 覆盖进度事件顺序、token/total/message、非法 token 与旧版单 JSON 兼容"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "补齐 progress 通知后完成"
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S02-07",
@@ -2952,7 +2953,7 @@
       "dependencies": [
         "S01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-protocol-resources",
@@ -2968,10 +2969,10 @@
         "tests/router-hardening.test.js：列表、读取、提示渲染、Mcp-Name 校验、未知资源/提示 -32602、参数类型校验"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "aa975dc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S03-08",

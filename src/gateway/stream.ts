@@ -73,3 +73,76 @@ export function openSubscriptionStream(request: Request, id: string | number, pa
     }),
   };
 }
+
+export type ProgressReporter = (progress: number, total?: number, message?: string) => void;
+
+export type ProgressOutcome =
+  | { result: unknown }
+  | { error: { code: number; message: string; data?: unknown } };
+
+const MAX_PROGRESS_EVENTS = 64;
+const MAX_PROGRESS_MESSAGE = 200;
+
+/**
+ * Runs one request as an SSE response so notifications/progress can be
+ * delivered before the final JSON-RPC response. The stream closes when the
+ * work finishes or the client disconnects.
+ */
+export function progressStream(request: Request, id: string | number, token: string | number,
+  work: (report: ProgressReporter) => Promise<ProgressOutcome>): Response {
+  let controller: ReadableStreamDefaultController<Uint8Array> | null = null;
+  let closed = false;
+  let sent = 0;
+  const write = (message: unknown): void => {
+    if (closed || !controller) return;
+    try { controller.enqueue(encoder.encode('data: ' + JSON.stringify(message) + '\n\n')); }
+    catch { closed = true; }
+  };
+  const close = (): void => {
+    if (closed) return;
+    closed = true;
+    try { controller?.close(); } catch { /* already closed */ }
+  };
+  const body = new ReadableStream<Uint8Array>({
+    start(current) {
+      controller = current;
+      if (request.signal.aborted) close();
+      else request.signal.addEventListener('abort', close, { once: true });
+    },
+    cancel() { closed = true; },
+  });
+  const report: ProgressReporter = (progress, total, message) => {
+    if (sent >= MAX_PROGRESS_EVENTS) return;
+    if (typeof progress !== 'number' || !Number.isFinite(progress)) return;
+    if (total !== undefined && (typeof total !== 'number' || !Number.isFinite(total))) total = undefined;
+    sent += 1;
+    write({
+      jsonrpc: '2.0',
+      method: 'notifications/progress',
+      params: {
+        progressToken: token, progress,
+        ...(total === undefined ? {} : { total }),
+        ...(message === undefined ? {} : { message: String(message).slice(0, MAX_PROGRESS_MESSAGE) }),
+      },
+    });
+  };
+  void (async () => {
+    try {
+      const outcome = await work(report);
+      if ('error' in outcome) write({ jsonrpc: '2.0', id, error: outcome.error });
+      else write({ jsonrpc: '2.0', id, result: outcome.result });
+    } catch {
+      write({ jsonrpc: '2.0', id, error: { code: -32603, message: 'Internal error' } });
+    } finally {
+      close();
+    }
+  })();
+  return new Response(body, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-store',
+      'X-Accel-Buffering': 'no',
+    },
+  });
+}

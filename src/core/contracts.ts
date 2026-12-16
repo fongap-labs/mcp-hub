@@ -31,11 +31,15 @@ export interface ExecutionIdentity {
   authVersion: number;
 }
 
+export type ProgressReporter = (progress: number, total?: number, message?: string) => void;
+
 export interface ExecutionContext {
   requestId: string;
   identity: ExecutionIdentity;
   resourceId: string;
   signal?: AbortSignal;
+  /** Present only when the caller opted in with a progress token. */
+  reportProgress?: ProgressReporter;
 }
 
 export interface ToolExecutionRequest {

@@ -17,10 +17,14 @@ import {
 import {
   MODERN_CACHE_TTL_MS, completeResult, validateModernRequest,
 } from './modern.ts';
-import { openSubscriptionStream } from './stream.ts';
+import { openSubscriptionStream, progressStream, type ProgressReporter } from './stream.ts';
 import { validateArguments } from '../core/schema.ts';
 
 type RpcId = string | number | null;
+
+type ToolCallOutcome =
+  | { result: unknown }
+  | { error: { code: number; message: string; data?: unknown } };
 
 export const MAX_REQUEST_BYTES = 65536;
 // Mirrors the request cap so a single tool call cannot exhaust Worker memory
@@ -212,26 +216,50 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
     if (!tool) return json(rpcError(id, -32602, 'Unknown or unauthorized tool'));
     const args = params.arguments ?? {};
     if (!args || typeof args !== 'object' || Array.isArray(args)) return json(rpcError(id, -32602, 'Invalid arguments'));
-    try {
-      const result = await activeRuntime.execution.execute(
-        { toolId: toolPolicyId(server.module.id, tool.name), connectorId: server.module.id, toolName: tool.name, arguments: args as DataObject },
-        { requestId: activeRuntime.random.id(), identity, resourceId: server.id, signal: request.signal },
-      );
-      const content = resultText(result.content);
-      if (modern && tool.outputSchema !== undefined) {
-        const validation = validateArguments(tool.outputSchema, result.content);
-        if (!validation.ok) {
-          return json(rpcError(id, -32603, 'Invalid structured output: ' + (validation.message ?? 'schema mismatch')));
-        }
-        return boundedResult(id, completeResult(server, { ...content, structuredContent: result.content }));
-      }
-      return boundedResult(id, modern ? completeResult(server, content) : content);
-    } catch (error) {
-      if (error instanceof InvalidToolArguments) return json(rpcError(id, -32602, `Invalid arguments: ${error.message}`));
-      if (error instanceof ToolNotAuthorized) return json(rpcError(id, -32602, 'Unknown or unauthorized tool'));
-      const failure = toolError(error instanceof McpPublicError ? error.message : 'Operation failed');
-      return json(rpcResult(id, modern ? completeResult(server, failure) : failure));
+    const progressToken = meta.progressToken;
+    if (progressToken !== undefined && typeof progressToken !== 'string' && typeof progressToken !== 'number') {
+      return json(rpcError(id, -32602, 'Invalid params: progressToken'));
     }
+    const execute = async (report?: ProgressReporter): Promise<ToolCallOutcome> => {
+      try {
+        const result = await activeRuntime.execution.execute(
+          { toolId: toolPolicyId(server.module.id, tool.name), connectorId: server.module.id, toolName: tool.name, arguments: args as DataObject },
+          {
+            requestId: activeRuntime.random.id(), identity, resourceId: server.id, signal: request.signal,
+            ...(report ? { reportProgress: report } : {}),
+          },
+        );
+        const content = resultText(result.content);
+        if (modern && tool.outputSchema !== undefined) {
+          const validation = validateArguments(tool.outputSchema, result.content);
+          if (!validation.ok) {
+            return { error: { code: -32603, message: 'Invalid structured output: ' + (validation.message ?? 'schema mismatch') } };
+          }
+          return { result: completeResult(server, { ...content, structuredContent: result.content }) };
+        }
+        return { result: modern ? completeResult(server, content) : content };
+      } catch (error) {
+        if (error instanceof InvalidToolArguments) return { error: { code: -32602, message: `Invalid arguments: ${error.message}` } };
+        if (error instanceof ToolNotAuthorized) return { error: { code: -32602, message: 'Unknown or unauthorized tool' } };
+        const failure = toolError(error instanceof McpPublicError ? error.message : 'Operation failed');
+        return { result: modern ? completeResult(server, failure) : failure };
+      }
+    };
+    // Progress notifications require a response stream, so the caller's
+    // progress token selects SSE for this request.
+    if (modern && progressToken !== undefined) {
+      return progressStream(request, id, progressToken, async report => {
+        const outcome = await execute(report);
+        if ('result' in outcome &&
+            encoder.encode(JSON.stringify(rpcResult(id, outcome.result))).byteLength > MAX_RESPONSE_BYTES) {
+          return { error: { code: -32003, message: 'Response too large' } };
+        }
+        return outcome;
+      });
+    }
+    const outcome = await execute();
+    if ('error' in outcome) return json(rpcError(id, outcome.error.code, outcome.error.message, outcome.error.data));
+    return boundedResult(id, outcome.result);
   }
   if (rpc.method === 'resources/list' || rpc.method === 'resources/templates/list' || rpc.method === 'resources/read' ||
       rpc.method === 'prompts/list' || rpc.method === 'prompts/get') {
