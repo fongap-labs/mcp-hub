@@ -14,7 +14,7 @@ import {renderAdminDocument,renderAdminLogin,renderClientRow,renderConnectionRow
 import type {McpModule} from './gateway/types.ts';
 import {adminProvisionRunner,adminRevokeRunner,listRunners} from './control/runner-registry.ts';
 import {MCP_MODULES,MCP_SERVERS,toolPolicyId} from './gateway/registry.ts';
-import {APPROVAL_POLICY_VERSION,GITHUB_CREATE_ISSUE_TOOL,approvalArgumentsDigest} from './approval.ts';
+import {GITHUB_CREATE_ISSUE_TOOL,approvalArgumentsDigest,verifyApprovalBinding} from './approval.ts';
 
 const COOKIE='__Host-gmcp-admin';
 const locked=(request: Request,errorMessage='',status=200)=>{
@@ -215,11 +215,15 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
     const req=await env.MCP_DB.prepare("SELECT r.*, c.allowed_owners AS client_allowed_owners, c.allowed_tools AS client_allowed_tools, c.auth_version AS client_current_auth_version FROM approval_requests r JOIN oauth_clients c ON r.client_id=c.client_id WHERE r.id=? AND r.status='pending' AND r.expires_at>? AND c.approved=1 AND c.allow_write=1").bind(data.id,now()).first();
     if(!req)return json({error:'Request not eligible for approval'},409);
     const digest=await approvalArgumentsDigest({owner:req.owner,repo:req.repo,title:req.title,body:req.body});
-    const bindingValid=req.tool_id===GITHUB_CREATE_ISSUE_TOOL&&req.policy_version===APPROVAL_POLICY_VERSION&&
-      req.client_auth_version===req.client_current_auth_version&&
-      JSON.parse(String(req.client_allowed_owners)).includes(req.owner)&&
-      JSON.parse(String(req.client_allowed_tools)).includes(String(req.tool_id))&&
-      digest===req.arguments_digest;
+    const binding=verifyApprovalBinding({
+      toolId:String(req.tool_id),argumentsDigest:String(req.arguments_digest),
+      policyVersion:Number(req.policy_version),clientAuthVersion:Number(req.client_auth_version),
+      currentAuthVersion:Number(req.client_current_auth_version),
+      clientAllowedOwners:JSON.parse(String(req.client_allowed_owners)),
+      clientAllowedTools:JSON.parse(String(req.client_allowed_tools)),
+      owner:String(req.owner),
+    },digest);
+    const bindingValid=req.tool_id===GITHUB_CREATE_ISSUE_TOOL&&binding.valid;
     if(!bindingValid){
       // A permission, policy or argument change invalidates the request. It is
       // never executed and never silently rebound to the new authorization.
