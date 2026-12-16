@@ -23,33 +23,36 @@ export interface GitHubPathArgs {
   head?: string;
   state?: string;
   per_page?: number;
+  page?: number;
 }
-export function githubPath({owner,repo,kind,number,runId,path,ref,base,head,state,per_page}: GitHubPathArgs): string {
+export function githubPath({owner,repo,kind,number,runId,path,ref,base,head,state,per_page,page}: GitHubPathArgs): string {
   if(!validOwner(owner)) throw new PublicError('Invalid GitHub owner');
   const root='/repos/'+encodeURIComponent(owner);
   if(kind==='owner_identity') return '/users/'+encodeURIComponent(owner);
   if(!validRepo(repo)) throw new PublicError('Invalid repository name');
   const basePath=root+'/'+encodeURIComponent(repo);
+  // GitHub REST pagination is page/per_page; cursors stay server-side.
+  const paged=(query: string): string => query + (Number.isSafeInteger(page) && page! > 0 && page! <= 1000 ? '&page=' + page : '');
   const encodeRef=(value: unknown): string => {
     if(typeof value!=='string'||value.length<1||value.length>200||!/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(value)||value.split('/').some(segment=>segment==='.'||segment==='..')) throw new PublicError('Invalid Git ref');
     return value.split('/').map(encodeURIComponent).join('/');
   };
   if(kind==='repo') return basePath;
-  if(kind==='branches') return basePath+'/branches?per_page=50';
+  if(kind==='branches') return paged(basePath+'/branches?per_page=50');
   if(kind==='commit') return basePath+'/commits/'+encodeRef(ref);
   if(kind==='compare') return basePath+'/compare/'+encodeRef(base)+'...'+encodeRef(head);
-  if(kind==='check_runs') return basePath+'/commits/'+encodeRef(ref)+'/check-runs?per_page=100';
-  if(kind==='workflow_runs') return basePath+'/actions/runs?per_page=50';
+  if(kind==='check_runs') return paged(basePath+'/commits/'+encodeRef(ref)+'/check-runs?per_page=100');
+  if(kind==='workflow_runs') return paged(basePath+'/actions/runs?per_page=50');
   if(kind==='workflow_jobs') {if(!Number.isSafeInteger(runId)||!runId||runId<1) throw new PublicError('Invalid workflow run id'); return basePath+'/actions/runs/'+runId+'/jobs?per_page=100';}
-  if(kind==='rulesets') return basePath+'/rulesets?per_page=50';
+  if(kind==='rulesets') return paged(basePath+'/rulesets?per_page=50');
   if(kind==='ruleset') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid ruleset id'); return basePath+'/rulesets/'+number;}
   if(kind==='branch_protection') return basePath+'/branches/'+encodeRef(ref)+'/protection';
-  if(kind==='releases') return basePath+'/releases?per_page=50';
+  if(kind==='releases') return paged(basePath+'/releases?per_page=50');
   if(kind==='release') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid release id'); return basePath+'/releases/'+number;}
   if(kind==='release_assets') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid release id'); return basePath+'/releases/'+number+'/assets?per_page=100';}
-  if(kind==='issues') return basePath+'/issues?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
+  if(kind==='issues') return paged(basePath+'/issues?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))}));
   if(kind==='issue') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid issue number'); return basePath+'/issues/'+number;}
-  if(kind==='pulls') return basePath+'/pulls?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
+  if(kind==='pulls') return paged(basePath+'/pulls?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))}));
   if(kind==='pull') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid pull request number'); return basePath+'/pulls/'+number;}
   if(kind==='pull_files') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid pull request number'); return basePath+'/pulls/'+number+'/files?per_page=100';}
   if(kind==='file') {
