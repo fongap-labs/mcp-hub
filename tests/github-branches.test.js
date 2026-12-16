@@ -19,6 +19,10 @@ test('branch, commit and compare paths are fixed to the GitHub API', () => {
   assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'ruleset', number: 5 }), '/repos/acme/demo/rulesets/5');
   assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'branch_protection', ref: 'main' }), '/repos/acme/demo/branches/main/protection');
   assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'ruleset', number: 0 }), PublicError);
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'releases' }), '/repos/acme/demo/releases?per_page=50');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'release', number: 3 }), '/repos/acme/demo/releases/3');
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'release_assets', number: 3 }), '/repos/acme/demo/releases/3/assets?per_page=100');
+  assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'release', number: 0 }), PublicError);
 });
 
 test('branch, commit and compare summaries are bounded and structured', () => {
@@ -91,6 +95,24 @@ test('branch, commit and compare summaries are bounded and structured', () => {
   assert.equal(protection.required_status_checks.strict, true);
   assert.equal(protection.enforce_admins, true);
   assert.equal(protection.allow_force_pushes, false);
+  const releases = summarize('releases', [{
+    id: 1, tag_name: 'v1', name: 'One', draft: false, prerelease: false, published_at: 'x',
+    html_url: 'u', body: 'SECRET',
+    assets: Array.from({ length: 25 }, (_, index) => ({ name: 'a' + index, size: index, download_count: 0, url: 'SECRET' })),
+  }]);
+  assert.equal(releases[0].tag_name, 'v1');
+  assert.equal(releases[0].assets.length, 20, 'Assets per release are bounded');
+  assert.ok(!JSON.stringify(releases).includes('SECRET'));
+  const release = summarize('release', {
+    id: 1, tag_name: 'v1', name: 'One', target_commitish: 'main', draft: false,
+    prerelease: false, published_at: 'x', html_url: 'u', body: 'SECRET',
+  });
+  assert.ok(!JSON.stringify(release).includes('SECRET'), 'Release bodies are never returned');
+  const assets = summarize('release_assets', [{
+    id: 1, name: 'a.zip', size: 10, download_count: 2, content_type: 'application/zip',
+    updated_at: 'x', browser_download_url: 'https://example/a.zip',
+  }]);
+  assert.deepEqual(Object.keys(assets[0]), ['id', 'name', 'size', 'download_count', 'content_type', 'updated_at']);
 });
 
 test('action tool wiring forwards refs and run ids to the fixed API path', async () => {
