@@ -116,6 +116,42 @@ test('retained step values are bounded by output size', async () => {
     async () => 'x'), /invalid_max_output_bytes/);
 });
 
+test('steps only see declared dependencies and no ambient authority', async () => {
+  const seen = {};
+  const toolIds = [];
+  await runWorkflow({
+    steps: [
+      { id: 'a', toolId: 'demo:a', arguments: { secret: 'A' } },
+      { id: 'b', toolId: 'demo:b', arguments: {} },
+      { id: 'c', toolId: 'demo:c', arguments: {}, dependsOn: ['a'] },
+    ],
+  }, async (step, inputs) => {
+    seen[step.id] = inputs;
+    toolIds.push(step.toolId);
+    return step.id;
+  });
+  assert.deepEqual(seen.a, {}, 'The first step receives nothing');
+  assert.deepEqual(seen.b, {}, 'Undeclared step results are never exposed');
+  assert.deepEqual(seen.c, { a: 'a' }, 'Only declared dependencies are exposed');
+  assert.deepEqual(toolIds.sort(), ['demo:a', 'demo:b', 'demo:c'], 'Each step is a separate, declared executor call');
+});
+
+test('resource exhaustion is bounded, not fatal', async () => {
+  let peak = 0, concurrent = 0;
+  const result = await runWorkflow({
+    steps: Array.from({ length: 20 }, (_, index) => ({ id: 's' + index, toolId: 'demo:x', arguments: {} })),
+    limits: { maxParallel: 3, maxSteps: 20 },
+  }, async () => {
+    concurrent += 1; peak = Math.max(peak, concurrent);
+    await new Promise(resolve => setTimeout(resolve, 1));
+    concurrent -= 1;
+    return 'ok';
+  });
+  assert.equal(peak, 3);
+  assert.equal(result.status, 'completed');
+  assert.equal(result.steps.length, 20);
+});
+
 test('aggregates are deterministic combinations of step results', async () => {
   const definition = mode => ({
     steps: [
