@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
   "workingBranch": "codex/mcp-hub-core-contracts",
-  "generatedAt": "2026-12-16T07:54:34Z",
+  "generatedAt": "2026-12-16T08:08:35Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -11,20 +11,20 @@
     "typescript": "7.0.2",
     "wrangler": "^4.44.0"
   },
-  "gitHubCli": "authenticated as fongap; PR #131 merged, PR #132 open",
+  "gitHubCli": "authenticated as fongap; PR #131 and PR #132 merged",
   "blockers": [
     "pnpm 版本为 10.34.9（.cmd 可用），中央基准要求 11.28.5；锁文件迁移需中央 CI 安装合同验证",
     "Node v26.13.0 与中央基准 26.13.1 有补丁版本差异"
   ],
   "summary": {
     "total": 138,
-    "completed": 10,
+    "completed": 16,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
     "pending": 121,
     "regression": 0,
-    "awaitingReview": 6
+    "awaitingReview": 0
   },
   "tasks": [
     {
@@ -280,7 +280,7 @@
       "dependencies": [
         "S00"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
       "branch": "codex/mcp-hub-core-contracts",
@@ -291,10 +291,10 @@
         "兼容入口 processMcp 的旧式部分 auth 在装配层补全默认身份字段；历史安全用例（未批准 owner 返回 not authorized）重新通过"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S01-02",
@@ -303,7 +303,7 @@
       "dependencies": [
         "S00"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
       "branch": "codex/mcp-hub-core-contracts",
@@ -313,10 +313,10 @@
         "src/core/contracts.ts 严格类型 + 运行时断言；合同不暴露 Env、D1 或明文凭据"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S01-03",
@@ -325,7 +325,7 @@
       "dependencies": [
         "S00"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
       "branch": "codex/mcp-hub-core-contracts",
@@ -335,10 +335,10 @@
         "数据库、队列、时钟、随机数、网络、凭据存储端口已定义并被调用链消费：clock 用于健康检查，network 用于 GitHub 上游请求，random 用于执行请求标识，credentials 用于 Owner 凭据解析"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR #132 等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S01-04",
@@ -347,7 +347,7 @@
       "dependencies": [
         "S00"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
       "branch": "codex/mcp-hub-core-contracts",
@@ -357,10 +357,10 @@
         "Cloudflare 专属实现位于 src/adapters/cloudflare.ts"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S01-05",
@@ -369,9 +369,9 @@
       "dependencies": [
         "S00"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
-      "implementationCommit": "pending",
+      "implementationCommit": "fddaa81",
       "branch": "codex/mcp-hub-core-contracts",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
@@ -381,10 +381,10 @@
         "中央 Linux 测试包在 github-pr-delivery 列表接口暴露数组载荷回归（delivery_github_unavailable），已修复并以本地 mock 复现验证"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "全部 runtime 模块迁移完成；在 PR #132 上等待审核，之后推进 S01-08 兼容层清理"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S01-06",
@@ -450,7 +450,7 @@
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "mcp.ts/mcp-registry.ts 被中央测试包引用，不能删除；其余兼容层需在迁移完成后清理"
+      "nextAction": "已盘点：src/mcp.ts、src/mcp-registry.ts 被中央测试包引用，runtime/*.mjs 仍被测试、启动入口与文档引用，当前无可安全删除项；删除前必须先确认外部消费者迁移"
     },
     {
       "taskId": "S01-09",
@@ -459,7 +459,7 @@
       "dependencies": [
         "S01-02"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
       "branch": "codex/mcp-hub-core-contracts",
@@ -469,10 +469,10 @@
         "tests/architecture.test.js 检查依赖方向与循环依赖"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S02-01",
