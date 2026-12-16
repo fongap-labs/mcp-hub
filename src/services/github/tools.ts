@@ -20,6 +20,7 @@ export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
     spec('github_get_issue', 'Read one issue.', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_list_pull_requests', 'List pull requests.', { owner: S, repo: S, state: { type: 'string', enum: ['open', 'closed', 'all'] }, per_page: { type: 'integer', minimum: 1, maximum: 50 } }),
     spec('github_get_pull_request', 'Read one pull request.', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
+    spec('github_get_pull_request_files', 'List the files changed by a pull request (no patch text).', { owner: S, repo: S, number: N }, ['owner', 'repo', 'number']),
     spec('github_list_directory', 'List a repository directory (metadata only, never file contents).', { owner: S, repo: S, path: S, ref: S }, ['owner', 'repo']),
     spec('github_list_branches', 'List repository branches with their head commits.', { owner: S, repo: S }),
     spec('github_get_commit', 'Read one commit by ref or SHA.', { owner: S, repo: S, ref: S }, ['owner', 'repo', 'ref']),
@@ -57,12 +58,13 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
     return { owner: row.owner, repo: row.repo, title: row.title, status: row.status, result: row.result_json ? JSON.parse(row.result_json as string) : null };
   }
 
-  const types: Record<string, 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | undefined> = {
+  const types: Record<string, 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare' | undefined> = {
     github_get_repository: 'repo',
     github_list_issues: 'issues',
     github_get_issue: 'issue',
     github_list_pull_requests: 'pulls',
     github_get_pull_request: 'pull',
+    github_get_pull_request_files: 'pull_files',
     github_read_file: 'file',
     github_list_directory: 'directory',
     github_list_branches: 'branches',
