@@ -11,6 +11,8 @@ test('branch, commit and compare paths are fixed to the GitHub API', () => {
     assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'commit', ref }), PublicError, ref);
   }
   assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'compare', base: 'main', head: '../x' }), PublicError);
+  assert.equal(githubPath({ owner: 'acme', repo: 'demo', kind: 'pull_files', number: 7 }), '/repos/acme/demo/pulls/7/files?per_page=100');
+  assert.throws(() => githubPath({ owner: 'acme', repo: 'demo', kind: 'pull_files', number: 0 }), PublicError);
 });
 
 test('branch, commit and compare summaries are bounded and structured', () => {
@@ -36,4 +38,10 @@ test('branch, commit and compare summaries are bounded and structured', () => {
   assert.equal(compare.files.length, 1);
   assert.equal(compare.files[0].filename, 'a.ts');
   assert.ok(!JSON.stringify(compare).includes('SECRET'), 'Patches are never returned');
+  const files = summarize('pull_files', Array.from({ length: 120 }, (_, index) => ({
+    filename: 'f' + index, status: 'modified', additions: 1, deletions: 1, changes: 2, patch: 'SECRET',
+  })));
+  assert.equal(files.length, 100);
+  assert.deepEqual(Object.keys(files[0]), ['filename', 'status', 'additions', 'deletions', 'changes', 'previous_filename']);
+  assert.ok(!JSON.stringify(files).includes('SECRET'), 'PR file patches are never returned');
 });

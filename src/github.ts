@@ -10,7 +10,7 @@ import type {NetworkPort} from './core/ports.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
-export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'file' | 'directory' | 'branches' | 'commit' | 'compare';
+export type GitHubKind = 'owner_identity' | 'repo' | 'issues' | 'issue' | 'pulls' | 'pull' | 'pull_files' | 'file' | 'directory' | 'branches' | 'commit' | 'compare';
 export interface GitHubPathArgs {
   owner: string;
   repo?: string;
@@ -41,6 +41,7 @@ export function githubPath({owner,repo,kind,number,path,ref,base,head,state,per_
   if(kind==='issue') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid issue number'); return basePath+'/issues/'+number;}
   if(kind==='pulls') return basePath+'/pulls?'+new URLSearchParams({state:state && ['open','closed','all'].includes(state)?state:'open',per_page:String(Math.min(50,Math.max(1,Number(per_page)||20)))});
   if(kind==='pull') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid pull request number'); return basePath+'/pulls/'+number;}
+  if(kind==='pull_files') {if(!Number.isSafeInteger(number)||!number||number<1) throw new PublicError('Invalid pull request number'); return basePath+'/pulls/'+number+'/files?per_page=100';}
   if(kind==='file') {
     if(typeof path!=='string'||path.length>1000||path.startsWith('/')||path.split('/').some(x=>!x||x==='.'||x==='..'||/[\\\0-\x1f]/.test(x))) throw new PublicError('Invalid file path');
     const target=basePath+'/contents/'+path.split('/').map(encodeURIComponent).join('/');
@@ -93,6 +94,12 @@ export function summarize(kind: GitHubKind, data: unknown): unknown {
   if(kind==='issues') return (Array.isArray(data)?data:[]).filter(v=>!field(v,'pull_request')).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),updated_at:field(v,'updated_at')}));
   if(kind==='pull') return {number:field(data,'number'),title:field(data,'title'),state:field(data,'state'),merged:field(data,'merged'),body:field(data,'body'),html_url:field(data,'html_url'),base:field(field(data,'base'),'ref'),head:field(field(data,'head'),'ref'),updated_at:field(data,'updated_at')};
   if(kind==='pulls') return (Array.isArray(data)?data:[]).map(v=>({number:field(v,'number'),title:field(v,'title'),state:field(v,'state'),html_url:field(v,'html_url'),base:field(field(v,'base'),'ref'),head:field(field(v,'head'),'ref'),updated_at:field(v,'updated_at')}));
+  if(kind==='pull_files') {
+    return (Array.isArray(data)?data:[]).slice(0,100).map((v: unknown)=>({
+      filename:field(v,'filename'),status:field(v,'status'),additions:field(v,'additions'),
+      deletions:field(v,'deletions'),changes:field(v,'changes'),previous_filename:field(v,'previous_filename'),
+    }));
+  }
   if(kind==='branches') return (Array.isArray(data)?data:[]).slice(0,100).map(v=>({name:field(v,'name'),sha:field(field(v,'commit'),'sha'),protected:field(v,'protected')===true}));
   if(kind==='commit') {
     const commit=field(data,'commit');
