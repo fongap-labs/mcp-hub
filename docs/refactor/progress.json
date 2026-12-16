@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "64eaf7318c4ca1512f84223343533113457da7c0",
-  "workingBranch": "codex/mcp-hub-workflow-engine",
-  "generatedAt": "2026-12-16T14:02:48Z",
+  "baseCommit": "eb96c4c9ab3045e6e92397e666afda0738affaed",
+  "workingBranch": "codex/mcp-hub-workflow-aggregate",
+  "generatedAt": "2026-12-16T14:13:59Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 56,
+    "completed": 57,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 85,
+    "pending": 84,
     "regression": 0,
     "awaitingReview": 1
   },
@@ -1681,7 +1681,7 @@
         "S04",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-workflow-engine",
@@ -1694,10 +1694,10 @@
         "tests/workflow.test.js 覆盖顺序与输入传递、并行上限、非法定义、失败跳过与取消/超时"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "eb96c4c",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S08-02",
@@ -1728,18 +1728,22 @@
         "S04",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-workflow-aggregate",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "步骤 select 投影仅保留声明字段，下游步骤只接收投影值；非对象结果明确失败（invalid_projection）",
+        "工作流聚合 object/array/sum/count 确定性组合，来源必须是已声明步骤；仅在完成后计算",
+        "tests/workflow.test.js 覆盖投影传递、敏感字段排除与聚合边界"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S08-04",
@@ -3313,7 +3317,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "64eaf7318c4ca1512f84223343533113457da7c0",
+      "mainCommit": "eb96c4c9ab3045e6e92397e666afda0738affaed",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",

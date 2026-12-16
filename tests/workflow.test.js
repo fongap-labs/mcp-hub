@@ -85,3 +85,40 @@ test('cancellation and deadlines end the workflow', async () => {
   });
   assert.equal(timedOut.status, 'cancelled', 'A step that outlives the deadline cannot mark the workflow complete');
 });
+
+test('step projections feed downstream steps and the final result', async () => {
+  const result = await runWorkflow({
+    steps: [
+      { id: 'a', toolId: 'demo:a', arguments: {}, select: ['keep'] },
+      { id: 'b', toolId: 'demo:b', arguments: {}, dependsOn: ['a'] },
+    ],
+  }, async (step, inputs) => {
+    if (step.id === 'a') return { keep: 1, drop: 'SECRET' };
+    return inputs;
+  });
+  assert.deepEqual(result.steps[0].value, { keep: 1 });
+  assert.deepEqual(result.steps[1].value, { a: { keep: 1 } });
+  assert.ok(!JSON.stringify(result).includes('SECRET'));
+  const invalid = await runWorkflow({ steps: [{ id: 'a', toolId: 't', arguments: {}, select: ['x'] }] }, async () => 'text');
+  assert.equal(invalid.status, 'failed');
+  assert.equal(invalid.steps[0].error, 'invalid_projection');
+});
+
+test('aggregates are deterministic combinations of step results', async () => {
+  const definition = mode => ({
+    steps: [
+      { id: 'a', toolId: 't', arguments: {} },
+      { id: 'b', toolId: 't', arguments: {} },
+    ],
+    aggregate: { mode, sources: ['b', 'a'] },
+  });
+  const execute = async step => step.id === 'a' ? 2 : 3;
+  assert.deepEqual((await runWorkflow(definition('array'), execute)).aggregate, [3, 2]);
+  assert.deepEqual((await runWorkflow(definition('object'), execute)).aggregate, { b: 3, a: 2 });
+  assert.equal((await runWorkflow(definition('sum'), execute)).aggregate, 5);
+  assert.equal((await runWorkflow(definition('count'), execute)).aggregate, 2);
+  await assert.rejects(runWorkflow({
+    steps: [{ id: 'a', toolId: 't', arguments: {} }],
+    aggregate: { mode: 'sum', sources: ['missing'] },
+  }, execute), /unknown_aggregate_source/);
+});
