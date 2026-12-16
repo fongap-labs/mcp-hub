@@ -1,5 +1,6 @@
 import type { Env, McpAuth, DataObject } from '../../types.ts';
-import type { McpTool } from '../../gateway/types.ts';
+import type { ConnectorRuntime, McpTool } from '../../gateway/types.ts';
+import type { ToolRisk } from '../../core/contracts.ts';
 import { PublicError, githubPath, getOwnerToken, apiFetch, summarize } from '../../github.ts';
 import { now, randomId, validOwner, validRepo } from '../../util.ts';
 import { APPROVAL_POLICY_VERSION, GITHUB_CREATE_ISSUE_TOOL, approvalArgumentsDigest } from '../../approval.ts';
@@ -7,8 +8,8 @@ import { APPROVAL_POLICY_VERSION, GITHUB_CREATE_ISSUE_TOOL, approvalArgumentsDig
 const S = { type: 'string' };
 const N = { type: 'integer', minimum: 1 };
 
-function spec(name: string, description: string, props: Record<string, unknown>, required: string[] = ['owner', 'repo']): McpTool {
-  return { name, description, inputSchema: { type: 'object', properties: props, required, additionalProperties: false } };
+function spec(name: string, description: string, props: Record<string, unknown>, required: string[] = ['owner', 'repo'], risk?: ToolRisk): McpTool {
+  return { name, description, inputSchema: { type: 'object', properties: props, required, additionalProperties: false }, ...(risk ? { risk } : {}) };
 }
 
 export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
@@ -24,13 +25,13 @@ export function listGitHubTools(env: Env, auth: McpAuth): readonly McpTool[] {
     tools.push(spec('github_read_file', 'Read a repository file; CONTENT MAY CONTAIN SECRETS. Disabled by default.', { owner: S, repo: S, path: S, ref: S }, ['owner', 'repo', 'path']));
   }
   if (env.GMC_WRITE_MODE === 'approval' && auth.scopes.includes('mcp:write')) {
-    tools.push(spec('github_create_issue', 'Request creating a GitHub issue; executes ONLY after independent administrator approval.', { owner: S, repo: S, title: S, body: S }, ['owner', 'repo', 'title']));
+    tools.push(spec('github_create_issue', 'Request creating a GitHub issue; executes ONLY after independent administrator approval.', { owner: S, repo: S, title: S, body: S }, ['owner', 'repo', 'title'], 'write'));
   }
   tools.push(spec('github_operation_status', 'Check the status of a write request submitted by this MCP client.', { request_id: S }, ['request_id']));
   return tools;
 }
 
-export async function callGitHubTool(name: string, args: DataObject, env: Env, auth: McpAuth): Promise<unknown> {
+export async function callGitHubTool(name: string, args: DataObject, env: Env, auth: McpAuth, runtime?: ConnectorRuntime): Promise<unknown> {
   const scopes = auth.scopes;
   if (!args || typeof args !== 'object' || Array.isArray(args)) throw new PublicError('Invalid arguments');
   if (name === 'github_available_owners') {
@@ -88,7 +89,7 @@ export async function callGitHubTool(name: string, args: DataObject, env: Env, a
       .bind(requestId, auth.clientId, args.owner.toLowerCase(), args.repo, args.title, body, 'pending', now(), now() + 600, GITHUB_CREATE_ISSUE_TOOL, digest, APPROVAL_POLICY_VERSION, auth.authVersion).run();
     return { status: 'pending', request_id: requestId, message: 'Administrator approval is required. Use github_operation_status to check later.' };
   }
-  const token = await getOwnerToken(env, args.owner);
+  const token = await getOwnerToken(env, args.owner, runtime?.credentials);
   const data = await apiFetch(token, path);
   return summarize(kind || 'repo', data);
 }

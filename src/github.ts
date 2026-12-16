@@ -4,6 +4,8 @@ import type {Env} from './types.ts';
 import {McpPublicError} from './gateway/errors.ts';
 import {redact} from './gateway/redaction.ts';
 import {responseTextLimited, BodyLimitError} from './http.ts';
+import type {CredentialProvider} from './core/contracts.ts';
+import {CredentialUnavailable} from './core/contracts.ts';
 
 export class PublicError extends McpPublicError { constructor(message: string) {super(message);this.name='PublicError';} }
 export {redact};
@@ -54,8 +56,17 @@ export async function apiFetch<T = GitHubResponse>(token: string,path: string,op
   catch(error){if(error instanceof BodyLimitError)throw new PublicError('GitHub response too large');throw error;}
   try {return JSON.parse(raw) as T;} catch {throw new PublicError('Invalid response from GitHub');}
 }
-export async function getOwnerToken(env: Env,owner: string): Promise<string> {
+export async function getOwnerToken(env: Env,owner: string,credentials?: CredentialProvider): Promise<string> {
   if(!validOwner(owner)) throw new PublicError('Invalid GitHub owner');
+  if(credentials){
+    try {
+      const handle=await credentials.resolve({tenantId:'default',connectorId:'github',subject:owner.toLowerCase()});
+      return await handle.withValue(async value=>value);
+    } catch(error) {
+      if(error instanceof CredentialUnavailable) throw new PublicError('No enabled GitHub connection configured for owner '+owner);
+      throw error;
+    }
+  }
   const row=await env.MCP_DB.prepare('SELECT owner,key_id,iv,ciphertext FROM github_connections WHERE owner=? AND enabled=1').bind(owner.toLowerCase()).first();
   if(!row) throw new PublicError('No enabled GitHub connection configured for owner '+owner);
   return unseal(env,row);

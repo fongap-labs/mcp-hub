@@ -1,72 +1,17 @@
-/** Narrow Worker contracts for Cloudflare D1 and credential-bound runtime data. */
-export type DbValue = string | number | boolean | null | Uint8Array;
+import type { Database, DatabaseStatement, QueueBatchPort, QueueMessagePort, QueuePort } from './core/ports.ts';
 
-export interface DbRow {
-  [column: string]: DbValue;
-  id: string;
-  owner: string;
-  owner_kind: string;
-  repo: string;
-  title: string;
-  body: string;
-  enabled: number;
-  key_id: string;
-  iv: string;
-  ciphertext: string;
-  updated_at: number;
-  client_id: string;
-  client_name: string;
-  redirect_uris: string;
-  approved: number;
-  allowed_owners: string;
-  allow_write: number;
-  allowed_resources: string;
-  allowed_tools: string;
-  grant_types: string;
-  grant_id: string | null;
-  resource: string;
-  scope: string;
-  expires_at: number;
-  auth_version: number;
-  token_auth_version: number;
-  client_auth_version: number;
-  grant_auth_version: number;
-  absolute_expires_at: number | null;
-  revoked_at: number | null;
-  grant_revoked_at: number | null;
-  grant_scope: string | null;
-  used_at: number | null;
-  result_json: string | null;
-  status: string;
-  code_challenge: string;
-  redirect_uri: string;
-  state: string;
-  cookie_hash: string;
-  hits: number;
-  created_at: number;
-}
-export interface D1Statement {
-  bind(...values: DbValue[]): D1Statement;
-  first<T extends DbRow = DbRow>(): Promise<T | null>;
-  all<T extends DbRow = DbRow>(): Promise<{ results: T[] }>;
-  run(): Promise<{ success?: boolean }>;
-}
-export interface D1Database {
-  prepare(query: string): D1Statement;
-  batch(statements: D1Statement[]): Promise<Array<{success?: boolean; results?: DbRow[]}>>;
-}
-export interface QueueProducer {
-  send(body: unknown, options?: {contentType?: 'json' | 'text' | 'bytes' | 'v8'; delaySeconds?: number}): Promise<void>;
-  sendBatch(messages: Array<{body: unknown; contentType?: 'json' | 'text' | 'bytes' | 'v8'; delaySeconds?: number}>): Promise<void>;
-}
-export interface QueueMessage<T = unknown> {
-  body: T;
-  ack(): void;
-  retry(options?: {delaySeconds?: number}): void;
-}
-export interface QueueBatch<T = unknown> { queue: string; messages: QueueMessage<T>[]; }
+/** Compatibility aliases: the concrete binding names stay stable while the
+ *  contracts live in core/ports.ts. */
+export type { DbValue, DbRow } from './core/ports.ts';
+export type D1Database = Database;
+export type D1Statement = DatabaseStatement;
+export type QueueProducer = QueuePort;
+export type QueueMessage<T = unknown> = QueueMessagePort<T>;
+export type QueueBatch<T = unknown> = QueueBatchPort<T>;
+
+/** Worker bindings and request-scoped data. */
 export interface Env {
-  MCP_DB: D1Database;
+  MCP_DB: Database;
   MCP_PUBLIC_URL: string;
   GMC_WRITE_MODE?: 'disabled' | 'approval';
   GMC_CONTENT_MODE?: 'disabled' | 'enabled';
@@ -81,7 +26,7 @@ export interface Env {
   MCP_ACTIVE_ID: string;
   MCP_INGEST_JWK: string;
   MCP_RUNTIME_KEY?: string;
-  MCP_DISPATCH_QUEUE?: QueueProducer;
+  MCP_DISPATCH_QUEUE?: QueuePort;
 }
 export interface McpAuth {
   clientId: string;
