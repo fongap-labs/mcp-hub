@@ -19,7 +19,7 @@
     "typecheck:runtime": "tsc --noEmit --project tsconfig.runtime.json",
     "validate": "npm run check && npm test",
     "check:deploy": "node scripts/deployment-config.mjs preflight",
-    "runtime:trusted": "node --experimental-strip-types --experimental-sqlite runtime/start-trusted-runtime.mjs",
+    "runtime:trusted": "node --experimental-strip-types --experimental-sqlite runtime/start-trusted-runtime.ts",
     "runtime:runner": "node --experimental-strip-types --experimental-sqlite runtime/start-coding-runner.ts"
   },
   "devDependencies": {

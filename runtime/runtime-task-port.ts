@@ -21,14 +21,7 @@ export interface RuntimeReconciliationReport {
 }
 
 export interface RuntimeDispatchRecord {
-  dispatch_id: string;
-  runner_id: string;
-  lease_id: string;
-  task_ref: string;
-  resource_key: string;
-  status: string;
-  runtime_sequence?: number;
-  runtime_state?: string;
+  [key: string]: unknown;
 }
 
 export interface RuntimeReconciliationAnswer {

@@ -23,7 +23,7 @@ export interface WorktreeTask {
 }
 
 export interface WorktreeContext {
-  taskRef: string;
+  taskRef?: string;
   signal?: AbortSignal;
 }
 
@@ -130,7 +130,7 @@ export function createGitWorktreePreparer({ workspaceRoots, runGit = gitCommand 
       throw new TypeError('unapproved_worktree_task');
     }
     const root = roots.get(task.repository) as string;
-    const taskContext = context as WorktreeContext;
+    const taskRef = context?.taskRef ?? '';
     const expectedOrigin = gitRepoUrl(task.repository);
     // Refuse symlinked parents or unexpected existing targets. A missing
     // checkout may only be cloned from the fixed approved HTTPS origin.
@@ -156,7 +156,7 @@ export function createGitWorktreePreparer({ workspaceRoots, runGit = gitCommand 
     const home = root + '.worktrees';
     mkdirSync(home, { recursive: true, mode: 0o700 });
     if (!validDirectory(home)) throw new Error('workspace_parent_symlink_forbidden');
-    const key = worktreeKey(taskContext.taskRef);
+    const key = worktreeKey(taskRef);
     const worktree = join(home, key);
     const branch = 'agent/task-' + key;
     const existing = validDirectory(worktree);
