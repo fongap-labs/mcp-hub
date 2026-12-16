@@ -1,5 +1,5 @@
 import type { Env, McpAuth, DataObject } from '../types.ts';
-import type { CredentialProvider, ToolRisk } from '../core/contracts.ts';
+import type { CredentialProvider, ProgressReporter, ToolRisk } from '../core/contracts.ts';
 import type { Clock, NetworkPort } from '../core/ports.ts';
 
 export interface McpTool {
@@ -19,6 +19,8 @@ export interface ConnectorRuntime {
   network?: NetworkPort;
   /** Aborted when the client disconnects from the response stream. */
   signal?: AbortSignal;
+  /** Present only when the caller opted in with a progress token. */
+  reportProgress?: ProgressReporter;
 }
 
 export interface McpEndpointDefinition {

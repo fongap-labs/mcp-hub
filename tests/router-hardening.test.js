@@ -28,6 +28,7 @@ const module={
     {name:'structured',description:'structured',inputSchema:{type:'object',properties:{},additionalProperties:false},outputSchema:{type:'object',properties:{ok:{type:'boolean'}},required:['ok'],additionalProperties:false}},
     {name:'bad-output',description:'bad output',inputSchema:{type:'object',properties:{},additionalProperties:false},outputSchema:{type:'object',properties:{ok:{type:'boolean'}},required:['ok']}},
     {name:'signal',description:'signal',inputSchema:{type:'object',properties:{},additionalProperties:false}},
+    {name:'progress',description:'progress',inputSchema:{type:'object',properties:{},additionalProperties:false}},
   ],
   callTool:async (name,args,_env,_auth,runtime)=>{
     calls.push({name,args});
@@ -35,6 +36,12 @@ const module={
     if(name==='structured')return {ok:true};
     if(name==='bad-output')return {ok:'yes'};
     if(name==='signal')return {isSignal:runtime?.signal instanceof AbortSignal};
+    if(name==='progress'){
+      runtime?.reportProgress?.(1,3,'one');
+      runtime?.reportProgress?.(2,3,'two');
+      runtime?.reportProgress?.(3,3);
+      return {done:true};
+    }
     return {ok:true};
   },
 };
@@ -262,6 +269,36 @@ test('streamable HTTP validates Origin and rejects cross-site callers',async()=>
   assert.equal(denied.status,403);
   const noOrigin=await processMcp(new Request(origin+'/',{method:'POST',headers:{'Content-Type':'application/json'},body}),secureEnv,auth,server);
   assert.equal(noOrigin.status,200,'Non-browser clients without Origin remain allowed');
+});
+
+test('progress tokens turn the response into an SSE stream',async()=>{
+  const meta={ 'io.modelcontextprotocol/protocolVersion':'2026-07-28', 'io.modelcontextprotocol/clientCapabilities':{}, progressToken:'p-1' };
+  const headers={'MCP-Protocol-Version':'2026-07-28','Mcp-Method':'tools/call','Mcp-Name':'progress'};
+  const progressAuth={...auth,allowedTools:['demo:progress']};
+  const response=await processMcp(rpcRequest('tools/call',{name:'progress',arguments:{},_meta:meta},headers),env,progressAuth,server);
+  assert.equal(response.headers.get('Content-Type'),'text/event-stream');
+  let buffer='';
+  const events=[];
+  for await (const chunk of response.body) {
+    buffer+=new TextDecoder().decode(chunk);
+    let index;
+    while((index=buffer.indexOf('\n\n'))>=0){
+      const part=buffer.slice(0,index);
+      buffer=buffer.slice(index+2);
+      if(part.startsWith('data: '))events.push(JSON.parse(part.slice(6)));
+    }
+  }
+  const notifications=events.filter(event=>event.method==='notifications/progress');
+  assert.deepEqual(notifications.map(event=>event.params.progress),[1,2,3]);
+  assert.equal(notifications[0].params.progressToken,'p-1');
+  assert.equal(notifications[0].params.total,3);
+  assert.equal(notifications[0].params.message,'one');
+  const final=events.find(event=>event.id===1);
+  assert.equal(final.result.content[0].text,'{"done":true}');
+  const invalid=await processMcp(rpcRequest('tools/call',{name:'progress',arguments:{},_meta:{...meta,progressToken:{}}},headers),env,progressAuth,server);
+  assert.equal((await invalid.json()).error.code,-32602,'Invalid progress tokens are Invalid params');
+  const legacy=await processMcp(rpcRequest('tools/call',{name:'progress',arguments:{}}),env,progressAuth,server);
+  assert.ok(legacy.headers.get('Content-Type').startsWith('application/json'),'Legacy requests keep single JSON responses');
 });
 
 test('resources and prompts are served only when declared',async()=>{

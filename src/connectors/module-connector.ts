@@ -51,9 +51,13 @@ export class ModuleConnector implements Connector {
   }
 
   async executeTool(request: ToolExecutionRequest, context: ExecutionContext): Promise<ToolExecutionResult> {
+    const runtime: ConnectorRuntime = {
+      ...this.#runtime,
+      ...(context.signal === undefined ? {} : { signal: context.signal }),
+      ...(context.reportProgress === undefined ? {} : { reportProgress: context.reportProgress }),
+    };
     const content = await this.#server.module.callTool(
-      request.toolName, request.arguments, this.#env, authFor(context.identity),
-      context.signal === undefined ? this.#runtime : { ...this.#runtime, signal: context.signal },
+      request.toolName, request.arguments, this.#env, authFor(context.identity), runtime,
     );
     return { content };
   }
