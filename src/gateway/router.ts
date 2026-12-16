@@ -83,10 +83,13 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
   }
   if (id === undefined) return new Response(null, { status: 202, headers: { 'Cache-Control': 'no-store' } });
   const activeRuntime = runtime ?? createServerRuntime(env, server);
+  // mcp.ts stays a compatibility entrypoint: legacy callers may omit the
+  // OAuth-issued identity fields. Complete them with stable defaults so the
+  // execution contract remains strict without rejecting those callers.
   const identity: ExecutionIdentity = {
-    clientId: auth.clientId, tenantId: 'default', scopes: auth.scopes,
+    clientId: auth.clientId || 'legacy', tenantId: 'default', scopes: auth.scopes,
     allowedResources: auth.allowedResources, allowedTools: auth.allowedTools,
-    allowedOwners: auth.allowedOwners, authVersion: auth.authVersion,
+    allowedOwners: auth.allowedOwners, authVersion: auth.authVersion ?? 0,
   };
   const access = await activeRuntime.policy.evaluate({ identity, resourceId: server.id });
   if (!access.allowed) {

@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
   "workingBranch": "codex/mcp-hub-core-contracts",
-  "generatedAt": "2026-12-16T07:42:20Z",
+  "generatedAt": "2026-12-16T07:54:34Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -287,7 +287,8 @@
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "Worker 入口仅装配：src/index.ts 导出 createWorkerApp，路由位于 src/app.ts"
+        "Worker 入口仅装配：src/index.ts 导出 createWorkerApp，路由位于 src/app.ts",
+        "兼容入口 processMcp 的旧式部分 auth 在装配层补全默认身份字段；历史安全用例（未批准 owner 返回 not authorized）重新通过"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
