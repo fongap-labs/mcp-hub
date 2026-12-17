@@ -23,6 +23,8 @@ export interface SelfHostedOptions {
   publicUrl?: string;
   migrationsDirectory?: string;
   environment?: Record<string, string>;
+  /** Required to bind a non-loopback interface (e.g. inside a container). */
+  allowExternalBind?: boolean;
 }
 
 export interface SelfHostedServer {
@@ -73,7 +75,7 @@ async function localEnvironment(publicUrl: string, databasePath: string, migrati
 
 export async function startSelfHosted(options: SelfHostedOptions): Promise<SelfHostedServer> {
   const host = options.host ?? '127.0.0.1';
-  if (!LOOPBACK.has(host)) throw new TypeError('self_hosted_is_loopback_only');
+  if (!LOOPBACK.has(host) && options.allowExternalBind !== true) throw new TypeError('self_hosted_is_loopback_only');
   const port = options.port ?? 0;
   if (!Number.isSafeInteger(port) || port < 0 || port > 65535) throw new TypeError('invalid_port');
   const app = createWorkerApp();

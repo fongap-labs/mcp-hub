@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 52,
+    "pending": 51,
     "regression": 0,
-    "awaitingReview": 4
+    "awaitingReview": 5
   },
   "tasks": [
     {
@@ -2582,18 +2582,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-self-hosted-identity",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Dockerfile（node:26-slim，仅运行时源码，不烘焙任何密钥）与 compose.yaml（宿主机只发布 127.0.0.1:8787，命名卷持久化 SQLite）",
+        "自托管 bin：参数/环境解析，默认回环；容器内绑定需显式 MCP_ALLOW_EXTERNAL_BIND=1；docs/SELF_HOSTED.md 记录密钥持久化与限制",
+        "tests/self-hosted-deployment.test.js 2/2（参数边界与部署文件合同）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-04",
