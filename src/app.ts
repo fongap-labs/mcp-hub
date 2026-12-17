@@ -8,6 +8,7 @@ import {getUiCopy,getUiLocale,returnPath,updateUiLocale} from './ui-locale.ts';
 import {renderAccessDenied,renderLanguageSwitcher} from './admin-render.ts';
 import {protectedMetadata,serverMetadata,registerClient,authorizeGet,authorizePost,tokenEndpoint,revokeToken,validateMcpToken,challenge,cleanExpired} from './oauth.ts';
 import {adminRoute,adminPage} from './admin.ts';
+import {benchmarkReportPage,submitBenchmarkReport} from './control/benchmark-report.ts';
 import {serverForPath,serverForMetadata,moduleForAdminPath} from './gateway/registry.ts';
 import {processMcp} from './gateway/router.ts';
 import {createServerRuntime} from './gateway/runtime.ts';
@@ -72,12 +73,14 @@ export function createWorkerApp() {
         if(path==='/control/dispatch'&&request.method==='GET')return getDispatchStatus(request,env);
         if(path==='/control/dispatch/cancel'&&request.method==='POST')return cancelDispatch(request,env);
         if(path==='/control/dispatch/reconcile'&&request.method==='POST')return reconcileDispatch(request,env);
+        if(path==='/control/benchmark/report'&&request.method==='POST')return submitBenchmarkReport(request,env);
         if(path==='/authorize')return request.method==='GET'?authorizeGet(request,env):request.method==='POST'?authorizePost(request,env):json({error:'Method not allowed'},405);
         // Service admin is nested under /admin, so it must be dispatched
         // before the generic /admin route. Unknown services still return 404.
         if(serviceAdmin)return request.method==='GET'
           ? adminPage(request,env,serviceAdmin)
           : json({error:'Not found'},404);
+        if(path==='/admin/benchmark'&&request.method==='GET')return benchmarkReportPage(request,env);
         if(path==='/admin'||path.startsWith('/admin/'))return await adminRoute(request,env);
         const mcpServer=serverForPath(path);
         if(mcpServer){
