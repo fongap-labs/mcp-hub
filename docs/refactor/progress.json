@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 29,
+    "pending": 28,
     "regression": 0,
-    "awaitingReview": 4
+    "awaitingReview": 5
   },
   "tasks": [
     {
@@ -2679,18 +2679,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-host-manager",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "按需启动：首次使用才启动；并发 acquire 单飞共享同一 host",
+        "引用计数释放；空闲窗口后回收；容量不足时先回收再淘汰最旧空闲，全部繁忙则失败关闭",
+        "drain 确定性关闭全部；tests/host-manager.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-07",
