@@ -1,6 +1,7 @@
 import type { DataObject } from '../types.ts';
 import type { McpServer } from './types.ts';
 import { BRAND_VERSION } from '../brand.ts';
+import { assertClientCapabilities, type ClientCapabilities } from '../core/client-capabilities.ts';
 import {
   META_CLIENT_CAPABILITIES, META_CLIENT_INFO, META_PROTOCOL_VERSION, META_SERVER_INFO,
   PROTOCOL_VERSION_HEADER, UNSUPPORTED_PROTOCOL_VERSION,
@@ -16,7 +17,7 @@ export const MODERN_CACHE_TTL_MS = 300000;
 
 export interface ModernRequestMeta {
   protocolVersion: string;
-  clientCapabilities: Record<string, unknown>;
+  clientCapabilities: ClientCapabilities;
   clientInfo?: unknown;
 }
 
@@ -86,11 +87,20 @@ export function validateModernRequest(
       return mismatch('Mcp-Name header value does not match the request body');
     }
   }
-  const capabilities = meta[META_CLIENT_CAPABILITIES];
-  if (!capabilities || typeof capabilities !== 'object' || Array.isArray(capabilities)) {
+  const rawCapabilities = meta[META_CLIENT_CAPABILITIES];
+  if (rawCapabilities === undefined) {
     return {
       ok: false, status: 400, code: -32602,
       message: 'Invalid params: io.modelcontextprotocol/clientCapabilities is required in _meta',
+    };
+  }
+  let clientCapabilities: ClientCapabilities;
+  try {
+    clientCapabilities = assertClientCapabilities(rawCapabilities);
+  } catch {
+    return {
+      ok: false, status: 400, code: -32602,
+      message: 'Invalid params: io.modelcontextprotocol/clientCapabilities is malformed',
     };
   }
   const clientInfo = meta[META_CLIENT_INFO];
@@ -98,7 +108,7 @@ export function validateModernRequest(
     ok: true,
     meta: {
       protocolVersion: declaredVersion,
-      clientCapabilities: capabilities as Record<string, unknown>,
+      clientCapabilities,
       ...(clientInfo === undefined ? {} : { clientInfo }),
     },
   };
