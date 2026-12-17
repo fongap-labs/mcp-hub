@@ -18,9 +18,9 @@
   ],
   "summary": {
     "total": 144,
-    "pending": 19,
+    "pending": 18,
     "inProgress": 1,
-    "awaitingReview": 14,
+    "awaitingReview": 15,
     "completed": 109,
     "verified": 0,
     "blocked": 1,
@@ -3264,18 +3264,22 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-dedup-bound",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "引用扫描：无可安全删除的失效实现；独立核心模块为尚未接入的已交付能力，兼容入口（mcp.ts、mcp-registry.ts、runtime/*.mjs）服务外部消费者",
+        "去重：HTTP 与 MCP 适配器共享有界响应读取（MCP 改为流式并在超限时提前取消，不再整体缓冲）",
+        "适配器测试 5/5；npm run validate 通过"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-12",
