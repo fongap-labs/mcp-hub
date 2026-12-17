@@ -55,6 +55,12 @@ test('admin pages are Access-protected, session-gated and CSRF-checked', async (
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type'), /text\/css/);
 
+  const servicePage = await worker.fetch(req('/admin/synthetic', 'GET', null, { Cookie: cookie }), env);
+  assert.equal(servicePage.status, 200);
+  const serviceHtml = await servicePage.text();
+  assert.ok(serviceHtml.includes('synthetic:synthetic_rule_evaluate'), 'The service page lists the tool policy id');
+  assert.ok(serviceHtml.includes('synthetic_skill_info'), 'Every declared tool is listed');
+
   const withoutCsrf = await worker.fetch(req('/admin/api/client-approval', 'POST',
     JSON.stringify({ clientId: 'client-x', approved: false }),
     { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie }), env);

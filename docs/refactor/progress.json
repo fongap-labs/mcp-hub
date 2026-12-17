@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 53,
+    "pending": 52,
     "regression": 0,
-    "awaitingReview": 4
+    "awaitingReview": 5
   },
   "tasks": [
     {
@@ -2363,18 +2363,23 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-admin-automation",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "服务管理页展示模块声明的全部工具：名称、策略 ID（module:tool）、风险与说明",
+        "使用目录授权上下文读取声明，不触碰真实凭据；无工具时显示空状态",
+        "两个语言包的标签键保持一致（设计系统测试校验）",
+        "tests/admin-automation.test.js 断言 /admin/synthetic 页面包含 synthetic 工具策略 ID"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-03",
