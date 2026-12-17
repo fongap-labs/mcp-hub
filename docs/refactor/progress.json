@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 54,
+    "pending": 53,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 4
   },
   "tasks": [
     {
@@ -1128,18 +1128,22 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-remote-mcp",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "远程 MCP 连接器：tools/list 发现并映射为 ToolDescriptor，tools/call 执行；声明来自上游而非猜测",
+        "端点受 SSRF 守卫（公网必须 HTTPS；回环允许本地 MCP）；响应有界；凭据仅经 Authorization 头发送",
+        "上游不可达/非 JSON/错误码/超大响应均失败关闭；tests/remote-mcp-connector.test.js 2/2（含真实网关互操作）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-04",
