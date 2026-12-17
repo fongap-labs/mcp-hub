@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "project": "mcp-hub-agent-benchmark",
+  "objective": "Independent, repeatable, traceable agent benchmark system for Delta and peer agents.",
+  "lastUpdated": "2026-12-17T04:00:00Z",
+  "reuse": {
+    "source": "fongap-labs/plugins packages/agent-test",
+    "observed": "compiled lib interfaces: scenario, mock engine, local-server (OpenAI chat / Anthropic messages), adapters, runner, verifier, scoring, metrics, replay, fault injection, isolation, CLI",
+    "license": "repository license governs; no external framework copied wholesale"
+  },
+  "upstreams": [
+    { "project": "harbor-framework/harbor", "license": "Apache-2.0", "adopted": ["task definition", "isolated environment", "adapter boundary", "independent verifier"] },
+    { "project": "openai/codex", "license": "Apache-2.0", "adopted": ["mock model", "SSE replay", "request validation", "error testing"] },
+    { "project": "UKGovernmentBEIS/inspect_ai", "license": "MIT", "adopted": ["task organization", "scoring", "sandbox", "execution records"] },
+    { "project": "SWE-bench/SWE-bench", "license": "MIT", "adopted": ["FAIL_TO_PASS / PASS_TO_PASS regression labels"] },
+    { "project": "harbor-framework/terminal-bench-1", "license": "Apache-2.0", "adopted": ["terminal tasks", "final-state verification"] },
+    { "project": "sierra-research/tau2-bench", "license": "MIT", "adopted": ["multi-turn interaction", "state validation", "repeat reliability"] },
+    { "project": "Anthropic: demystifying evals for AI agents", "license": "n/a (article)", "adopted": ["outcome vs process separation", "Pass@k vs Pass^k"] }
+  ],
+  "tasks": [
+    { "id": "G01", "name": "Source audit and technology adoption", "status": "completed", "source": "docs/benchmark/UPSTREAM_AUDIT.md", "test": "", "evidence": "agent-test interfaces read; upstream licenses verified via GitHub API; Delta baseline and task ledger reviewed", "blockedBy": [] },
+    { "id": "G02", "name": "Independent benchmark core", "status": "in_progress", "source": "runtime/benchmark/", "test": "node --experimental-strip-types --experimental-sqlite --test tests/benchmark-core.test.js", "evidence": "6/6 tests pass; direct mode runs with no agent, harness, model or key; npm run validate passes", "blockedBy": [] },
+    { "id": "G03", "name": "Unified scenarios and adapters", "status": "pending", "source": "runtime/benchmark/scenarios, runtime/benchmark/adapters", "test": "", "evidence": "", "blockedBy": [] },
+    { "id": "G04", "name": "Model-free testing and fault injection", "status": "pending", "source": "runtime/benchmark/mock", "test": "", "evidence": "", "blockedBy": [] },
+    { "id": "G05", "name": "Independent test suites", "status": "pending", "source": "runtime/benchmark/fixtures", "test": "", "evidence": "", "blockedBy": [] },
+    { "id": "G06", "name": "Independent verification and metrics", "status": "pending", "source": "runtime/benchmark/verifiers, runtime/benchmark/metrics", "test": "", "evidence": "assertion verifiers and Pass@k/Pass^k implemented in G02", "blockedBy": [] },
+    { "id": "G07", "name": "Version baselines and regression detection", "status": "pending", "source": "runtime/benchmark/comparison", "test": "", "evidence": "", "blockedBy": [] },
+    { "id": "G08", "name": "Runtime and security boundaries", "status": "pending", "source": "docs/benchmark/", "test": "", "evidence": "engine placed under runtime/ (trusted Node side), not the public Worker", "blockedBy": [] },
+    { "id": "G09", "name": "CLI, MCP and reports", "status": "pending", "source": "runtime/benchmark/cli, runtime/benchmark/reports", "test": "", "evidence": "", "blockedBy": [] },
+    { "id": "G10", "name": "Action Worker integration", "status": "pending", "source": ".github/", "test": "", "evidence": "", "blockedBy": ["central governance"] },
+    { "id": "G11", "name": "Real acceptance", "status": "pending", "source": "docs/benchmark/", "test": "", "evidence": "", "blockedBy": ["real third-party agents", "HomeServer"] }
+  ]
+}
