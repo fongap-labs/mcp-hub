@@ -48,7 +48,8 @@ export function createWorkerApp() {
             (cloudflareMfaOnly(env)||env.MCP_TOTP_SECRET) && env.MCP_COOKIE_KEY);
           const ready=baseReady && await runtimeCryptoReady(env);
           return json({status:ready?'ok':'unavailable',ready,build:env.MCP_BUILD_SHA||null,
-            dispatchEnabled:Boolean(env.MCP_RUNTIME_KEY&&env.MCP_RUNTIME_KEY.length>=32&&env.MCP_DISPATCH_QUEUE)},ready?200:503);
+            dispatchEnabled:Boolean(env.MCP_RUNTIME_KEY&&env.MCP_RUNTIME_KEY.length>=32&&env.MCP_DISPATCH_QUEUE),
+            isolated:env.MCP_ISOLATED_MODE==='enabled'},ready?200:503);
         }
         const serviceAdmin=moduleForAdminPath(path);
         // Cloudflare Access protects browser routes; local TOTP remains the
