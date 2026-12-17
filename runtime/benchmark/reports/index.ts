@@ -1,9 +1,10 @@
 import type { RepeatResult, RunResult } from '../core/types.ts';
 import { summarizeSamples } from '../metrics/index.ts';
+import { renderHtmlReport } from './html.ts';
 
-export type ReportFormat = 'json' | 'junit' | 'csv' | 'markdown';
+export type ReportFormat = 'json' | 'junit' | 'csv' | 'markdown' | 'html';
 
-export const REPORT_FORMATS: readonly ReportFormat[] = Object.freeze(['json', 'junit', 'csv', 'markdown']);
+export const REPORT_FORMATS: readonly ReportFormat[] = Object.freeze(['json', 'junit', 'csv', 'markdown', 'html']);
 
 function escapeXml(value: string): string {
   return value
@@ -20,6 +21,7 @@ function csvField(value: unknown): string {
 export function renderReport(results: readonly RunResult[], format: ReportFormat): string {
   if (!Array.isArray(results)) throw new TypeError('invalid_results');
   if (format === 'json') return JSON.stringify({ schemaVersion: 1, results }, null, 2);
+  if (format === 'html') return renderHtmlReport({ results });
   if (format === 'csv') {
     const rows = ['scenarioId,repeat,status,durationMs,error'];
     for (const result of results) {

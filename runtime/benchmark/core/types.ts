@@ -74,6 +74,7 @@ export interface RepeatResult {
 export interface RunResult {
   scenarioId: string;
   scenarioVersion: string;
+  category: ScenarioCategory;
   mode: BenchmarkMode;
   repeats: number;
   status: BenchmarkStatus;

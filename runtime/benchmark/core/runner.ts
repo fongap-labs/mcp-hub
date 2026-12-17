@@ -55,7 +55,7 @@ export async function runScenario(
   const capabilities = await adapter.discoverCapabilities();
   if (!capabilities.modes.includes(mode)) {
     return {
-      scenarioId: scenario.id, scenarioVersion: scenario.version, mode,
+      scenarioId: scenario.id, scenarioVersion: scenario.version, category: scenario.category, mode,
       repeats: scenario.repeats, status: 'Unsupported', results: [],
       environment: environmentFingerprint(), startedAt, finishedAt: now(),
     };
@@ -100,7 +100,7 @@ export async function runScenario(
     status = worse(status, result.status);
   }
   return {
-    scenarioId: scenario.id, scenarioVersion: scenario.version, mode,
+    scenarioId: scenario.id, scenarioVersion: scenario.version, category: scenario.category, mode,
     repeats: scenario.repeats, status, results,
     environment: environmentFingerprint(), startedAt, finishedAt: now(),
   };

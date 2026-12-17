@@ -36,6 +36,7 @@ export async function runFixtureScenario(scenario: BenchmarkScenario, adapter: B
     return {
       scenarioId: scenario.id,
       scenarioVersion: scenario.version,
+      category: scenario.category,
       mode: 'direct',
       repeats: scenario.repeats,
       status: 'Blocked',

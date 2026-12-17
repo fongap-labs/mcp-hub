@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { main } from '../runtime/benchmark/cli/bin.ts';
 import { renderReport } from '../runtime/benchmark/reports/index.ts';
+import { renderHtmlReport } from '../runtime/benchmark/reports/html.ts';
 
 const capture = async argv => {
   const lines = [], errors = [];
@@ -13,7 +14,7 @@ const capture = async argv => {
 };
 
 const sampleRun = {
-  scenarioId: 'core.mean', scenarioVersion: '1.0.0', mode: 'direct', repeats: 2, status: 'Passed',
+  scenarioId: 'core.mean', scenarioVersion: '1.0.0', category: 'core', mode: 'direct', repeats: 2, status: 'Passed',
   results: [
     { repeat: 1, status: 'Passed', durationMs: 10, verdicts: [] },
     { repeat: 2, status: 'Passed', durationMs: 20, verdicts: [] },
@@ -36,6 +37,21 @@ test('reports render stored results in every format', () => {
   const markdown = renderReport([sampleRun], 'markdown');
   assert.ok(markdown.includes('| core.mean | Passed | 2 | 20 |'));
   assert.ok(renderReport([{ ...sampleRun, results: [] }], 'markdown').includes('unavailable'));
+  const html = renderReport([sampleRun], 'html');
+  assert.ok(html.startsWith('<!doctype html>'));
+  assert.ok(html.includes('aria-label="capability radar"'));
+  assert.ok(!html.includes('<script'), 'No scripts in the report');
+  assert.ok(!html.includes('http://') && !html.includes('https://'), 'No external requests in the report');
+  const rich = renderHtmlReport({
+    results: [sampleRun],
+    agents: [{ name: 'delta', dimensions: { core: 90, regression: null } }],
+    history: [{ label: 'run-1', passRate: 0.5 }, { label: 'run-2', passRate: 0.75 }],
+    comparisons: [{ scenarioId: 'core.mean', functional: 'Regressed', performance: 'Unchanged' }],
+  });
+  for (const section of ['多 Agent 对照', '历史趋势', '改进与退化', '失败原因', '覆盖与缺失证据']) {
+    assert.ok(rich.includes(section), section);
+  }
+  assert.ok(!rich.includes('<script'));
 });
 
 test('CLI doctor and list describe the environment and suites', async () => {
