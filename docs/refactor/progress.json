@@ -18,9 +18,9 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 109,
+    "completed": 110,
     "verified": 0,
-    "inProgress": 1,
+    "inProgress": 0,
     "blocked": 1,
     "pending": 31,
     "regression": 0,
@@ -2577,7 +2577,7 @@
         "S04",
         "S05"
       ],
-      "status": "in_progress",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": "codex-mcp-hub-self-hosted",
@@ -2587,13 +2587,14 @@
         "runtime/self-hosted/database.ts：node:sqlite 实现 Database 端口（prepare/bind/first/all/run/batch 事务）",
         "本地密钥与迁移已就绪；本地身份（管理后台）、本地队列与凭据存储适配仍待实现",
         "本地身份：MCP_LOCAL_IDENTITY=enabled 仅在回环 HTTP 部署生效，/admin 由现有 TOTP 会话保护（登录 303 + HttpOnly Cookie）；tests/self-hosted-entry.test.js 3/3",
-        "本地队列：createLocalQueue 实现 QueuePort，drain 复用同一 queue consumer，retry 保留消息；自托管入口在请求后本地排空（tests/self-hosted-entry.test.js 4/4）"
+        "本地队列：createLocalQueue 实现 QueuePort，drain 复用同一 queue consumer，retry 保留消息；自托管入口在请求后本地排空（tests/self-hosted-entry.test.js 4/4）",
+        "凭据存储：keyringCredentialStore 经 SQLite 往返，owner 作为 AAD 防止跨账号解密（tests/self-hosted-credentials.test.js）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "7321e74",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "剩余：本地身份、本地队列与凭据存储适配"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S12-03",
