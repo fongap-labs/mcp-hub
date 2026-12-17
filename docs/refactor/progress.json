@@ -20,11 +20,11 @@
     "total": 144,
     "completed": 86,
     "verified": 0,
-    "inProgress": 0,
+    "inProgress": 1,
     "blocked": 1,
-    "pending": 53,
+    "pending": 49,
     "regression": 0,
-    "awaitingReview": 4
+    "awaitingReview": 7
   },
   "tasks": [
     {
@@ -2317,18 +2317,22 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-entitlement-e2e",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/commercial-entitlement-e2e.test.js：Skill Registry 注册 → 配额授予 → 预留/计量 → 配额耗尽 → 新版本不覆盖钉定授权 → 撤销优先",
+        "到期关闭流程但不丢失已预留工作的计量；版本不匹配与撤销原因明确",
+        "端到端只使用已合并的核心合同（skill-registry、entitlements），无重复实现"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-01",
@@ -2531,18 +2535,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-self-hosted",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "runtime/self-hosted/entry.ts：共享核心经 Node HTTP 提供，复用 createWorkerApp，不复制路由逻辑",
+        "默认仅回环绑定；本地生成密钥环/TOTP/Cookie 密钥/RSA ingest 密钥；自动应用 SQLite 迁移",
+        "tests/self-hosted-entry.test.js：/health ready、MCP 未授权 401 + WWW-Authenticate、OAuth metadata、非回环拒绝（2/2）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-02",
@@ -2552,18 +2560,23 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
-      "branch": null,
+      "branch": "codex-mcp-hub-self-hosted",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "runtime/self-hosted/database.ts：node:sqlite 实现 Database 端口（prepare/bind/first/all/run/batch 事务）",
+        "本地密钥与迁移已就绪；本地身份（管理后台）、本地队列与凭据存储适配仍待实现",
+        "本地身份：MCP_LOCAL_IDENTITY=enabled 仅在回环 HTTP 部署生效，/admin 由现有 TOTP 会话保护（登录 303 + HttpOnly Cookie）；tests/self-hosted-entry.test.js 3/3",
+        "本地队列：createLocalQueue 实现 QueuePort，drain 复用同一 queue consumer，retry 保留消息；自托管入口在请求后本地排空（tests/self-hosted-entry.test.js 4/4）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "剩余：本地身份、本地队列与凭据存储适配"
     },
     {
       "taskId": "S12-03",
@@ -2573,18 +2586,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-self-hosted-identity",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Dockerfile（node:26-slim，仅运行时源码，不烘焙任何密钥）与 compose.yaml（宿主机只发布 127.0.0.1:8787，命名卷持久化 SQLite）",
+        "自托管 bin：参数/环境解析，默认回环；容器内绑定需显式 MCP_ALLOW_EXTERNAL_BIND=1；docs/SELF_HOSTED.md 记录密钥持久化与限制",
+        "tests/self-hosted-deployment.test.js 2/2（参数边界与部署文件合同）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-04",
