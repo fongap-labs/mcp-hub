@@ -10,7 +10,7 @@ import {verifyTotp} from './totp.ts';
 import {cloudflareMfaOnly} from './auth-mode.ts';
 import {revokeClientTokens} from './tokens.ts';
 import {getUiCopy,getUiLocale,returnPath} from './ui-locale.ts';
-import {renderAdminDocument,renderAdminLogin,renderClientRow,renderConnectionRow,renderLanguageSwitcher,renderPendingRow,renderRunnerRow,renderRunnerSection,renderServiceAdminDocument,renderServiceDirectoryCard} from './admin-render.ts';
+import {renderAdminDocument,renderAdminLogin,renderClientRow,renderConnectionRow,renderLanguageSwitcher,renderPendingRow,renderRunnerRow,renderRunnerSection,renderServiceAdminDocument,renderServiceDirectoryCard,renderServiceToolsSection} from './admin-render.ts';
 import type {McpModule} from './gateway/types.ts';
 import {adminProvisionRunner,adminRevokeRunner,listRunners} from './control/runner-registry.ts';
 import {MCP_MODULES,MCP_SERVERS,toolPolicyId} from './gateway/registry.ts';
@@ -85,8 +85,10 @@ export async function adminPage(request: Request,env: Env,service?: McpModule): 
       ?(await env.MCP_DB.prepare('SELECT owner,owner_kind,enabled,updated_at FROM github_connections ORDER BY owner').all()).results||[]
       :[];
     const serviceRows=results.map(r=>renderConnectionRow(ui,r,escapeHtml)).join('');
+    const catalogAuth={clientId:'tool-catalog',scopes:['mcp:read','mcp:write'],allowedOwners:[],allowedResources:[],allowedTools:[],authVersion:0};
+    const toolsRows=renderServiceToolsSection(ui,service.listTools(env,catalogAuth),service.id,escapeHtml);
     return html(renderServiceAdminDocument(ui,{session,locale,languageSwitcher,BRAND_HEAD,BRAND_NAME,BRAND_HEADER:brandHeader,
-      service,rows:serviceRows},escapeHtml),200,sessionCookie?{'Set-Cookie':sessionCookie}:{});
+      service,rows:serviceRows,toolsRows},escapeHtml),200,sessionCookie?{'Set-Cookie':sessionCookie}:{});
   }
   const clients=(await env.MCP_DB.prepare('SELECT client_id,client_name,redirect_uris,approved,allowed_owners,allow_write,allowed_resources,allowed_tools FROM oauth_clients ORDER BY created_at DESC LIMIT 100').all()).results||[];
   const catalog=policyCatalog(env);
