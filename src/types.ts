@@ -20,6 +20,9 @@ export interface Env {
   MCP_ACCESS_ISSUER: string;
   MCP_ACCESS_AUD: string;
   MCP_AUTH_MODE?: 'access-totp' | 'cloudflare-mfa';
+  /** Self-hosted loopback deployments have no Cloudflare Access; the existing
+   *  TOTP session protects /admin instead. Only honored for loopback URLs. */
+  MCP_LOCAL_IDENTITY?: 'enabled';
   MCP_TOTP_SECRET: string;
   MCP_COOKIE_KEY: string;
   MCP_KEYRING_JSON: string;
