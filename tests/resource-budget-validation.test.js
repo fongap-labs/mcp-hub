@@ -15,9 +15,10 @@ async function measure(operation, samples = 50) {
   for (let index = 0; index < 5; index += 1) await operation();
   const durations = [];
   for (let index = 0; index < samples; index += 1) {
-    const started = performance.now();
+    const started = process.cpuUsage();
     await operation();
-    durations.push(performance.now() - started);
+    const usage = process.cpuUsage(started);
+    durations.push((usage.user + usage.system) / 1000);
   }
   return p95(durations);
 }
