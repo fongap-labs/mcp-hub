@@ -18,9 +18,9 @@
   ],
   "summary": {
     "total": 144,
-    "pending": 22,
+    "pending": 21,
     "inProgress": 1,
-    "awaitingReview": 11,
+    "awaitingReview": 12,
     "completed": 109,
     "verified": 0,
     "blocked": 1,
@@ -2731,18 +2731,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-process-supervision",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "崩溃恢复：滚动窗口内有界重启 + 指数退避，超限放弃；成功即清零",
+        "进程树安全关闭：Windows taskkill /T /F；POSIX 以进程组 TERM→KILL 升级；已退出识别",
+        "tests/process-supervision.test.js 3/3；配置热更新（stop→start）待在 supervisor 中接入"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-08",
