@@ -2,8 +2,8 @@
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
   "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
-  "workingBranch": "main",
-  "generatedAt": "2026-12-16T22:53:50Z",
+  "workingBranch": "codex/mcp-hub-combined-open-tasks",
+  "generatedAt": "2026-12-17T02:23:29Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 58,
+    "pending": 57,
     "regression": 0,
-    "awaitingReview": 11
+    "awaitingReview": 12
   },
   "tasks": [
     {
@@ -1240,18 +1240,23 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex/mcp-hub-combined-open-tasks",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "恶意上游响应回归：非 JSON、超大响应体、上游 5xx 均失败关闭并返回公开错误",
+        "重定向到私有/元数据/非 GitHub 主机被拒绝；正常日志响应可读取",
+        "路径注入（CRLF、路径穿越、查询注入、控制字符）在发起请求前拒绝",
+        "tests/malicious-upstream.test.js 3 项测试"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S06-01",
@@ -2129,7 +2134,7 @@
       "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
-      "branch": "codex/mcp-hub-skill-registry",
+      "branch": "codex/mcp-hub-combined-open-tasks",
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
@@ -2250,7 +2255,7 @@
       "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
-      "branch": "codex/mcp-hub-ip-boundary",
+      "branch": "codex/mcp-hub-combined-open-tasks",
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
@@ -2323,7 +2328,7 @@
       "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
-      "branch": "codex-mcp-hub-design-system",
+      "branch": "codex/mcp-hub-combined-open-tasks",
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
@@ -2726,7 +2731,7 @@
       "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
-      "branch": "codex/mcp-hub-node-trust",
+      "branch": "codex/mcp-hub-combined-open-tasks",
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
@@ -3260,7 +3265,7 @@
       "status": "awaiting_review",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
       "implementationCommit": "pending",
-      "branch": "codex/mcp-hub-knowledge-contract",
+      "branch": "codex/mcp-hub-combined-open-tasks",
       "pullRequest": null,
       "acceptanceCriteria": [
         "知识资产具备来源、版本、所有权、授权范围、适用条件、有效期、保密等级及删除撤销机制",
