@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
   "workingBranch": "integration/combined-6prs",
-  "generatedAt": "2026-12-17T15:29:21.710Z",
+  "generatedAt": "2026-12-17T15:29:22.075Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 30,
+    "pending": 29,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 4
   },
   "tasks": [
     {
@@ -1251,18 +1251,22 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-openapi-connector",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "受控 OpenAPI 连接器：操作全部来自文档，基准 URL 经 SSRF 守卫，路径参数编码，拒绝未声明参数",
+        "响应有界；凭据仅经 Authorization 头；上游错误失败关闭",
+        "tests/openapi-connector.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-09",
