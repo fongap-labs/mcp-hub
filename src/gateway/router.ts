@@ -1,5 +1,5 @@
 import type { Env, McpAuth, DataObject } from '../types.ts';
-import type { McpServer } from './types.ts';
+import type { McpServer, McpTool } from './types.ts';
 import { McpPublicError } from './errors.ts';
 import { redact } from './redaction.ts';
 import { BRAND_NAME, BRAND_SOURCE, BRAND_VERSION } from '../brand.ts';
@@ -19,6 +19,7 @@ import {
 } from './modern.ts';
 import { openSubscriptionStream, progressStream, type ProgressReporter } from './stream.ts';
 import { validateArguments } from '../core/schema.ts';
+import { ToolIndex } from '../core/tool-index.ts';
 
 type RpcId = string | number | null;
 
@@ -28,6 +29,33 @@ type ToolCallOutcome =
 
 const DEFAULT_TOOL_TIMEOUT_MS = 30000;
 const MAX_TOOL_TIMEOUT_MS = 120000;
+
+/** Meta-tools that let a client discover and invoke authorized module tools
+ *  without exposing the whole catalog up front. They can only target tools of
+ *  this server's module, so they never cross an OAuth Resource boundary, and
+ *  they cannot target each other (no recursion). */
+export const HUB_SEARCH_TOOL = 'hub_search_tools';
+export const HUB_CALL_TOOL = 'hub_call_tool';
+const HUB_TOOLS: readonly McpTool[] = Object.freeze([
+  {
+    name: HUB_SEARCH_TOOL,
+    description: 'Search this MCP server\'s authorized tools by name, description, tag or parameter.',
+    inputSchema: {
+      type: 'object',
+      properties: { query: { type: 'string', minLength: 1, maxLength: 200 }, limit: { type: 'integer', minimum: 1, maximum: 20 } },
+      required: ['query'], additionalProperties: false,
+    },
+  },
+  {
+    name: HUB_CALL_TOOL,
+    description: 'Invoke one authorized tool of this MCP server by name with the same authorization as a direct call.',
+    inputSchema: {
+      type: 'object',
+      properties: { name: { type: 'string', minLength: 1, maxLength: 128 }, arguments: { type: 'object' } },
+      required: ['name'], additionalProperties: false,
+    },
+  },
+]);
 
 class ToolTimeoutError extends Error {
   constructor() { super('tool_timeout'); this.name = 'ToolTimeoutError'; }
@@ -220,34 +248,28 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
     if (rpc.method === 'ping') return json(rpcResult(id, {}));
   }
   const allowedTools = server.module.listTools(env, auth).filter(tool => auth.allowedTools.includes(toolPolicyId(server.module.id, tool.name)));
+  const catalog: readonly McpTool[] = [...allowedTools, ...HUB_TOOLS];
   if (rpc.method === 'tools/list') {
     const offset = decodeCursor(params.cursor);
     if (offset === null) return json(rpcError(id, -32602, 'Invalid cursor'));
-    const page = allowedTools.slice(offset, offset + LIST_PAGE_SIZE);
+    const page = catalog.slice(offset, offset + LIST_PAGE_SIZE);
     const nextOffset = offset + LIST_PAGE_SIZE;
-    const list = { tools: page, ...(nextOffset < allowedTools.length ? { nextCursor: encodeCursor(nextOffset) } : {}) };
+    const list = { tools: page, ...(nextOffset < catalog.length ? { nextCursor: encodeCursor(nextOffset) } : {}) };
     return boundedResult(id, modern
       ? completeResult(server, list, { ttlMs: MODERN_CACHE_TTL_MS, cacheScope: 'private' })
       : list);
   }
   if (rpc.method === 'tools/call') {
     const name = params.name;
-    const tool = typeof name === 'string' ? allowedTools.find(candidate => candidate.name === name) : undefined;
-    if (!tool) return json(rpcError(id, -32602, 'Unknown or unauthorized tool'));
     const args = params.arguments ?? {};
-    if (!args || typeof args !== 'object' || Array.isArray(args)) return json(rpcError(id, -32602, 'Invalid arguments'));
-    const progressToken = meta.progressToken;
-    if (progressToken !== undefined && typeof progressToken !== 'string' && typeof progressToken !== 'number') {
-      return json(rpcError(id, -32602, 'Invalid params: progressToken'));
-    }
-    const execute = async (report?: ProgressReporter): Promise<ToolCallOutcome> => {
+    const execute = async (tool: McpTool, toolArgs: DataObject, report?: ProgressReporter): Promise<ToolCallOutcome> => {
       try {
         // The connector sees one signal that fires on client disconnect or on
         // the tool deadline; the deadline alone rejects the gateway response.
         const deadline = AbortSignal.timeout(toolTimeoutMs(tool.timeoutMs));
         const signal = AbortSignal.any([request.signal, deadline]);
         const execution = activeRuntime.execution.execute(
-          { toolId: toolPolicyId(server.module.id, tool.name), connectorId: server.module.id, toolName: tool.name, arguments: args as DataObject },
+          { toolId: toolPolicyId(server.module.id, tool.name), connectorId: server.module.id, toolName: tool.name, arguments: toolArgs },
           {
             requestId: activeRuntime.random.id(), identity, resourceId: server.id, signal,
             ...(report ? { reportProgress: report } : {}),
@@ -274,11 +296,49 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
         return { result: modern ? completeResult(server, failure) : failure };
       }
     };
+    if (typeof name === 'string' && (name === HUB_SEARCH_TOOL || name === HUB_CALL_TOOL)) {
+      if (!args || typeof args !== 'object' || Array.isArray(args)) return json(rpcError(id, -32602, 'Invalid arguments'));
+      const hubArgs = args as DataObject;
+      if (name === HUB_SEARCH_TOOL) {
+        const query = hubArgs.query;
+        if (typeof query !== 'string' || !query || query.length > 200) return json(rpcError(id, -32602, 'Invalid arguments'));
+        const limit = hubArgs.limit === undefined ? 10 : hubArgs.limit;
+        if (!Number.isSafeInteger(limit) || (limit as number) < 1 || (limit as number) > 20) {
+          return json(rpcError(id, -32602, 'Invalid arguments'));
+        }
+        const index = new ToolIndex().addAll(allowedTools.map(tool => ({
+          toolId: tool.name, moduleId: server.module.id, name: tool.name, description: tool.description,
+          parameters: Object.keys((tool.inputSchema.properties as Record<string, unknown> | undefined) ?? {}),
+        })));
+        const hits = index.search(query, { limit: limit as number, allowedToolIds: allowedTools.map(tool => tool.name) });
+        const result = resultText({ tools: hits.map(hit => ({ name: hit.tool.name, description: hit.tool.description })) });
+        return boundedResult(id, modern ? completeResult(server, result) : result);
+      }
+      // hub_call_tool: reuses the same engine, policy, argument validation and
+      // response bounds as a direct call. Only module tools are targets.
+      const targetName = hubArgs.name;
+      const targetArgs = hubArgs.arguments ?? {};
+      if (typeof targetName !== 'string' || !targetArgs || typeof targetArgs !== 'object' || Array.isArray(targetArgs)) {
+        return json(rpcError(id, -32602, 'Invalid arguments'));
+      }
+      const target = allowedTools.find(candidate => candidate.name === targetName);
+      if (!target) return json(rpcError(id, -32602, 'Unknown or unauthorized tool'));
+      const outcome = await execute(target, targetArgs as DataObject);
+      if ('error' in outcome) return json(rpcError(id, outcome.error.code, outcome.error.message, outcome.error.data));
+      return boundedResult(id, outcome.result);
+    }
+    const tool = typeof name === 'string' ? allowedTools.find(candidate => candidate.name === name) : undefined;
+    if (!tool) return json(rpcError(id, -32602, 'Unknown or unauthorized tool'));
+    if (!args || typeof args !== 'object' || Array.isArray(args)) return json(rpcError(id, -32602, 'Invalid arguments'));
+    const progressToken = meta.progressToken;
+    if (progressToken !== undefined && typeof progressToken !== 'string' && typeof progressToken !== 'number') {
+      return json(rpcError(id, -32602, 'Invalid params: progressToken'));
+    }
     // Progress notifications require a response stream, so the caller's
     // progress token selects SSE for this request.
     if (modern && progressToken !== undefined) {
       return progressStream(request, id, progressToken, async report => {
-        const outcome = await execute(report);
+        const outcome = await execute(tool, args as DataObject, report);
         if ('result' in outcome &&
             encoder.encode(JSON.stringify(rpcResult(id, outcome.result))).byteLength > MAX_RESPONSE_BYTES) {
           return { error: { code: -32003, message: 'Response too large' } };
@@ -286,7 +346,7 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
         return outcome;
       });
     }
-    const outcome = await execute();
+    const outcome = await execute(tool, args as DataObject);
     if ('error' in outcome) return json(rpcError(id, outcome.error.code, outcome.error.message, outcome.error.data));
     return boundedResult(id, outcome.result);
   }
