@@ -21,5 +21,10 @@
 - [中央部署](CENTRAL_DEPLOY.md)：Action Worker 受控部署合同
 - [迁移验收](OPERATIONS_MIGRATION_ACCEPTANCE.md)：运维迁移检查与验收
 - [MCP Hub 迁移](MCP_HUB_MIGRATION.md)：服务与数据迁移步骤
+- [开发与运维指南](DEVELOPMENT.md)：本地开发、测试、基准与发布入口
+- [自托管部署](SELF_HOSTED.md)：Node/SQLite/Docker 合同
+- [发布与回滚](RELEASE_ROLLBACK.md)：渠道、版本与回滚流程
+- [Agent Benchmark](benchmark/TASKS.json)：专项任务清单与证据（[上游审计](benchmark/UPSTREAM_AUDIT.md)、[安全边界](benchmark/SECURITY_BOUNDARIES.md)、[中央集成](benchmark/ACTION_WORKER_INTEGRATION.md)）
+- [协议版本合同](MCP_PROTOCOL_VERSION.md)：锁定的 MCP 版本与测试合同
 
 实现、配置和测试是当前行为的事实来源；本索引只导航权威说明，不复制其规则。

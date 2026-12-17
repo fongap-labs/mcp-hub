@@ -45,7 +45,7 @@ export function applyMigrations(db: SqliteDatabase, directory = MIGRATIONS): str
   return applied;
 }
 
-async function localEnvironment(publicUrl: string, databasePath: string, migrationsDirectory: string | undefined, queue: LocalQueue): Promise<Env> {
+export async function localEnvironment(publicUrl: string, databasePath: string, migrationsDirectory: string | undefined, queue: LocalQueue): Promise<Env> {
   const db = sqliteDatabase(databasePath);
   applyMigrations(db, migrationsDirectory);
   const keyring = b64(crypto.getRandomValues(new Uint8Array(32)));
