@@ -9,7 +9,9 @@ import {renderAccessDenied,renderLanguageSwitcher} from './admin-render.ts';
 import {protectedMetadata,serverMetadata,registerClient,authorizeGet,authorizePost,tokenEndpoint,revokeToken,validateMcpToken,challenge,cleanExpired} from './oauth.ts';
 import {adminRoute,adminPage} from './admin.ts';
 import {benchmarkReportPage,submitBenchmarkReport} from './control/benchmark-report.ts';
+import {diagnosticsPage} from './admin-diagnostics.ts';
 import {approvalsPage} from './admin-approvals.ts';
+import {runnersPage} from './admin-runners.ts';
 import {serverForPath,serverForMetadata,moduleForAdminPath} from './gateway/registry.ts';
 import {processMcp} from './gateway/router.ts';
 import {createServerRuntime} from './gateway/runtime.ts';
@@ -48,7 +50,8 @@ export function createWorkerApp() {
             (cloudflareMfaOnly(env)||env.MCP_TOTP_SECRET) && env.MCP_COOKIE_KEY);
           const ready=baseReady && await runtimeCryptoReady(env);
           return json({status:ready?'ok':'unavailable',ready,build:env.MCP_BUILD_SHA||null,
-            dispatchEnabled:Boolean(env.MCP_RUNTIME_KEY&&env.MCP_RUNTIME_KEY.length>=32&&env.MCP_DISPATCH_QUEUE)},ready?200:503);
+            dispatchEnabled:Boolean(env.MCP_RUNTIME_KEY&&env.MCP_RUNTIME_KEY.length>=32&&env.MCP_DISPATCH_QUEUE),
+            isolated:env.MCP_ISOLATED_MODE==='enabled'},ready?200:503);
         }
         const serviceAdmin=moduleForAdminPath(path);
         // Cloudflare Access protects browser routes; local TOTP remains the
@@ -82,7 +85,9 @@ export function createWorkerApp() {
           ? adminPage(request,env,serviceAdmin)
           : json({error:'Not found'},404);
         if(path==='/admin/benchmark'&&request.method==='GET')return benchmarkReportPage(request,env);
+        if(path==='/admin/diagnostics'&&request.method==='GET')return diagnosticsPage(request,env);
         if(path==='/admin/approvals'&&request.method==='GET')return approvalsPage(request,env);
+        if(path==='/admin/runners'&&request.method==='GET')return runnersPage(request,env);
         if(path==='/admin'||path.startsWith('/admin/'))return await adminRoute(request,env);
         const mcpServer=serverForPath(path);
         if(mcpServer){
