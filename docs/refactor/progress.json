@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 57,
+    "pending": 56,
     "regression": 0,
-    "awaitingReview": 0
+    "awaitingReview": 1
   },
   "tasks": [
     {
@@ -1402,18 +1402,22 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-agent-interop",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/agent-interop.test.js：旧版客户端 initialize→tools/list→tools/call 全链路；现代客户端 server/discover→tools/list→tools/call 无握手",
+        "互操作矩阵：现代版本探测返回可识别的 -32022（应重试而非回退）；无现代错误体的旧式请求回退到握手路径；现代方法在旧版返回 -32601",
+        "跨代际工具执行结果一致（同一模块工具在两种客户端下返回相同内容）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S06-08",
