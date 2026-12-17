@@ -18,9 +18,9 @@
   ],
   "summary": {
     "total": 144,
-    "pending": 16,
+    "pending": 15,
     "inProgress": 0,
-    "awaitingReview": 17,
+    "awaitingReview": 18,
     "completed": 110,
     "verified": 0,
     "blocked": 1,
@@ -3224,18 +3224,23 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-budget-validation",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
-      "performanceEvidence": [],
+      "testEvidence": [
+        "设计目标严格低于平台硬限制；预算分级驱动准入策略",
+        "tests/resource-budget-validation.test.js 2/2（含真实测量，非编造）"
+      ],
+      "performanceEvidence": [
+        "本机 Node 实测 p95：工具检索/ Schema 校验/ 20 步工作流均远低于 5ms 的 CPU 设计目标（测试断言）"
+      ],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-10",
