@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 52,
+    "pending": 51,
     "regression": 0,
-    "awaitingReview": 5
+    "awaitingReview": 6
   },
   "tasks": [
     {
@@ -2960,18 +2960,22 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-ledger-audit",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "错误路径不泄露凭据：公开错误脱敏、内部错误仅返回 Operation failed",
+        "未授权工具不可列出也不可调用（连接器不执行）；跨 Resource 令牌 403",
+        "docs/refactor/SECURITY_ACCEPTANCE.md 将每项控制映射到实现与测试；tests/security-acceptance.test.js 3/3"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-04",
