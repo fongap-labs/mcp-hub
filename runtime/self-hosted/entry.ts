@@ -46,7 +46,8 @@ async function localEnvironment(publicUrl: string, databasePath: string, migrati
   const db = sqliteDatabase(databasePath);
   applyMigrations(db, migrationsDirectory);
   const keyring = b64(crypto.getRandomValues(new Uint8Array(32)));
-  const totpSecret = [...crypto.getRandomValues(new Uint8Array(20))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  const base32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const totpSecret = [...crypto.getRandomValues(new Uint8Array(32))].map(byte => base32[byte % 32]).join('');
   const cookieKey = b64(crypto.getRandomValues(new Uint8Array(36)));
   const pair = await crypto.subtle.generateKey(
     { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
@@ -58,6 +59,7 @@ async function localEnvironment(publicUrl: string, databasePath: string, migrati
     MCP_PUBLIC_URL: publicUrl,
     MCP_ACCESS_ISSUER: publicUrl + '/local-access',
     MCP_ACCESS_AUD: 'self-hosted',
+    MCP_LOCAL_IDENTITY: 'enabled',
     MCP_TOTP_SECRET: totpSecret,
     MCP_COOKIE_KEY: cookieKey,
     MCP_KEYRING_JSON: JSON.stringify({ v1: keyring }),
