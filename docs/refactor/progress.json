@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "6b60f9239c24c9576dc11c99fdfe9909379c4a88",
-  "workingBranch": "codex-mcp-hub-self-hosted",
-  "generatedAt": "2026-12-17T05:01:51Z",
+  "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
+  "workingBranch": "codex/mcp-hub-combined-open-tasks",
+  "generatedAt": "2026-12-17T02:49:12Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 51,
+    "pending": 50,
     "regression": 0,
-    "awaitingReview": 5
+    "awaitingReview": 6
   },
   "tasks": [
     {
@@ -2317,18 +2317,22 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-entitlement-e2e",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/commercial-entitlement-e2e.test.js：Skill Registry 注册 → 配额授予 → 预留/计量 → 配额耗尽 → 新版本不覆盖钉定授权 → 撤销优先",
+        "到期关闭流程但不丢失已预留工作的计量；版本不匹配与撤销原因明确",
+        "端到端只使用已合并的核心合同（skill-registry、entitlements），无重复实现"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-01",
@@ -3444,7 +3448,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "6b60f9239c24c9576dc11c99fdfe9909379c4a88",
+      "mainCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
