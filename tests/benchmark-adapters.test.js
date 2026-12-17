@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createCliAdapter, sanitizeEnvironment } from '../runtime/benchmark/adapters/cli.ts';
 import { assertLoopbackBaseUrl, createHttpAdapter } from '../runtime/benchmark/adapters/http.ts';
+import { createMcpAdapter } from '../runtime/benchmark/adapters/mcp.ts';
 import { runScenario } from '../runtime/benchmark/core/runner.ts';
+import { processMcp } from '../src/gateway/router.ts';
 
 const scenario = (overrides = {}) => ({
   schemaVersion: 1, id: 'adapters.case', version: '1.0.0', category: 'core', requirements: [],
@@ -78,6 +80,55 @@ test('HTTP adapter is loopback-only and stays on its origin', async () => {
     }), adapter);
     assert.equal(escaped.status, 'InfrastructureError');
     assert.match(escaped.results[0].error, /cross_origin_request/);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('MCP adapter interoperates with the real gateway', async () => {
+  const mcpModule = {
+    id: 'demo', description: 'demo', instructions: 'demo',
+    endpoints: [{ id: 'default', path: '/', resourcePath: '', metadataPath: '/.well-known/oauth-protected-resource', name: 'demo', title: 'Demo' }],
+    listTools: () => [{
+      name: 'echo', description: 'echo',
+      inputSchema: { type: 'object', properties: { value: { type: 'string' } }, additionalProperties: false },
+    }],
+    callTool: async (name, args) => ({ tool: name, echo: args.value ?? null }),
+  };
+  const mcpServer = { ...mcpModule.endpoints[0], module: mcpModule };
+  const mcpAuth = {
+    clientId: 'bench', scopes: ['mcp:read'], allowedOwners: [], allowedResources: ['default'],
+    allowedTools: ['demo:echo'], authVersion: 0,
+  };
+  const server = createServer(async (request, response) => {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const forwarded = new Request('http://127.0.0.1:' + server.address().port + request.url, {
+      method: request.method, headers: request.headers, body: Buffer.concat(chunks),
+    });
+    const result = await processMcp(forwarded, {}, mcpAuth, mcpServer);
+    const resultHeaders = {};
+    result.headers.forEach((value, key) => { resultHeaders[key] = value; });
+    response.writeHead(result.status, resultHeaders);
+    response.end(Buffer.from(await result.arrayBuffer()));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const adapter = createMcpAdapter({ baseUrl: 'http://127.0.0.1:' + server.address().port });
+    const capabilities = await adapter.discoverCapabilities();
+    assert.ok(capabilities.features.includes('reachable'));
+    assert.ok(capabilities.features.includes('tools:1'));
+    const result = await runScenario(scenario({
+      steps: [
+        { action: 'tools/list' },
+        { action: 'tools/call', arguments: { name: 'echo', arguments: { value: 'hi' } } },
+      ],
+      assertions: [
+        { type: 'tool_execution_count', path: 'echo', expected: 1 },
+        { type: 'contains', value: 'hi' },
+      ],
+    }), adapter);
+    assert.equal(result.status, 'Passed', JSON.stringify(result.results[0]?.verdicts));
   } finally {
     await new Promise(resolve => server.close(resolve));
   }
