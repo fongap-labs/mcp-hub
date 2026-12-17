@@ -15,20 +15,10 @@ async function measure(operation, samples = 50) {
   for (let index = 0; index < 5; index += 1) await operation();
   const durations = [];
   for (let index = 0; index < samples; index += 1) {
-    // The design target is a CPU budget, so measure consumed CPU time instead of
-    // wall-clock time: shared runners execute test files in parallel and a single
-    // wall-clock sample then mostly reflects scheduler contention. Each sample
-    // runs enough iterations to reach a readable CPU delta, which also keeps the
-    // reading meaningful on platforms whose CPU clock ticks coarsely.
     const started = process.cpuUsage();
-    let iterations = 0;
-    let used;
-    do {
-      await operation();
-      iterations += 1;
-      used = process.cpuUsage(started);
-    } while (used.user + used.system < 20000);
-    durations.push((used.user + used.system) / 1000 / iterations);
+    await operation();
+    const usage = process.cpuUsage(started);
+    durations.push((usage.user + usage.system) / 1000);
   }
   return p95(durations);
 }
