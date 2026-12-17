@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "mcp-hub-agent-benchmark",
   "objective": "Independent, repeatable, traceable agent benchmark system for Delta and peer agents.",
-  "lastUpdated": "2026-12-17T04:00:00Z",
+  "lastUpdated": "2026-12-17T04:20:00Z",
   "reuse": {
     "source": "fongap-labs/plugins packages/agent-test",
     "observed": "compiled lib interfaces: scenario, mock engine, local-server (OpenAI chat / Anthropic messages), adapters, runner, verifier, scoring, metrics, replay, fault injection, isolation, CLI",
@@ -19,8 +19,8 @@
   ],
   "tasks": [
     { "id": "G01", "name": "Source audit and technology adoption", "status": "completed", "source": "docs/benchmark/UPSTREAM_AUDIT.md", "test": "", "evidence": "agent-test interfaces read; upstream licenses verified via GitHub API; Delta baseline and task ledger reviewed", "blockedBy": [] },
-    { "id": "G02", "name": "Independent benchmark core", "status": "in_progress", "source": "runtime/benchmark/", "test": "node --experimental-strip-types --experimental-sqlite --test tests/benchmark-core.test.js", "evidence": "6/6 tests pass; direct mode runs with no agent, harness, model or key; npm run validate passes", "blockedBy": [] },
-    { "id": "G03", "name": "Unified scenarios and adapters", "status": "pending", "source": "runtime/benchmark/scenarios, runtime/benchmark/adapters", "test": "", "evidence": "", "blockedBy": [] },
+    { "id": "G02", "name": "Independent benchmark core", "status": "awaiting_review", "source": "runtime/benchmark/", "test": "node --experimental-strip-types --experimental-sqlite --test tests/benchmark-core.test.js", "evidence": "6/6 tests pass; direct mode runs with no agent, harness, model or key; npm run validate passes; PR #196", "blockedBy": [] },
+    { "id": "G03", "name": "Unified scenarios and adapters", "status": "in_progress", "source": "runtime/benchmark/adapters", "test": "node --experimental-strip-types --experimental-sqlite --test tests/benchmark-adapters.test.js", "evidence": "direct, CLI (sanitized env, bounded child) and HTTP (loopback-only, same-origin) adapters pass 4/4; MCP and agent adapters pending", "blockedBy": [] },
     { "id": "G04", "name": "Model-free testing and fault injection", "status": "pending", "source": "runtime/benchmark/mock", "test": "", "evidence": "", "blockedBy": [] },
     { "id": "G05", "name": "Independent test suites", "status": "pending", "source": "runtime/benchmark/fixtures", "test": "", "evidence": "", "blockedBy": [] },
     { "id": "G06", "name": "Independent verification and metrics", "status": "pending", "source": "runtime/benchmark/verifiers, runtime/benchmark/metrics", "test": "", "evidence": "assertion verifiers and Pass@k/Pass^k implemented in G02", "blockedBy": [] },

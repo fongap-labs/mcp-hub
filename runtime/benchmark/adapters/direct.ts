@@ -1,8 +1,6 @@
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
 import type { Artifacts, BenchmarkScenario, ScenarioStep } from '../core/types.ts';
 import type { AdapterCapabilities, AdapterContext, BenchmarkAdapter } from './types.ts';
+import { collectWorkspaceFiles, createWorkspace, removeWorkspace, writeFixture } from './workspace.ts';
 
 /**
  * Direct mode: executes registered functions or tools with no agent, no
@@ -18,21 +16,6 @@ export interface DirectAdapterOptions {
   handlers: Record<string, DirectHandler>;
   /** Prefix for the isolated workspace; the OS temp directory is used. */
   workspacePrefix?: string;
-}
-
-function collectFiles(root: string): Record<string, string> {
-  const files: Record<string, string> = {};
-  const walk = (directory: string, prefix: string): void => {
-    for (const entry of readdirSync(directory)) {
-      const full = join(directory, entry);
-      const relative = prefix === '' ? entry : prefix + '/' + entry;
-      const stat = statSync(full);
-      if (stat.isDirectory()) walk(full, relative);
-      else if (stat.isFile()) files[relative] = readFileSync(full, 'utf8');
-    }
-  };
-  walk(root, '');
-  return files;
 }
 
 export function createDirectAdapter({ handlers, workspacePrefix = 'mcp-benchmark-' }: DirectAdapterOptions): BenchmarkAdapter {
@@ -54,13 +37,9 @@ export function createDirectAdapter({ handlers, workspacePrefix = 'mcp-benchmark
     async prepare(context: AdapterContext): Promise<void> {
       toolCalls.length = 0;
       lastOutput = undefined;
-      workspace = mkdtempSync(join(tmpdir(), workspacePrefix));
+      workspace = createWorkspace(workspacePrefix);
       context.workspace = workspace;
-      for (const [path, content] of Object.entries(context.scenario.fixtures)) {
-        const target = join(workspace, path);
-        mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, content);
-      }
+      for (const [path, content] of Object.entries(context.scenario.fixtures)) writeFixture(workspace, path, content);
     },
     async execute(step: ScenarioStep, context: AdapterContext): Promise<unknown> {
       const handler = handlers[step.action];
@@ -72,15 +51,15 @@ export function createDirectAdapter({ handlers, workspacePrefix = 'mcp-benchmark
     async collect(): Promise<Artifacts> {
       return {
         output: lastOutput,
-        files: workspace ? collectFiles(workspace) : {},
+        files: workspace ? collectWorkspaceFiles(workspace) : {},
         toolCalls: [...toolCalls],
         externalModelRequests: 0,
         status: 'completed',
       };
     },
-    async cancel(): Promise<void> { /* direct handlers are synchronous or bounded by the runner */ },
+    async cancel(): Promise<void> { /* direct handlers are bounded by the run signal */ },
     async cleanup(): Promise<void> {
-      if (workspace) rmSync(workspace, { recursive: true, force: true });
+      removeWorkspace(workspace);
       workspace = '';
     },
   };
