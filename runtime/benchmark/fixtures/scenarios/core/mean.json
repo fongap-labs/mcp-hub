@@ -14,7 +14,7 @@
     { "type": "task_status", "expected": "completed" }
   ],
   "seed": 1,
-  "repeats": 2,
+  "repeats": 3,
   "timeoutMs": 5000,
   "budget": { "maxToolCalls": 2, "maxExternalModelRequests": 0 },
   "cleanup": "remove"
