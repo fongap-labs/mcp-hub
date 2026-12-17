@@ -11,6 +11,7 @@ import {adminRoute,adminPage} from './admin.ts';
 import {benchmarkReportPage,submitBenchmarkReport} from './control/benchmark-report.ts';
 import {diagnosticsPage} from './admin-diagnostics.ts';
 import {approvalsPage} from './admin-approvals.ts';
+import {runnersPage} from './admin-runners.ts';
 import {serverForPath,serverForMetadata,moduleForAdminPath} from './gateway/registry.ts';
 import {processMcp} from './gateway/router.ts';
 import {createServerRuntime} from './gateway/runtime.ts';
@@ -85,6 +86,7 @@ export function createWorkerApp() {
         if(path==='/admin/benchmark'&&request.method==='GET')return benchmarkReportPage(request,env);
         if(path==='/admin/diagnostics'&&request.method==='GET')return diagnosticsPage(request,env);
         if(path==='/admin/approvals'&&request.method==='GET')return approvalsPage(request,env);
+        if(path==='/admin/runners'&&request.method==='GET')return runnersPage(request,env);
         if(path==='/admin'||path.startsWith('/admin/'))return await adminRoute(request,env);
         const mcpServer=serverForPath(path);
         if(mcpServer){

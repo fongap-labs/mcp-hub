@@ -72,6 +72,13 @@ test('admin pages are Access-protected, session-gated and CSRF-checked', async (
   const anonymousDiagnostics = await worker.fetch(req('/admin/diagnostics'), env);
   assert.equal(anonymousDiagnostics.status, 401, 'Diagnostics require an admin session');
 
+  const runners = await worker.fetch(req('/admin/runners', 'GET', null, { Cookie: cookie }), env);
+  assert.equal(runners.status, 200);
+  const runnersHtml = await runners.text();
+  assert.ok(runnersHtml.includes('Runner 与执行资源'));
+  const anonymousRunners = await worker.fetch(req('/admin/runners'), env);
+  assert.equal(anonymousRunners.status, 401, 'Runner resources require an admin session');
+
   const withoutCsrf = await worker.fetch(req('/admin/api/client-approval', 'POST',
     JSON.stringify({ clientId: 'client-x', approved: false }),
     { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie }), env);
