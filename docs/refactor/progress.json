@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 32,
+    "pending": 31,
     "regression": 0,
-    "awaitingReview": 1
+    "awaitingReview": 2
   },
   "tasks": [
     {
@@ -3398,10 +3398,10 @@
       "dependencies": [
         "S09"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-encrypted-backup",
       "pullRequest": null,
       "acceptanceCriteria": [
         "私有数据加密备份，备份密钥与备份数据分离管理",
@@ -3409,14 +3409,19 @@
         "定期恢复测试及备用节点恢复切换验证",
         "根据资产重要性定义 RTO、允许数据丢失范围及备份周期"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "AES-256-GCM 加密备份 + 明文 SHA-256 清单；密钥不入档、不落清单",
+        "错误密钥、篡改密文、篡改清单均拒绝；密钥长度校验",
+        "完整演练：迁移后的 SQLite 快照 → 加密 → 解密恢复 → Schema 与数据校验",
+        "tests/encrypted-backup.test.js 2/2"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [
         "RAID 或单块额外硬盘不视为完整备份体系；备份不等于在线高可用。"
       ],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     }
   ],
   "program": {
