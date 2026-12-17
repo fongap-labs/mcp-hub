@@ -33,6 +33,18 @@ function accessConfig(env: Env): {issuer:string;audiences:string[]} | null {
   return {issuer,audiences};
 }
 
+/** Local identity is only honored for a loopback HTTP deployment: there is no
+ *  Cloudflare Access there, and the existing TOTP session gates /admin. */
+export function localIdentityEnabled(env: Env): boolean {
+  if (env.MCP_LOCAL_IDENTITY !== 'enabled') return false;
+  try {
+    const url = new URL(env.MCP_PUBLIC_URL);
+    return url.protocol === 'http:' && ['127.0.0.1', 'localhost', '::1'].includes(url.hostname);
+  } catch { return false; }
+}
+
+const LOCAL_SUBJECT = 'local:admin';
+
 async function loadKeys(issuer: string): Promise<AccessJwk[]> {
   const existing=cache.get(issuer);
   if (existing && existing.expires>Date.now()) return existing.keys;
@@ -52,6 +64,7 @@ async function loadKeys(issuer: string): Promise<AccessJwk[]> {
 export async function accessIdentityFromWorker(
   request: Request,env: Env,ctx?: WorkerAccessContext
 ): Promise<string|null> {
+  if(localIdentityEnabled(env))return LOCAL_SUBJECT;
   if(!ctx?.access)return accessIdentity(request,env);
   try {
     const config=accessConfig(env);
@@ -70,6 +83,7 @@ export async function accessIdentityFromWorker(
 // Fail closed if Access is missing or misconfigured. Never trust an unsigned assertion.
 export async function accessIdentity(request: Request,env: Env): Promise<string|null> {
   try {
+    if(localIdentityEnabled(env))return LOCAL_SUBJECT;
     const config=accessConfig(env);
     const native=nativeBindings.get(request);
     if(native){
