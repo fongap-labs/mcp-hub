@@ -15,6 +15,7 @@ import type {McpModule} from './gateway/types.ts';
 import {adminProvisionRunner,adminRevokeRunner,listRunners} from './control/runner-registry.ts';
 import {MCP_MODULES,MCP_SERVERS,toolPolicyId} from './gateway/registry.ts';
 import {GITHUB_CREATE_ISSUE_TOOL,approvalArgumentsDigest,verifyApprovalBinding} from './approval.ts';
+import {summarizeClientAccounts} from './core/oauth-accounts.ts';
 
 const COOKIE='__Host-gmcp-admin';
 const locked=(request: Request,errorMessage='',status=200)=>{
@@ -92,7 +93,15 @@ export async function adminPage(request: Request,env: Env,service?: McpModule): 
   }
   const clients=(await env.MCP_DB.prepare('SELECT client_id,client_name,redirect_uris,approved,allowed_owners,allow_write,allowed_resources,allowed_tools FROM oauth_clients ORDER BY created_at DESC LIMIT 100').all()).results||[];
   const catalog=policyCatalog(env);
-  const clientRows=clients.map(c=>renderClientRow(ui,c,escapeHtml,catalog)).join('');
+  const accountAccess=((await env.MCP_DB.prepare('SELECT client_id,expires_at FROM oauth_access_tokens LIMIT 1000').all()).results||[])
+    .map(row=>({client_id:String(row.client_id),expires_at:Number(row.expires_at)}));
+  const accountRefresh=((await env.MCP_DB.prepare('SELECT client_id,grant_id,expires_at,used_at FROM oauth_refresh_tokens LIMIT 1000').all()).results||[])
+    .map(row=>({client_id:String(row.client_id),grant_id:String(row.grant_id),expires_at:Number(row.expires_at),used_at:row.used_at===null?null:Number(row.used_at)}));
+  const accountGrants=((await env.MCP_DB.prepare('SELECT grant_id,client_id,revoked_at,absolute_expires_at FROM oauth_grants LIMIT 1000').all()).results||[])
+    .map(row=>({grant_id:String(row.grant_id),client_id:String(row.client_id),revoked_at:row.revoked_at===null?null:Number(row.revoked_at),absolute_expires_at:Number(row.absolute_expires_at)}));
+  const accounts=new Map(summarizeClientAccounts(clients.map(client=>String(client.client_id)),accountAccess,accountRefresh,accountGrants,now())
+    .map(summary=>[summary.clientId,summary]));
+  const clientRows=clients.map(c=>renderClientRow(ui,c,escapeHtml,catalog,accounts.get(String(c.client_id)))).join('');
   const pending=(await env.MCP_DB.prepare("SELECT id,client_id,owner,repo,title,body,expires_at,status,created_at FROM approval_requests WHERE (status='pending' AND expires_at>?) OR status='processing' ORDER BY created_at ASC LIMIT 50").bind(now()).all()).results||[];
   const pendingRows=pending.map(r=>renderPendingRow(ui,r,escapeHtml)).join('');
   const runnerRows=(await listRunners(env)).map(r=>renderRunnerRow(ui,r,escapeHtml)).join('');
