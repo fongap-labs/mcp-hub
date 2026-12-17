@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
   "workingBranch": "codex/mcp-hub-combined-open-tasks",
-  "generatedAt": "2026-12-17T02:23:29Z",
+  "generatedAt": "2026-12-17T02:49:12Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,13 +18,13 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 74,
+    "completed": 86,
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 57,
+    "pending": 54,
     "regression": 0,
-    "awaitingReview": 12
+    "awaitingReview": 3
   },
   "tasks": [
     {
@@ -785,7 +785,7 @@
         "S01",
         "S02"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-approval-binding",
@@ -799,10 +799,10 @@
         "管理端审批路径使用该合同（保留唯一可审批工具的显式检查）；tests/approval.test.js 覆盖全部失效原因"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "6dbd26f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S03-06",
@@ -1034,18 +1034,23 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-perf-isolation",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
-      "performanceEvidence": [],
+      "testEvidence": [
+        "已按指令完成真实基线测量：Schema 校验不是明确瓶颈，未引入无净收益的编译缓存或额外抽象",
+        "既有优化（有界流式读取、响应上限、索引查询）保持不变；如需进一步优化须先提供真实剖析证据"
+      ],
+      "performanceEvidence": [
+        "本机 Node v26.13.0 实测：validateArguments 20000 次约 16.8ms（约 0.84us/次），相对网络与 D1 开销可忽略"
+      ],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "结论已记录；如后续出现真实瓶颈再优化"
     },
     {
       "taskId": "S04-09",
@@ -1055,18 +1060,22 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-perf-isolation",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/performance-isolation.test.js：代表性操作（500 工具索引、100 次检索、10000 次 Schema 校验、50 步工作流）在宽松包络内完成，防止意外复杂度退化",
+        "故障隔离：打开的熔断器不影响独立工作，熔断器按上游独立；单个工具调用失败不破坏 MCP 服务器且不泄露内部错误",
+        "性能包络而非微基准，避免在慢机器上误报；不将本地结果描述为 Cloudflare 生产实测"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-01",
@@ -1240,7 +1249,7 @@
       "dependencies": [
         "S04"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-combined-open-tasks",
@@ -1253,10 +1262,10 @@
         "tests/malicious-upstream.test.js 3 项测试"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S06-01",
@@ -1358,18 +1367,22 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-hub-tools",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "hub_search_tools：在授权工具集内按名称/描述/标签/参数检索，未授权工具永不出现",
+        "hub_call_tool：复用同一执行引擎、策略、参数校验与响应上限；只能调用本服务器模块的授权工具，不能递归调用 hub 工具，也不跨越 OAuth Resource 边界",
+        "tests/router-hardening.test.js：发现、调用、递归拒绝与未授权拒绝"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S06-06",
@@ -1378,7 +1391,7 @@
       "dependencies": [
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-client-capabilities",
@@ -1390,10 +1403,10 @@
         "现代请求对畸形 clientCapabilities 返回 -32602；tests/client-capabilities.test.js 与 router-hardening 覆盖"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "8d57893",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S06-07",
@@ -2131,7 +2144,7 @@
         "S05",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-combined-open-tasks",
@@ -2143,10 +2156,10 @@
         "版本按数字段比较（1.10.0 > 1.2.0）；tests/skill-registry.test.js 5 项测试"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-03",
@@ -2179,7 +2192,7 @@
         "S05",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-entitlements",
@@ -2189,10 +2202,10 @@
         "src/core/entitlements.ts：按 principal/skill/version 授予配额，默认拒绝，多项授权按注册顺序尝试"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "66bbdd4",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-05",
@@ -2203,7 +2216,7 @@
         "S05",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-entitlements",
@@ -2213,10 +2226,10 @@
         "原子预留（quota - consumed - reserved）与幂等计量/释放：重放返回同一 consumed，已提交不可释放"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "66bbdd4",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-06",
@@ -2227,7 +2240,7 @@
         "S05",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-entitlements",
@@ -2238,10 +2251,10 @@
         "tests/entitlements.test.js 8 项测试"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "66bbdd4",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-07",
@@ -2252,7 +2265,7 @@
         "S05",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-combined-open-tasks",
@@ -2264,10 +2277,10 @@
         "tests/ip-boundary.test.js 覆盖默认拒绝、等级语义、非法声明与请求"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-08",
@@ -2278,7 +2291,7 @@
         "S05",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-synthetic-skill",
@@ -2290,10 +2303,10 @@
         "tests/synthetic-skill.test.js 覆盖确定性、输入边界、披露策略与工具路由；公开测试仅使用合成规则"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S10-09",
@@ -2325,7 +2338,7 @@
         "S03",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-combined-open-tasks",
@@ -2337,10 +2350,10 @@
         "tests/design-system.test.js 同时锁定两个语言包的键集合与非空值（各 179 项）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S11-02",
@@ -2728,7 +2741,7 @@
         "S05",
         "S12"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-combined-open-tasks",
@@ -2740,10 +2753,10 @@
         "tests/node-trust.test.js 4 项测试"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S13-02",
@@ -3262,7 +3275,7 @@
       "dependencies": [
         "S09"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
       "implementationCommit": "pending",
       "branch": "codex/mcp-hub-combined-open-tasks",
@@ -3278,10 +3291,10 @@
         "tests/knowledge.test.js 4 项测试"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S14-13",

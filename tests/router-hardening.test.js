@@ -218,7 +218,7 @@ test('tools/list paginates with opaque cursors',async()=>{
   assert.equal(typeof firstBody.result.nextCursor,'string');
   const second=await processMcp(rpcRequest('tools/list',{cursor:firstBody.result.nextCursor}),{},manyAuth,manyServer);
   const secondBody=await second.json();
-  assert.equal(secondBody.result.tools.length,1);
+  assert.equal(secondBody.result.tools.length,3, 'One module tool plus the two hub meta-tools');
   assert.equal(secondBody.result.nextCursor,undefined);
   const invalid=await processMcp(rpcRequest('tools/list',{cursor:'not-a-cursor'}),{},manyAuth,manyServer);
   assert.equal((await invalid.json()).error.code,-32602,'Invalid cursors are Invalid params');
@@ -377,6 +377,32 @@ test('resources and prompts are served only when declared',async()=>{
   assert.equal((await missing.json()).error.code,-32601);
   const legacyCapabilities=(await (await processMcp(rpcRequest('initialize',{capabilities:{},clientInfo:{name:'c',version:'1'}}),env,auth,server)).json()).result.capabilities;
   assert.deepEqual(Object.keys(legacyCapabilities),['tools']);
+});
+
+test('hub meta-tools discover and invoke authorized tools',async()=>{
+  const hubAuth={...auth,allowedTools:['demo:echo']};
+  const listBody=await (await processMcp(rpcRequest('tools/list',{}),env,hubAuth,server)).json();
+  const names=listBody.result.tools.map(tool=>tool.name);
+  assert.ok(names.includes('hub_search_tools'));
+  assert.ok(names.includes('hub_call_tool'));
+  assert.ok(names.includes('echo'));
+  assert.ok(!names.includes('huge'),'Unauthorized module tools stay hidden');
+
+  const searchBody=await (await processMcp(rpcRequest('tools/call',{name:'hub_search_tools',arguments:{query:'echo'}}),env,hubAuth,server)).json();
+  const found=JSON.parse(searchBody.result.content[0].text);
+  assert.deepEqual(found.tools.map(tool=>tool.name),['echo']);
+
+  const before=calls.length;
+  const invokedBody=await (await processMcp(rpcRequest('tools/call',{name:'hub_call_tool',arguments:{name:'echo',arguments:{name:'ok'}}}),env,hubAuth,server)).json();
+  assert.equal(invokedBody.result.isError,undefined);
+  assert.equal(calls.length,before+1);
+  assert.equal(calls[calls.length-1].name,'echo');
+  assert.deepEqual(calls[calls.length-1].args,{name:'ok'});
+
+  const recursion=await processMcp(rpcRequest('tools/call',{name:'hub_call_tool',arguments:{name:'hub_call_tool',arguments:{}}}),env,hubAuth,server);
+  assert.equal((await recursion.json()).error.code,-32602,'Hub tools cannot target each other');
+  const unknown=await processMcp(rpcRequest('tools/call',{name:'hub_call_tool',arguments:{name:'huge'}}),env,hubAuth,server);
+  assert.equal((await unknown.json()).error.code,-32602,'Unauthorized tools cannot be invoked through the hub');
 });
 
 test('redaction covers common credential shapes and tool output',async()=>{
