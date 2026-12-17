@@ -20,11 +20,11 @@
     "total": 144,
     "completed": 86,
     "verified": 0,
-    "inProgress": 0,
+    "inProgress": 1,
     "blocked": 1,
-    "pending": 53,
+    "pending": 46,
     "regression": 0,
-    "awaitingReview": 4
+    "awaitingReview": 10
   },
   "tasks": [
     {
@@ -2317,18 +2317,22 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-entitlement-e2e",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/commercial-entitlement-e2e.test.js：Skill Registry 注册 → 配额授予 → 预留/计量 → 配额耗尽 → 新版本不覆盖钉定授权 → 撤销优先",
+        "到期关闭流程但不丢失已预留工作的计量；版本不匹配与撤销原因明确",
+        "端到端只使用已合并的核心合同（skill-registry、entitlements），无重复实现"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-01",
@@ -2531,18 +2535,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-self-hosted",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "runtime/self-hosted/entry.ts：共享核心经 Node HTTP 提供，复用 createWorkerApp，不复制路由逻辑",
+        "默认仅回环绑定；本地生成密钥环/TOTP/Cookie 密钥/RSA ingest 密钥；自动应用 SQLite 迁移",
+        "tests/self-hosted-entry.test.js：/health ready、MCP 未授权 401 + WWW-Authenticate、OAuth metadata、非回环拒绝（2/2）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-02",
@@ -2552,18 +2560,23 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
-      "branch": null,
+      "branch": "codex-mcp-hub-self-hosted",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "runtime/self-hosted/database.ts：node:sqlite 实现 Database 端口（prepare/bind/first/all/run/batch 事务）",
+        "本地密钥与迁移已就绪；本地身份（管理后台）、本地队列与凭据存储适配仍待实现",
+        "本地身份：MCP_LOCAL_IDENTITY=enabled 仅在回环 HTTP 部署生效，/admin 由现有 TOTP 会话保护（登录 303 + HttpOnly Cookie）；tests/self-hosted-entry.test.js 3/3",
+        "本地队列：createLocalQueue 实现 QueuePort，drain 复用同一 queue consumer，retry 保留消息；自托管入口在请求后本地排空（tests/self-hosted-entry.test.js 4/4）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "剩余：本地身份、本地队列与凭据存储适配"
     },
     {
       "taskId": "S12-03",
@@ -2573,18 +2586,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-self-hosted-identity",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Dockerfile（node:26-slim，仅运行时源码，不烘焙任何密钥）与 compose.yaml（宿主机只发布 127.0.0.1:8787，命名卷持久化 SQLite）",
+        "自托管 bin：参数/环境解析，默认回环；容器内绑定需显式 MCP_ALLOW_EXTERNAL_BIND=1；docs/SELF_HOSTED.md 记录密钥持久化与限制",
+        "tests/self-hosted-deployment.test.js 2/2（参数边界与部署文件合同）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-04",
@@ -2766,18 +2783,22 @@
         "S05",
         "S12"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-node-identity",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Ed25519 挑战-响应：单次使用、限时 nonce，签名载荷绑定 nodeId/nonce/issuedAt/公钥指纹",
+        "验证通过后以 SHA-256 公钥指纹注册到节点信任域；重放、过期、篡改与畸形证明均拒绝",
+        "tests/node-identity.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S13-03",
@@ -2787,18 +2808,23 @@
         "S05",
         "S12"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-federated-tools",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "跨节点目录按 nodeId 命名空间隔离：同名工具不互相遮蔽，限定 ID 唯一",
+        "发现与解析均实时校验节点信任状态（trusted、未过期、能力匹配）；撤销/暂停立即不可见",
+        "确定性排序；能力与授权工具 ID 过滤；非法目录拒绝",
+        "tests/federated-tools.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S13-04",
@@ -2808,18 +2834,23 @@
         "S05",
         "S12"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-permission-intersection",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "权限交集：客户端授权、节点信任/能力、工具要求、数据等级四层同时满足才允许",
+        "任一层面缺失即拒绝并给出确定原因（untrusted/tool/capability/owner/scope/classification）",
+        "等级上限只会收窄：有效等级始终为工具声明值，不被上限降低",
+        "tests/permission-intersection.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S13-05",
