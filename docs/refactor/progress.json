@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 31,
+    "pending": 30,
     "regression": 0,
-    "awaitingReview": 2
+    "awaitingReview": 3
   },
   "tasks": [
     {
@@ -2649,18 +2649,23 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-stdio",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "stdio 传输：逐行 JSON-RPC，经共享核心处理；通知与 202 响应不输出",
+        "无 OAuth 令牌时统一返回认证挑战（认证先于解析与分发，行为一致）",
+        "行长度有界，超限拒绝；本地环境可复用 localEnvironment 导出",
+        "tests/self-hosted-stdio.test.js 2/2"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-06",
