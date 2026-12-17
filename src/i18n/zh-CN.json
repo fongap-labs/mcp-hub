@@ -115,7 +115,13 @@
     "ownerPlaceholder": "仅授权 GitHub 工具时填写",
     "writePermission": "允许 GitHub 创建 Issue（仍需人工审批）",
     "saveAndRevoke": "保存权限并撤销旧令牌",
-    "revoke": "撤销",
+    "accountsLabel": "活动账户",
+  "accessTokensLabel": "访问令牌",
+  "refreshTokensLabel": "刷新令牌",
+  "grantsLabel": "授权",
+  "nextExpiryLabel": "最近到期",
+  "replayRiskLabel": "重放风险",
+  "revoke": "撤销",
     "delete": "删除"
   },
   "PENDING_ROW": {

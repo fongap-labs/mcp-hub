@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 32,
+    "pending": 31,
     "regression": 0,
-    "awaitingReview": 1
+    "awaitingReview": 2
   },
   "tasks": [
     {
@@ -2401,6 +2401,31 @@
         "S03",
         "S05"
       ],
+      "status": "awaiting_review",
+      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
+      "implementationCommit": null,
+      "branch": "codex-mcp-hub-oauth-accounts",
+      "pullRequest": null,
+      "acceptanceCriteria": [],
+      "testEvidence": [
+        "客户端 OAuth 账户汇总：只统计存活状态（撤销授权/过期令牌排除），报告下一到期与重放风险",
+        "tests/oauth-accounts.test.js 3/3；管理页接入待完成",
+        "账户汇总已渲染进 /admin 客户端行（活动令牌/授权、最近到期、重放风险），中英文标签同步；tests/client-account-render.test.js 通过"
+      ],
+      "performanceEvidence": [],
+      "verificationCommit": null,
+      "knownRisks": [],
+      "blockers": [],
+      "nextAction": "在 PR 中等待审核"
+    },
+    {
+      "taskId": "S11-04",
+      "stageId": "S11",
+      "objective": "权限策略、凭据及审批管理",
+      "dependencies": [
+        "S03",
+        "S05"
+      ],
       "status": "pending",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
@@ -2413,31 +2438,6 @@
       "knownRisks": [],
       "blockers": [],
       "nextAction": null
-    },
-    {
-      "taskId": "S11-04",
-      "stageId": "S11",
-      "objective": "权限策略、凭据及审批管理",
-      "dependencies": [
-        "S03",
-        "S05"
-      ],
-      "status": "awaiting_review",
-      "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": "pending",
-      "branch": "codex-mcp-hub-admin-approvals",
-      "pullRequest": null,
-      "acceptanceCriteria": [],
-      "testEvidence": [
-        "/admin/approvals 只读视图：审批行重新校验绑定（策略/授权/owner/工具/参数），过期或失效明确标注",
-        "不显示任务正文或凭据；需要 Access + 本地 TOTP 会话",
-        "tests/admin-approvals.test.js 2/2（状态判定与会话门槛）"
-      ],
-      "performanceEvidence": [],
-      "verificationCommit": null,
-      "knownRisks": [],
-      "blockers": [],
-      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-05",
@@ -3187,18 +3187,22 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-release-check",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "scripts/release-check.mjs：显式 semver、无自动版本脚本、无源仓库部署工作流、渠道仅 Stable/Beta",
+        "docs/RELEASE_ROLLBACK.md：发布前检查、中央部署、按 SHA 回滚与回滚后验证合同",
+        "实际仓库检查通过（release state ok: 0.1.0）；tests/release-readiness.test.js 2/2"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-11",

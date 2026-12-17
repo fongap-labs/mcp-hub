@@ -115,7 +115,13 @@
     "ownerPlaceholder": "Required only when granting GitHub tools",
     "writePermission": "Allow GitHub issue creation (still requires manual approval)",
     "saveAndRevoke": "Save permissions and revoke existing tokens",
-    "revoke": "Revoke",
+    "accountsLabel": "Active account",
+  "accessTokensLabel": "Access tokens",
+  "refreshTokensLabel": "Refresh tokens",
+  "grantsLabel": "Grants",
+  "nextExpiryLabel": "Next expiry",
+  "replayRiskLabel": "Replay risk",
+  "revoke": "Revoke",
     "delete": "Delete"
   },
   "PENDING_ROW": {
