@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
   "workingBranch": "integration/combined-6prs",
-  "generatedAt": "2026-12-17T15:42:55.845Z",
+  "generatedAt": "2026-12-17T16:40:44.620Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 25,
+    "pending": 24,
     "regression": 0,
-    "awaitingReview": 8
+    "awaitingReview": 9
   },
   "tasks": [
     {
@@ -2558,18 +2558,22 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-admin-api-tests",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "管理后台自动化：Access 保护、会话与 CSRF、跨源拒绝、静态资源",
+        "真实权限变更 API：批准客户端（Resource/工具校验）→ 数据库状态更新 → 撤销 → auth_version 递增",
+        "tests/admin-automation.test.js 通过"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-01",
