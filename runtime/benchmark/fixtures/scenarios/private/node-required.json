@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "private.node-required",
+  "version": "1.0.0",
+  "category": "private",
+  "requirements": ["private-node"],
+  "input": { "task": "a private capability that must not run on the public cloud path" },
+  "fixtures": {},
+  "steps": [{ "action": "math.mean", "arguments": { "values": [1, 2] } }],
+  "assertions": [{ "type": "equals", "value": 1.5 }],
+  "seed": 5,
+  "repeats": 1,
+  "timeoutMs": 5000,
+  "budget": { "maxToolCalls": 1, "maxExternalModelRequests": 0 },
+  "cleanup": "remove"
+}
