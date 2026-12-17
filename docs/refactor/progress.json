@@ -20,9 +20,9 @@
     "total": 144,
     "completed": 109,
     "verified": 0,
-    "inProgress": 1,
+    "inProgress": 2,
     "blocked": 1,
-    "pending": 33,
+    "pending": 32,
     "regression": 0,
     "awaitingReview": 0
   },
@@ -2401,18 +2401,21 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
-      "branch": null,
+      "branch": "codex-mcp-hub-oauth-accounts",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "客户端 OAuth 账户汇总：只统计存活状态（撤销授权/过期令牌排除），报告下一到期与重放风险",
+        "tests/oauth-accounts.test.js 3/3；管理页接入待完成"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "剩余：将账户汇总接入 /admin 客户端行"
     },
     {
       "taskId": "S11-04",
