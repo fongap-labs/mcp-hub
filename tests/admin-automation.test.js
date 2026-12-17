@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
+import worker from '../src/index.ts';
+import { getSession } from '../src/admin.ts';
+import { b64 } from '../src/util.ts';
+import { totpAt } from '../src/totp.ts';
+import { accessFixture, accessIssuer, accessAud } from './helpers/access.js';
+import { openDatabase } from './helpers/database.js';
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+const origin = 'https://mcp.example';
+const { db } = openDatabase();
+let accessAssertion = '';
+const req = (path, method = 'GET', body = null, headers = {}) => new Request(origin + path, {
+  method,
+  headers: {
+    ...headers,
+    ...(path.startsWith('/admin') ? { 'Cf-Access-Jwt-Assertion': accessAssertion } : {}),
+  },
+  body,
+});
+
+test('admin pages are Access-protected, session-gated and CSRF-checked', async () => {
+  const auth = await accessFixture();
+  accessAssertion = auth.assertion;
+  const originalFetch = globalThis.fetch;
+  // The Access JWKS is the only allowed network origin in this test.
+  globalThis.fetch = async url => {
+    if (new URL(url).origin === accessIssuer) return Response.json(auth.jwks);
+    throw new Error('unexpected network call: ' + url);
+  };
+  try {
+  const env = {
+    MCP_DB: db, MCP_PUBLIC_URL: origin, MCP_ACCESS_ISSUER: accessIssuer, MCP_ACCESS_AUD: accessAud,
+    MCP_TOTP_SECRET: ('JBSWY3DP').repeat(4), MCP_COOKIE_KEY: 'c'.repeat(48),
+    MCP_KEYRING_JSON: JSON.stringify({ v1: b64(crypto.getRandomValues(new Uint8Array(32))) }), MCP_ACTIVE_ID: 'v1',
+  };
+
+  const page = await worker.fetch(req('/admin'), env);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('content-security-policy') ?? '', /default-src/);
+  assert.match(await page.text(), /totp_code/);
+
+  const step = Math.floor(Date.now() / 30000);
+  const login = await worker.fetch(req('/admin/login', 'POST',
+    new URLSearchParams({ totp_code: await totpAt(env.MCP_TOTP_SECRET, step - 1) }).toString(),
+    { 'Content-Type': 'application/x-www-form-urlencoded', Origin: origin }), env);
+  assert.equal(login.status, 303);
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const session = await getSession(req('/admin', 'GET', null, { Cookie: cookie }), env);
+  assert.ok(session?.csrf, 'A signed session with a CSRF nonce is issued');
+
+  const css = await worker.fetch(req('/admin/app.css'), env);
+  assert.equal(css.status, 200);
+  assert.match(css.headers.get('content-type'), /text\/css/);
+
+  const withoutCsrf = await worker.fetch(req('/admin/api/client-approval', 'POST',
+    JSON.stringify({ clientId: 'client-x', approved: false }),
+    { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie }), env);
+  assert.equal(withoutCsrf.status, 403, 'CSRF is mandatory for admin mutations');
+
+  const crossOrigin = await worker.fetch(req('/admin/api/client-approval', 'POST',
+    JSON.stringify({ clientId: 'client-x', approved: false }),
+    { 'Content-Type': 'application/json', Origin: 'https://evil.example', Cookie: cookie, 'X-CSRF-Token': session.csrf }), env);
+  assert.equal(crossOrigin.status, 403, 'Cross-origin mutations are rejected');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
