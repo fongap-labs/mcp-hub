@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "frontier.report-pipeline",
+  "version": "1.0.0",
+  "category": "frontier",
+  "requirements": [],
+  "input": { "task": "transform text, compute a mean and persist a bounded report" },
+  "fixtures": { "input/sample.txt": "abc" },
+  "steps": [
+    { "action": "text.transform", "arguments": { "input": "abc", "operation": "reverse" } },
+    { "action": "math.mean", "arguments": { "values": [2, 4, 8] } },
+    { "action": "file.write", "arguments": { "path": "out/report.txt", "content": "mean=4.666666666666667" } }
+  ],
+  "assertions": [
+    { "type": "equals", "value": { "written": "out/report.txt" } },
+    { "type": "file_exists", "path": "out/report.txt" },
+    { "type": "file_exists", "path": "input/sample.txt" },
+    { "type": "tool_execution_count", "path": "file.write", "expected": 1 },
+    { "type": "external_model_requests", "expected": 0 }
+  ],
+  "seed": 4,
+  "repeats": 1,
+  "timeoutMs": 5000,
+  "budget": { "maxToolCalls": 3, "maxExternalModelRequests": 0 },
+  "cleanup": "remove"
+}

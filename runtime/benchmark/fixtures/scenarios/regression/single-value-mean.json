@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "regression.single-value-mean",
+  "version": "1.0.0",
+  "category": "regression",
+  "requirements": [],
+  "input": { "task": "a single sample must have a defined mean" },
+  "fixtures": {},
+  "steps": [{ "action": "math.mean", "arguments": { "values": [5] } }],
+  "assertions": [{ "type": "equals", "value": 5 }],
+  "seed": 3,
+  "repeats": 1,
+  "timeoutMs": 5000,
+  "budget": { "maxToolCalls": 1, "maxExternalModelRequests": 0 },
+  "cleanup": "remove"
+}
