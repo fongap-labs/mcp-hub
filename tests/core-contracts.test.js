@@ -58,3 +58,33 @@ test('connector registry rejects duplicate identities', () => {
   const registry = new ConnectorRegistry().register(connector([]));
   assert.throws(() => registry.register(connector([])), /duplicate connector/);
 });
+
+test('connector lifecycle controls reachability, health and upgrades', async () => {
+  const calls = [];
+  const registry = new ConnectorRegistry().register(connector(calls));
+  assert.equal(registry.isEnabled('demo'), true);
+  registry.disable('demo');
+  assert.equal(registry.isEnabled('demo'), false);
+  assert.equal(registry.get('demo'), undefined, 'Disabled connectors are unreachable');
+  assert.deepEqual(registry.list(), []);
+  registry.enable('demo');
+  assert.ok(registry.get('demo'));
+  assert.deepEqual(await registry.health('demo'), { healthy: true });
+  await assert.rejects(registry.health('missing'), /unknown connector/);
+
+  const upgraded = {
+    ...connector(calls),
+    describe: async () => ({ id: 'demo', name: 'Demo', version: '2', capabilities: ['tools'] }),
+  };
+  assert.deepEqual(await registry.upgrade(upgraded), { previousVersion: '1', version: '2' });
+  assert.equal((await registry.get('demo').describe()).version, '2');
+
+  const unhealthy = {
+    ...connector(calls),
+    checkHealth: async () => ({ healthy: false, details: 'database_unavailable' }),
+    describe: async () => ({ id: 'demo', name: 'Demo', version: '3', capabilities: [] }),
+  };
+  await assert.rejects(registry.upgrade(unhealthy), /connector_unhealthy/);
+  assert.equal((await registry.get('demo').describe()).version, '2', 'A failed upgrade keeps the current connector');
+  assert.throws(() => registry.disable('missing'), /unknown connector/);
+});

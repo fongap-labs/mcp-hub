@@ -1,6 +1,6 @@
 import {
   ContractViolation, assertExecutionContext, assertToolExecutionRequest,
-  type Connector, type ExecutionContext, type ExecutionEngine, type PolicyEngine,
+  type Connector, type ConnectorHealth, type ExecutionContext, type ExecutionEngine, type PolicyEngine,
   type ToolDescriptor, type ToolExecutionRequest, type ToolExecutionResult,
 } from './contracts.ts';
 import { validateArguments } from './schema.ts';
@@ -14,22 +14,57 @@ export class InvalidToolArguments extends Error {
 }
 
 /** Connector instances are keyed by their stable identity; registration is
- *  explicit so no connector is reachable implicitly. */
+ *  explicit so no connector is reachable implicitly. Disabled connectors are
+ *  invisible to the execution engine and can be upgraded only when healthy. */
 export class ConnectorRegistry {
   readonly #connectors = new Map<string, Connector>();
+  readonly #disabled = new Set<string>();
 
   register(connector: Connector): this {
     if (!connector.id || this.#connectors.has(connector.id)) throw new ContractViolation(`duplicate connector ${connector.id}`);
     this.#connectors.set(connector.id, connector);
+    this.#disabled.delete(connector.id);
     return this;
   }
 
+  disable(id: string): this {
+    if (!this.#connectors.has(id)) throw new ContractViolation('unknown connector');
+    this.#disabled.add(id);
+    return this;
+  }
+
+  enable(id: string): this {
+    if (!this.#connectors.has(id)) throw new ContractViolation('unknown connector');
+    this.#disabled.delete(id);
+    return this;
+  }
+
+  isEnabled(id: string): boolean { return this.#connectors.has(id) && !this.#disabled.has(id); }
+
   get(id: string): Connector | undefined {
-    return this.#connectors.get(id);
+    return this.isEnabled(id) ? this.#connectors.get(id) : undefined;
   }
 
   list(): Connector[] {
-    return [...this.#connectors.values()];
+    return [...this.#connectors.values()].filter(connector => !this.#disabled.has(connector.id));
+  }
+
+  /** Swaps in a new implementation only after it reports healthy; the current
+   *  connector stays active otherwise. */
+  async upgrade(connector: Connector): Promise<{ previousVersion: string; version: string }> {
+    const current = this.#connectors.get(connector.id);
+    if (!current) throw new ContractViolation('unknown connector');
+    const health = await connector.checkHealth();
+    if (!health.healthy) throw new ContractViolation('connector_unhealthy');
+    const [previous, next] = await Promise.all([current.describe(), connector.describe()]);
+    this.#connectors.set(connector.id, connector);
+    return { previousVersion: previous.version, version: next.version };
+  }
+
+  async health(id: string): Promise<ConnectorHealth> {
+    const connector = this.#connectors.get(id);
+    if (!connector) throw new ContractViolation('unknown connector');
+    return connector.checkHealth();
   }
 }
 
