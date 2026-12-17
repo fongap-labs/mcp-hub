@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 30,
+    "pending": 29,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 4
   },
   "tasks": [
     {
@@ -2628,18 +2628,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-stdio",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Local MCP Host：管理一个 stdio MCP 子进程，按 id 复用并发 JSON-RPC 请求",
+        "有界行读取、请求超时、子进程退出/不可用即拒绝挂起请求；子进程 stderr 永不外泄",
+        "tests/local-mcp-host.test.js 4/4（并发、超时/退出、非法输出/超长行、配置校验）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-05",
