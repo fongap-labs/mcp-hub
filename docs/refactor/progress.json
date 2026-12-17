@@ -2713,7 +2713,8 @@
       "testEvidence": [
         "崩溃恢复：滚动窗口内有界重启 + 指数退避，超限放弃；成功即清零",
         "进程树安全关闭：Windows taskkill /T /F；POSIX 以进程组 TERM→KILL 升级；已退出识别",
-        "tests/process-supervision.test.js 3/3；配置热更新（stop→start）待在 supervisor 中接入"
+        "tests/process-supervision.test.js 3/3",
+        "supervisor：崩溃重启状态机与配置热更新（终止当前进程树后以新定义启动），事件可观测；测试 5/5"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
