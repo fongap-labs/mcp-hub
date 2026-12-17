@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 109,
+    "completed": 110,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 30,
+    "pending": 29,
     "regression": 0,
     "awaitingReview": 3
   },
@@ -1335,18 +1335,20 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "hub_search_tools 仅检索 auth.allowedTools 范围内的工具（ToolIndex allowedToolIds），未授权工具永不出现；tests/router-hardening.test.js 覆盖"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "6b60f92",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S06-04",
