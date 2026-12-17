@@ -77,6 +77,10 @@ test('admin pages are Access-protected, session-gated and CSRF-checked', async (
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type'), /text\/css/);
 
+  assert.equal((await (await worker.fetch(new Request(origin + '/health'), env)).json()).isolated, false);
+  assert.equal((await (await worker.fetch(new Request(origin + '/health'), { ...env, MCP_ISOLATED_MODE: 'enabled' })).json()).isolated, true,
+    'Isolated mode is reported by health, not inferred');
+
   const servicePage = await worker.fetch(req('/admin/synthetic', 'GET', null, { Cookie: cookie }), env);
   assert.equal(servicePage.status, 200);
   const serviceHtml = await servicePage.text();
