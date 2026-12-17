@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { MockModelEngine, chunkText, encodeSse } from '../runtime/benchmark/mock/engine.ts';
 import { MockRecorder, ReplayStore, redactRecord } from '../runtime/benchmark/mock/recorder.ts';
 import { FaultInjector } from '../runtime/benchmark/mock/faults.ts';
+import { createMockModelServer } from '../runtime/benchmark/mock/server.ts';
 
 const script = [
   { text: 'Hello benchmark' },
@@ -87,4 +88,54 @@ test('faults trigger deterministically and recover', () => {
   assert.equal(FaultInjector.outcome('duplicate_response').duplicate, true);
   assert.throws(() => new FaultInjector([{ kind: 'unknown', triggerOn: 1 }]), /invalid_fault_kind/);
   assert.throws(() => new FaultInjector([{ kind: 'timeout', triggerOn: 0 }]), /invalid_trigger/);
+});
+
+test('the loopback mock model server streams protocol SSE and records requests', async () => {
+  const engine = new MockModelEngine([{ text: 'Hello world' }, { toolCall: { name: 'echo', arguments: { value: 1 } } }], { chunkSize: 4 });
+  const recorder = new MockRecorder();
+  const server = createMockModelServer({ engine, recorder });
+  await server.start();
+  try {
+    const chat = await fetch(server.baseUrl + '/v1/chat/completions', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stream: true, messages: [] }),
+    });
+    assert.equal(chat.headers.get('content-type'), 'text/event-stream');
+    const chatText = await chat.text();
+    assert.ok(chatText.includes('"content":"Hell"'));
+    assert.ok(chatText.trimEnd().endsWith('data: [DONE]'));
+    const anthropic = await (await fetch(server.baseUrl + '/v1/messages', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stream: true }),
+    })).text();
+    assert.ok(anthropic.includes('event: message_stop'));
+    assert.equal(server.requests.length, 2);
+    assert.equal(server.requests[0].protocol, 'openai-chat');
+    assert.equal(recorder.size, 2);
+    const health = await (await fetch(server.baseUrl + '/health')).json();
+    assert.deepEqual(health, { ok: true });
+  } finally {
+    await server.stop();
+  }
+});
+
+test('the mock server injects faults, aborts streams and keeps bad JSON visible', async () => {
+  const engine = new MockModelEngine([{ text: 'abcdef' }], { chunkSize: 1 });
+  const faults = new FaultInjector([
+    { kind: 'rate_limit', triggerOn: 1 },
+    { kind: 'stream_abort', triggerOn: 2 },
+    { kind: 'invalid_json', triggerOn: 3 },
+  ]);
+  const server = createMockModelServer({ engine, faults });
+  await server.start();
+  try {
+    const limited = await fetch(server.baseUrl + '/v1/chat/completions', { method: 'POST', body: '{}' });
+    assert.equal(limited.status, 429);
+    assert.equal((await limited.json()).error.code, 'rate_limit');
+    const abortedText = await fetch(server.baseUrl + '/v1/chat/completions', { method: 'POST', body: '{}' })
+      .then(response => response.text()).catch(() => '');
+    assert.ok(!abortedText.includes('[DONE]'), 'The stream is aborted before completion');
+    const broken = await fetch(server.baseUrl + '/v1/chat/completions', { method: 'POST', body: '{}' });
+    assert.equal(await broken.text(), '{"broken":');
+  } finally {
+    await server.stop();
+  }
 });
