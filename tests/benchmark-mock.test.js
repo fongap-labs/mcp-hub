@@ -86,8 +86,35 @@ test('faults trigger deterministically and recover', () => {
   assert.equal(FaultInjector.outcome('stream_abort').abortAfterEvents, 2);
   assert.equal(FaultInjector.outcome('invalid_json').rawBody, '{"broken":');
   assert.equal(FaultInjector.outcome('duplicate_response').duplicate, true);
+  assert.equal(FaultInjector.outcome('tool_lost').status, 502);
+  assert.equal(FaultInjector.outcome('plugin_crash').status, 500);
+  assert.equal(FaultInjector.outcome('context_exhausted').status, 400);
+  assert.equal(FaultInjector.outcome('file_conflict').status, 409);
+  assert.equal(FaultInjector.outcome('process_exit').connectionDrop, true);
+  assert.equal(FaultInjector.outcome('task_cancel').status, 499);
+  assert.equal(FaultInjector.outcome('pause_resume').connectionDrop, true);
   assert.throws(() => new FaultInjector([{ kind: 'unknown', triggerOn: 1 }]), /invalid_fault_kind/);
   assert.throws(() => new FaultInjector([{ kind: 'timeout', triggerOn: 0 }]), /invalid_trigger/);
+});
+
+test('dropped connections recover on the next attempt', async () => {
+  const engine = new MockModelEngine([{ text: 'ok' }], { chunkSize: 2 });
+  const faults = new FaultInjector([{ kind: 'process_exit', triggerOn: 1 }, { kind: 'pause_resume', triggerOn: 2 }]);
+  const server = createMockModelServer({ engine, faults });
+  await server.start();
+  try {
+    const dropped = await fetch(server.baseUrl + '/v1/chat/completions', { method: 'POST', body: '{}' })
+      .then(response => response.text()).catch(() => '');
+    assert.equal(dropped, '', 'A dropped connection carries no data');
+    const paused = await fetch(server.baseUrl + '/v1/chat/completions', { method: 'POST', body: '{}' })
+      .then(response => response.text()).catch(() => '');
+    assert.equal(paused, '');
+    const resumed = await fetch(server.baseUrl + '/v1/chat/completions', { method: 'POST', body: '{}' })
+      .then(response => response.text());
+    assert.ok(resumed.includes('"content":"ok"'), 'After the fault recovers the scripted turn is served');
+  } finally {
+    await server.stop();
+  }
 });
 
 test('the loopback mock model server streams protocol SSE and records requests', async () => {

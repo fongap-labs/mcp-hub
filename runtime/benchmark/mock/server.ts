@@ -91,7 +91,7 @@ export function createMockModelServer({
     const fault = faults?.evaluate() ?? null;
     if (fault !== null) {
       const outcome = FaultInjector.outcome(fault);
-      if (outcome.kind === 'timeout') { response.destroy(); return; }
+      if (outcome.kind === 'timeout' || outcome.connectionDrop) { response.destroy(); return; }
       if (outcome.rawBody !== undefined) {
         response.writeHead(outcome.status, { 'content-type': 'application/json' });
         response.end(outcome.rawBody);

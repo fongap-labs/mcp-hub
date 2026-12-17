@@ -2,7 +2,9 @@
  *  simulated: they are marked as such and never reported as real model results. */
 
 export type FaultKind =
-  | 'rate_limit' | 'server_error' | 'timeout' | 'stream_abort' | 'invalid_json' | 'duplicate_response';
+  | 'rate_limit' | 'server_error' | 'timeout' | 'stream_abort' | 'invalid_json' | 'duplicate_response'
+  | 'tool_lost' | 'plugin_crash' | 'context_exhausted' | 'file_conflict' | 'process_exit'
+  | 'task_cancel' | 'pause_resume';
 
 export interface FaultRule {
   kind: FaultKind;
@@ -20,10 +22,13 @@ export interface FaultOutcome {
   rawBody?: string;
   duplicate?: boolean;
   abortAfterEvents?: number;
+  /** The connection drops without a response; a later attempt may succeed. */
+  connectionDrop?: boolean;
 }
 
 const KINDS: readonly FaultKind[] = [
   'rate_limit', 'server_error', 'timeout', 'stream_abort', 'invalid_json', 'duplicate_response',
+  'tool_lost', 'plugin_crash', 'context_exhausted', 'file_conflict', 'process_exit', 'task_cancel', 'pause_resume',
 ];
 
 export class FaultInjector {
@@ -71,6 +76,20 @@ export class FaultInjector {
         return { kind, simulated: true, status: 200, rawBody: '{"broken":' };
       case 'duplicate_response':
         return { kind, simulated: true, status: 200, duplicate: true };
+      case 'tool_lost':
+        return { kind, simulated: true, status: 502, body: { error: { code: 'tool_unavailable', message: 'Tool is no longer reachable' } } };
+      case 'plugin_crash':
+        return { kind, simulated: true, status: 500, body: { error: { code: 'plugin_crashed', message: 'Plugin process exited' } } };
+      case 'context_exhausted':
+        return { kind, simulated: true, status: 400, body: { error: { code: 'context_length_exceeded', message: 'Context window exhausted' } } };
+      case 'file_conflict':
+        return { kind, simulated: true, status: 409, body: { error: { code: 'file_conflict', message: 'Workspace file changed concurrently' } } };
+      case 'process_exit':
+        return { kind, simulated: true, status: 0, connectionDrop: true };
+      case 'task_cancel':
+        return { kind, simulated: true, status: 499, body: { error: { code: 'cancelled', message: 'Task was cancelled' } } };
+      case 'pause_resume':
+        return { kind, simulated: true, status: 0, connectionDrop: true };
       default:
         throw new TypeError('invalid_fault_kind');
     }
