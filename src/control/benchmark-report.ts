@@ -1,5 +1,6 @@
 import type { Env } from '../types.ts';
 import { equals, json } from '../util.ts';
+import { getSession } from '../admin.ts';
 
 /**
  * Benchmark report exchange between the trusted Runtime and the Hub.
@@ -52,6 +53,8 @@ const PLACEHOLDER = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-
 
 export async function benchmarkReportPage(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+  // Access protects the path; the local TOTP session protects the report.
+  if (!(await getSession(request, env))) return json({ error: 'Unauthorized' }, 401);
   const row = await env.MCP_DB.prepare('SELECT html,environment,created_at FROM benchmark_reports WHERE id=?')
     .bind('latest').first();
   if (!row) {

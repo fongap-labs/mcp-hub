@@ -1,5 +1,6 @@
 import type { Artifacts, ScenarioStep } from '../core/types.ts';
 import type { AdapterCapabilities, AdapterContext, BenchmarkAdapter } from './types.ts';
+import { readBoundedText } from './bounded.ts';
 
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 
@@ -12,28 +13,6 @@ export function assertLoopbackBaseUrl(value: string): URL {
   if (!LOOPBACK_HOSTS.has(url.hostname)) throw new TypeError('benchmark_http_adapter_is_loopback_only');
   if (url.username || url.password) throw new TypeError('invalid_base_url');
   return url;
-}
-
-async function boundedText(response: Response, limit: number): Promise<string> {
-  if (!response.body) return '';
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > limit) {
-        await reader.cancel();
-        throw new Error('response_too_large');
-      }
-      chunks.push(value);
-    }
-  } finally {
-    try { reader.releaseLock(); } catch { /* already released */ }
-  }
-  return Buffer.concat(chunks.map(chunk => Buffer.from(chunk))).toString('utf8');
 }
 
 export interface HttpAdapterOptions {
@@ -76,7 +55,7 @@ export function createHttpAdapter({ baseUrl, headers = {}, maxResponseBytes = 26
         redirect: 'error',
         signal: context.signal,
       });
-      const text = await boundedText(response, maxResponseBytes);
+      const text = await readBoundedText(response, maxResponseBytes);
       let body: unknown = text;
       try { body = JSON.parse(text); } catch { /* keep text */ }
       const record = { status: response.status, path: target.pathname, body };
