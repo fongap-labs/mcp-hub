@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
   "workingBranch": "integration/combined-6prs",
-  "generatedAt": "2026-12-17T15:30:11.649Z",
+  "generatedAt": "2026-12-17T15:38:45.466Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -1156,7 +1156,7 @@
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-tool-catalog",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "目录摘要内容寻址：仅覆盖稳定声明字段，键与工具顺序归一，重复发现不升版本",
@@ -1181,7 +1181,7 @@
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-upstream-oauth",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "上游 OAuth 元数据发现：读取受保护资源与授权服务器文档，所有端点经 SSRF 守卫",
@@ -1255,7 +1255,7 @@
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-openapi-connector",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "受控 OpenAPI 连接器：操作全部来自文档，基准 URL 经 SSRF 守卫，路径参数编码，拒绝未声明参数",
@@ -2444,7 +2444,7 @@
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-admin-approvals",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "/admin/approvals 只读视图：审批行重新校验绑定（策略/授权/owner/工具/参数），过期或失效明确标注",
@@ -2469,7 +2469,7 @@
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-admin-runners",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "/admin/runners 只读视图：Runner 容量/可用性、活动租约、派发状态汇总、能力清单（确定性排序）",
@@ -2536,7 +2536,7 @@
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-admin-diagnostics",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "只读诊断页 /admin/diagnostics：数据库探测、密钥材料可用性、队列/运行时控制配置、写/内容模式、构建号、Runner 汇总、模块与工具数",
