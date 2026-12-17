@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
   "workingBranch": "codex/mcp-hub-combined-open-tasks",
-  "generatedAt": "2026-12-17T15:00:10.590Z",
+  "generatedAt": "2026-12-17T15:02:13.736Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,11 +18,11 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 108,
+    "completed": 109,
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 34,
+    "pending": 33,
     "regression": 0,
     "awaitingReview": 0
   },
@@ -1047,7 +1047,7 @@
       "performanceEvidence": [
         "本机 Node v26.13.0 实测：validateArguments 20000 次约 16.8ms（约 0.84us/次），相对网络与 D1 开销可忽略"
       ],
-      "verificationCommit": "fc2279d",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -1072,7 +1072,7 @@
         "性能包络而非微基准，避免在慢机器上误报；不将本地结果描述为 Cloudflare 生产实测"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "fc2279d",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -1116,7 +1116,7 @@
         "tests/core-contracts.test.js 覆盖可达性、健康委托、成功/失败升级与未知身份"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "727c8ee",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -1140,7 +1140,7 @@
         "上游不可达/非 JSON/错误码/超大响应均失败关闭；tests/remote-mcp-connector.test.js 2/2（含真实网关互操作）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -1192,18 +1192,22 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-connection-pool",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "键控连接池：空闲健康连接复用、并发创建单飞、容量按最旧空闲淘汰、空闲过期与不健康替换",
+        "显式生命周期：release/invalidate/reap/drain，统计与确定快照",
+        "tests/connection-pool.test.js 6/6"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S05-07",
@@ -2333,7 +2337,7 @@
         "端到端只使用已合并的核心合同（skill-registry、entitlements），无重复实现"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "7605485",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2384,7 +2388,7 @@
         "tests/admin-automation.test.js 断言 /admin/synthetic 页面包含 synthetic 工具策略 ID"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2556,7 +2560,7 @@
         "tests/self-hosted-entry.test.js：/health ready、MCP 未授权 401 + WWW-Authenticate、OAuth metadata、非回环拒绝（2/2）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2607,7 +2611,7 @@
         "tests/self-hosted-deployment.test.js 2/2（参数边界与部署文件合同）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2804,7 +2808,7 @@
         "tests/node-identity.test.js 4/4"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2830,7 +2834,7 @@
         "tests/federated-tools.test.js 4/4"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2856,7 +2860,7 @@
         "tests/permission-intersection.test.js 4/4"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2881,7 +2885,7 @@
         "撤回节点同时移除其全部能力路由；tests/federated-routing.test.js 4/4"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2906,7 +2910,7 @@
         "tests/forwarding-guard.test.js 4/4"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2931,7 +2935,7 @@
         "tests/node-health.test.js 3/3"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2956,7 +2960,7 @@
         "tests/network-partition.test.js 3/3（依赖 S13-05/06/07 的跨模块分区测试待这些模块合并后补充）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -2980,7 +2984,7 @@
         "tests/ledger-audit.test.js 3/3"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "4745f5e",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -3004,7 +3008,7 @@
         "tests/protocol-matrix.test.js 4/4"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "4745f5e",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -3028,7 +3032,7 @@
         "docs/refactor/SECURITY_ACCEPTANCE.md 将每项控制映射到实现与测试；tests/security-acceptance.test.js 3/3"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "4745f5e",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -3053,7 +3057,7 @@
         "tests/concurrency-fault.test.js 5/5"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -3078,7 +3082,7 @@
         "tests/migration-backup-restore.test.js 3/3"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -3103,7 +3107,7 @@
         "tests/runner-entitlement-integration.test.js 2/2"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
@@ -3127,7 +3131,7 @@
         "tests/admin-automation.test.js 1/1（复用 helpers 的内存数据库与 Access fixture）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": "a729726",
+      "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
       "nextAction": "已合并；无需重复开发"
