@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 54,
+    "pending": 53,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 4
   },
   "tasks": [
     {
@@ -3012,18 +3012,23 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-integration-test",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "权益+连接器+执行引擎集成：授权调用执行一次并计量，配额耗尽后拒绝且不消耗",
+        "策略拒绝时不消耗配额，预留被释放，之后仍可使用",
+        "Runner 侧集成由既有 runner-daemon/runtime-authenticated-executor 测试覆盖",
+        "tests/runner-entitlement-integration.test.js 2/2"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-07",
