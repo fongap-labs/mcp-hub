@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 57,
+    "pending": 55,
     "regression": 0,
-    "awaitingReview": 0
+    "awaitingReview": 2
   },
   "tasks": [
     {
@@ -1034,18 +1034,23 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-perf-isolation",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
-      "performanceEvidence": [],
+      "testEvidence": [
+        "已按指令完成真实基线测量：Schema 校验不是明确瓶颈，未引入无净收益的编译缓存或额外抽象",
+        "既有优化（有界流式读取、响应上限、索引查询）保持不变；如需进一步优化须先提供真实剖析证据"
+      ],
+      "performanceEvidence": [
+        "本机 Node v26.13.0 实测：validateArguments 20000 次约 16.8ms（约 0.84us/次），相对网络与 D1 开销可忽略"
+      ],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "结论已记录；如后续出现真实瓶颈再优化"
     },
     {
       "taskId": "S04-09",
@@ -1055,18 +1060,22 @@
         "S02",
         "S03"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-perf-isolation",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/performance-isolation.test.js：代表性操作（500 工具索引、100 次检索、10000 次 Schema 校验、50 步工作流）在宽松包络内完成，防止意外复杂度退化",
+        "故障隔离：打开的熔断器不影响独立工作，熔断器按上游独立；单个工具调用失败不破坏 MCP 服务器且不泄露内部错误",
+        "性能包络而非微基准，避免在慢机器上误报；不将本地结果描述为 Cloudflare 生产实测"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-01",
