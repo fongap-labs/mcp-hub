@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RestartPolicy, terminateProcessTree } from '../runtime/self-hosted/process-supervision.ts';
+import { LocalProcessSupervisor } from '../runtime/self-hosted/local-supervisor.ts';
 
 test('restarts are bounded with exponential backoff inside a window', () => {
   const policy = new RestartPolicy({ maxRestarts: 3, windowMs: 1000, baseDelayMs: 100, maxDelayMs: 400 });
@@ -54,4 +55,61 @@ test('posix escalates from TERM to KILL for the process group', async () => {
   });
   assert.equal(terminated, 'already_gone');
   await assert.rejects(terminateProcessTree(0), /invalid_pid/);
+});
+
+test('the supervisor restarts crashes with backoff and gives up eventually', async () => {
+  const children = [];
+  const waits = [];
+  const events = [];
+  const makeChild = pid => {
+    let crash;
+    const exited = new Promise(resolve => { crash = resolve; });
+    const entry = { pid, exited, crash };
+    children.push(entry);
+    return entry;
+  };
+  const supervisor = new LocalProcessSupervisor({
+    definition: { command: ['node', 'a.mjs'] },
+    startChild: () => makeChild(children.length + 1),
+    terminate: async () => 'terminated',
+    wait: async ms => { waits.push(ms); },
+    now: () => 0,
+    policy: new RestartPolicy({ maxRestarts: 2, windowMs: 1000, baseDelayMs: 50, maxDelayMs: 200 }),
+    onEvent: event => events.push(event),
+  });
+  await supervisor.start();
+  children[0].crash(1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(waits, [50]);
+  assert.equal(supervisor.state(), 'running');
+  children[1].crash(1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(waits, [50, 100]);
+  children[2].crash(1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(supervisor.state(), 'failed');
+  assert.equal(supervisor.restarts(), 2);
+  assert.ok(events.some(event => event.type === 'gave_up'));
+});
+
+test('reconfigure terminates the tree and starts the new definition', async () => {
+  const terminated = [];
+  const definitions = [];
+  const supervisor = new LocalProcessSupervisor({
+    definition: { command: ['node', 'a.mjs'] },
+    startChild: definition => {
+      definitions.push(definition.command.join(' '));
+      return { pid: 10 + definitions.length, exited: new Promise(() => {}) };
+    },
+    terminate: async pid => { terminated.push(pid); return 'terminated'; },
+    wait: async () => {},
+  });
+  await supervisor.start();
+  await supervisor.reconfigure({ command: ['node', 'b.mjs'] });
+  assert.deepEqual(terminated, [11]);
+  assert.deepEqual(definitions, ['node a.mjs', 'node b.mjs']);
+  assert.equal(supervisor.state(), 'running');
+  await supervisor.stop();
+  assert.deepEqual(terminated, [11, 12]);
+  assert.equal(supervisor.state(), 'stopped');
 });
