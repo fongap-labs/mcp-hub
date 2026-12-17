@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 55,
+    "pending": 54,
     "regression": 0,
-    "awaitingReview": 2
+    "awaitingReview": 3
   },
   "tasks": [
     {
@@ -1084,18 +1084,22 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-connector-sdk",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "src/core/connector-sdk.ts：defineConnector 将声明（身份、工具、执行、健康检查）校验后构建为冻结的 Connector",
+        "只能执行自己声明的工具（未知连接器/工具拒绝）；重复工具、连接器不匹配、缺失执行均在建连时拒绝",
+        "tests/connector-sdk.test.js：声明与执行隔离、非法定义、与统一执行引擎的端到端接入"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-02",
