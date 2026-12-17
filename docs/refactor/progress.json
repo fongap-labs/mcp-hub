@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 34,
+    "pending": 33,
     "regression": 0,
-    "awaitingReview": 22
+    "awaitingReview": 23
   },
   "tasks": [
     {
@@ -1192,18 +1192,22 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-connection-pool",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "键控连接池：空闲健康连接复用、并发创建单飞、容量按最旧空闲淘汰、空闲过期与不健康替换",
+        "显式生命周期：release/invalidate/reap/drain，统计与确定快照",
+        "tests/connection-pool.test.js 6/6"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-07",
