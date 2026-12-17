@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 33,
+    "pending": 32,
     "regression": 0,
-    "awaitingReview": 23
+    "awaitingReview": 24
   },
   "tasks": [
     {
@@ -2506,18 +2506,23 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-admin-diagnostics",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "只读诊断页 /admin/diagnostics：数据库探测、密钥材料可用性、队列/运行时控制配置、写/内容模式、构建号、Runner 汇总、模块与工具数",
+        "仅报告布尔与计数，绝不显示密钥、令牌、密文或上游错误正文；需 Access + 本地 TOTP 会话",
+        "同时为 /admin/benchmark 补充本地会话校验（此前仅依赖 Access）",
+        "tests/admin-automation.test.js 与 benchmark-report 测试 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-09",

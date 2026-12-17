@@ -61,6 +61,17 @@ test('admin pages are Access-protected, session-gated and CSRF-checked', async (
   assert.ok(serviceHtml.includes('synthetic:synthetic_rule_evaluate'), 'The service page lists the tool policy id');
   assert.ok(serviceHtml.includes('synthetic_skill_info'), 'Every declared tool is listed');
 
+  const diagnostics = await worker.fetch(req('/admin/diagnostics', 'GET', null, { Cookie: cookie }), env);
+  assert.equal(diagnostics.status, 200);
+  const diagnosticsHtml = await diagnostics.text();
+  assert.ok(diagnosticsHtml.includes('synthetic'), 'Registered modules are reported');
+  assert.ok(diagnosticsHtml.includes('database'));
+  assert.ok(!diagnosticsHtml.includes(env.MCP_TOTP_SECRET), 'Diagnostics never leak secrets');
+  assert.ok(!diagnosticsHtml.includes(env.MCP_COOKIE_KEY));
+  assert.ok(!diagnosticsHtml.includes(env.MCP_KEYRING_JSON));
+  const anonymousDiagnostics = await worker.fetch(req('/admin/diagnostics'), env);
+  assert.equal(anonymousDiagnostics.status, 401, 'Diagnostics require an admin session');
+
   const withoutCsrf = await worker.fetch(req('/admin/api/client-approval', 'POST',
     JSON.stringify({ clientId: 'client-x', approved: false }),
     { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie }), env);
