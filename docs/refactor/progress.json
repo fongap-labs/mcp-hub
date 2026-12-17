@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
-  "workingBranch": "codex/mcp-hub-combined-open-tasks",
-  "generatedAt": "2026-12-17T02:49:12Z",
+  "baseCommit": "6b60f9239c24c9576dc11c99fdfe9909379c4a88",
+  "workingBranch": "codex-mcp-hub-self-hosted",
+  "generatedAt": "2026-12-17T05:01:51Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -20,11 +20,11 @@
     "total": 144,
     "completed": 86,
     "verified": 0,
-    "inProgress": 0,
+    "inProgress": 1,
     "blocked": 1,
-    "pending": 54,
+    "pending": 52,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 4
   },
   "tasks": [
     {
@@ -2531,18 +2531,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-self-hosted",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "runtime/self-hosted/entry.ts：共享核心经 Node HTTP 提供，复用 createWorkerApp，不复制路由逻辑",
+        "默认仅回环绑定；本地生成密钥环/TOTP/Cookie 密钥/RSA ingest 密钥；自动应用 SQLite 迁移",
+        "tests/self-hosted-entry.test.js：/health ready、MCP 未授权 401 + WWW-Authenticate、OAuth metadata、非回环拒绝（2/2）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-02",
@@ -2552,18 +2556,21 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
-      "branch": null,
+      "branch": "codex-mcp-hub-self-hosted",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "runtime/self-hosted/database.ts：node:sqlite 实现 Database 端口（prepare/bind/first/all/run/batch 事务）",
+        "本地密钥与迁移已就绪；本地身份（管理后台）、本地队列与凭据存储适配仍待实现"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "剩余：本地身份、本地队列与凭据存储适配"
     },
     {
       "taskId": "S12-03",
@@ -3431,7 +3438,7 @@
       "J 备份恢复（合成私有资产的加密备份、完整性检查、恢复及备用节点重新注册）"
     ],
     "audit": {
-      "mainCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
+      "mainCommit": "6b60f9239c24c9576dc11c99fdfe9909379c4a88",
       "baseline": "S00-S14 共 138 项任务；S00/S01 已完成，S02 协议工作已合并至 PR #136。",
       "existingCapabilities": [
         "MCP 双时代协议网关（legacy 握手 + 2026-07-28 无状态）",
