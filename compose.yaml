@@ -1,0 +1,15 @@
+services:
+  mcp-hub:
+    build: .
+    ports:
+      # Only the host loopback is published; the container interface binding
+      # is explicit and never exposed to the network.
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - mcp-hub-data:/data
+    environment:
+      MCP_ALLOW_EXTERNAL_BIND: "1"
+    restart: unless-stopped
+
+volumes:
+  mcp-hub-data:
