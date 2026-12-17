@@ -104,10 +104,17 @@ export class SkillRegistry {
     return descriptor;
   }
 
-  /** Highest enabled version by default; an exact version when requested. */
+  /** Highest enabled version by default; an exact version when requested.
+   *  A pinned version always wins over a newer one. */
   resolve(skillId: string, version?: string): SkillDescriptor | undefined {
     if (version !== undefined) {
       const exact = this.#skills.get(this.#key(skillId, version));
+      return exact?.state === 'enabled' ? exact : undefined;
+    }
+    const pinned = this.#pins.get(skillId);
+    if (pinned !== undefined) {
+      const exact = this.#skills.get(this.#key(skillId, pinned));
+      // A retired or disabled pinned version is not silently downgraded.
       return exact?.state === 'enabled' ? exact : undefined;
     }
     return this.list({ skillId }).filter(skill => skill.state === 'enabled')
@@ -136,4 +143,39 @@ export class SkillRegistry {
 
   /** Retirement is final: a retired version cannot be re-enabled. */
   retire(skillId: string, version: string): SkillDescriptor { return this.#transition(skillId, version, ['enabled', 'disabled'], 'retired'); }
+
+  readonly #pins = new Map<string, string>();
+  readonly #upgrades = new Map<string, { version: string; proposedAt: number }>();
+
+  pin(skillId: string, version: string): SkillDescriptor {
+    const descriptor = this.#skills.get(this.#key(skillId, version));
+    if (!descriptor) throw new SkillRegistryError('unknown_skill_version');
+    if (descriptor.state !== 'enabled') throw new SkillRegistryError('skill_not_enabled');
+    this.#pins.set(skillId, version);
+    return descriptor;
+  }
+
+  unpin(skillId: string): boolean { return this.#pins.delete(skillId); }
+
+  pinnedVersion(skillId: string): string | undefined { return this.#pins.get(skillId); }
+
+  /** An upgrade is only a proposal until it is approved. */
+  proposeUpgrade(skillId: string, version: string): { skillId: string; version: string; current: string | null } {
+    const descriptor = this.#skills.get(this.#key(skillId, version));
+    if (!descriptor || descriptor.state !== 'enabled') throw new SkillRegistryError('unknown_skill_version');
+    if (this.#pins.get(skillId) === version) throw new SkillRegistryError('already_pinned');
+    this.#upgrades.set(skillId, { version, proposedAt: this.#now() });
+    return { skillId, version, current: this.#pins.get(skillId) ?? null };
+  }
+
+  pendingUpgrade(skillId: string): string | undefined { return this.#upgrades.get(skillId)?.version; }
+
+  approveUpgrade(skillId: string): SkillDescriptor {
+    const proposal = this.#upgrades.get(skillId);
+    if (!proposal) throw new SkillRegistryError('no_pending_upgrade');
+    this.#upgrades.delete(skillId);
+    return this.pin(skillId, proposal.version);
+  }
+
+  rejectUpgrade(skillId: string): boolean { return this.#upgrades.delete(skillId); }
 }

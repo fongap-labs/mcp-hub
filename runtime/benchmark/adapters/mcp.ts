@@ -1,6 +1,7 @@
 import type { Artifacts, ScenarioStep } from '../core/types.ts';
 import type { AdapterCapabilities, AdapterContext, BenchmarkAdapter } from './types.ts';
 import { assertLoopbackBaseUrl } from './http.ts';
+import { readBoundedText } from './bounded.ts';
 
 export interface McpAdapterOptions {
   /** Loopback MCP endpoint, e.g. http://127.0.0.1:3000/ */
@@ -18,12 +19,6 @@ interface Exchange {
   id: number;
   result?: unknown;
   error?: unknown;
-}
-
-async function boundedText(response: Response, limit: number): Promise<string> {
-  const text = await response.text();
-  if (Buffer.byteLength(text) > limit) throw new Error('response_too_large');
-  return text;
 }
 
 /**
@@ -68,7 +63,7 @@ export function createMcpAdapter({
     const response = await fetch(base, {
       method: 'POST', headers: requestHeaders, body: JSON.stringify(body), redirect: 'error', signal,
     });
-    const text = await boundedText(response, maxResponseBytes);
+    const text = await readBoundedText(response, maxResponseBytes);
     if (!response.ok) {
       if (record) exchanges.push({ method, id, error: { status: response.status } });
       throw new Error('mcp_http_' + response.status);

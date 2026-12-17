@@ -30,6 +30,8 @@ export interface Env {
   MCP_INGEST_JWK: string;
   MCP_RUNTIME_KEY?: string;
   MCP_DISPATCH_QUEUE?: QueuePort;
+  /** Offline/air-gapped operation: no implicit outbound network or central queue. */
+  MCP_ISOLATED_MODE?: 'enabled';
 }
 export interface McpAuth {
   clientId: string;
