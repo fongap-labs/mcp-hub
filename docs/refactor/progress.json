@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 55,
+    "pending": 54,
     "regression": 0,
-    "awaitingReview": 2
+    "awaitingReview": 3
   },
   "tasks": [
     {
@@ -1104,18 +1104,22 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-connector-lifecycle",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "ConnectorRegistry 生命周期：注册（重复身份拒绝）、启用/停用（停用后执行引擎不可见）、健康检查",
+        "升级仅在候选连接器健康时替换，失败保留当前实现并报告版本",
+        "tests/core-contracts.test.js 覆盖可达性、健康委托、成功/失败升级与未知身份"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-03",
