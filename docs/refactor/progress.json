@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 0,
     "blocked": 1,
-    "pending": 54,
+    "pending": 50,
     "regression": 0,
-    "awaitingReview": 3
+    "awaitingReview": 7
   },
   "tasks": [
     {
@@ -1108,18 +1108,22 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-connector-lifecycle",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "ConnectorRegistry 生命周期：注册（重复身份拒绝）、启用/停用（停用后执行引擎不可见）、健康检查",
+        "升级仅在候选连接器健康时替换，失败保留当前实现并报告版本",
+        "tests/core-contracts.test.js 覆盖可达性、健康委托、成功/失败升级与未知身份"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-03",
@@ -1371,18 +1375,22 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-hub-tools",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "hub_search_tools：在授权工具集内按名称/描述/标签/参数检索，未授权工具永不出现",
+        "hub_call_tool：复用同一执行引擎、策略、参数校验与响应上限；只能调用本服务器模块的授权工具，不能递归调用 hub 工具，也不跨越 OAuth Resource 边界",
+        "tests/router-hardening.test.js：发现、调用、递归拒绝与未授权拒绝"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S06-06",
@@ -1415,18 +1423,22 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-agent-interop",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "tests/agent-interop.test.js：旧版客户端 initialize→tools/list→tools/call 全链路；现代客户端 server/discover→tools/list→tools/call 无握手",
+        "互操作矩阵：现代版本探测返回可识别的 -32022（应重试而非回退）；无现代错误体的旧式请求回退到握手路径；现代方法在旧版返回 -32601",
+        "跨代际工具执行结果一致（同一模块工具在两种客户端下返回相同内容）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S06-08",
@@ -1435,18 +1447,25 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-search-benchmark",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
-      "performanceEvidence": [],
+      "testEvidence": [
+        "benchmarks/tool-search-accuracy.mjs：固定 120 工具目录 + 11 条中英文标注查询，计算 Precision@5、Recall@5、Top-1 命中率、MRR",
+        "实测：Precision@5=1、Top-1 命中率=1、MRR=1、Recall@5=0.3333（每类 15 个工具，k=5 的固有上限）",
+        "上下文消耗：完整目录 21726B → Top-5 结果 922B（-95.8%）",
+        "tests/tool-search-accuracy.test.js 锁定固定数据集基线，变更须显式更新"
+      ],
+      "performanceEvidence": [
+        "本机 Node v26.13.0 实测（非 Cloudflare 生产指标）：检索上下文 922B，为完整目录的 4.2%"
+      ],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S07-01",
