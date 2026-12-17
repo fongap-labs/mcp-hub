@@ -48,7 +48,7 @@ export async function getSession(request: Request,env: Env): Promise<AdminSessio
   }catch{return null;}
 }
 function redirect(path: string,headers: Record<string, string>={}){return new Response(null,{status:303,headers:{'Location':path,'Cache-Control':'no-store',...headers}});}
-async function issueAdminSession(env: Env,subject: string): Promise<{session:AdminSession;cookie:string}> {
+export async function issueAdminSession(env: Env,subject: string): Promise<{session:AdminSession;cookie:string}> {
   const session: AdminSession={exp:now()+1800,csrf:randomId()};
   const body=b64u(encoder.encode(JSON.stringify({...session,sub:subject})));
   const value=body+'.'+await sign(env,body);
