@@ -10,7 +10,9 @@ function p95(samples) {
   return sorted[Math.min(sorted.length - 1, Math.ceil(0.95 * sorted.length) - 1)];
 }
 
-async function measure(operation, samples = 30) {
+async function measure(operation, samples = 50) {
+  // Warm up the JIT so cold-start samples do not dominate the p95 on shared runners.
+  for (let index = 0; index < 5; index += 1) await operation();
   const durations = [];
   for (let index = 0; index < samples; index += 1) {
     const started = performance.now();
