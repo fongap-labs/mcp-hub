@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startSelfHosted } from '../runtime/self-hosted/entry.ts';
+import { createLocalQueue } from '../runtime/self-hosted/queue.ts';
 import { localIdentityEnabled } from '../src/access.ts';
 import { totpAt } from '../src/totp.ts';
 
@@ -29,6 +30,24 @@ test('the self-hosted entry serves the shared core over Node HTTP', async () => 
     await server.close();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the local queue drains batches and honors retry', async () => {
+  const queue = createLocalQueue();
+  await queue.send({ type: 'a' });
+  await queue.sendBatch([{ body: { type: 'b' } }, { body: { type: 'c' } }]);
+  assert.equal(queue.size(), 3);
+  const seen = [];
+  const drained = await queue.drain(async batch => {
+    assert.equal(batch.queue, 'local');
+    for (const message of batch.messages) {
+      seen.push(message.body);
+      if (message.body.type === 'b') message.retry(); else message.ack();
+    }
+  });
+  assert.equal(drained, 3);
+  assert.deepEqual(seen, [{ type: 'a' }, { type: 'b' }, { type: 'c' }]);
+  assert.equal(queue.size(), 1, 'Retried messages stay queued');
 });
 
 test('the self-hosted entry is loopback-only', async () => {

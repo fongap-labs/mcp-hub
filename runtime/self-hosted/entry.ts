@@ -7,6 +7,7 @@ import { createWorkerApp } from '../../src/app.ts';
 import type { Env } from '../../src/types.ts';
 import { b64 } from '../../src/util.ts';
 import { sqliteDatabase, type SqliteDatabase } from './database.ts';
+import { createLocalQueue, type LocalQueue } from './queue.ts';
 
 /**
  * Self-hosted entry: the same shared core served over Node HTTP with a local
@@ -42,7 +43,7 @@ export function applyMigrations(db: SqliteDatabase, directory = MIGRATIONS): str
   return applied;
 }
 
-async function localEnvironment(publicUrl: string, databasePath: string, migrationsDirectory?: string): Promise<Env> {
+async function localEnvironment(publicUrl: string, databasePath: string, migrationsDirectory: string | undefined, queue: LocalQueue): Promise<Env> {
   const db = sqliteDatabase(databasePath);
   applyMigrations(db, migrationsDirectory);
   const keyring = b64(crypto.getRandomValues(new Uint8Array(32)));
@@ -65,6 +66,8 @@ async function localEnvironment(publicUrl: string, databasePath: string, migrati
     MCP_KEYRING_JSON: JSON.stringify({ v1: keyring }),
     MCP_ACTIVE_ID: 'v1',
     MCP_INGEST_JWK: JSON.stringify(jwk),
+    MCP_RUNTIME_KEY: b64(crypto.getRandomValues(new Uint8Array(32))),
+    MCP_DISPATCH_QUEUE: queue,
   };
 }
 
@@ -74,6 +77,7 @@ export async function startSelfHosted(options: SelfHostedOptions): Promise<SelfH
   const port = options.port ?? 0;
   if (!Number.isSafeInteger(port) || port < 0 || port > 65535) throw new TypeError('invalid_port');
   const app = createWorkerApp();
+  const localQueue = createLocalQueue();
   let env: Env | null = null;
   const server = createServer(async (incoming, outgoing) => {
     try {
@@ -89,6 +93,11 @@ export async function startSelfHosted(options: SelfHostedOptions): Promise<SelfH
       response.headers.forEach((value, key) => { headers[key] = value; });
       outgoing.writeHead(response.status, headers);
       outgoing.end(Buffer.from(await response.arrayBuffer()));
+      // Local dispatch: drain queued work through the same consumer the
+      // Worker uses. Failures stay in the queue for the next drain.
+      if (localQueue.size() > 0) {
+        void localQueue.drain(batch => app.queue(batch, env!)).catch(() => {});
+      }
     } catch {
       outgoing.writeHead(500, { 'content-type': 'application/json' });
       outgoing.end('{"error":"self_hosted_internal_error"}');
@@ -100,7 +109,7 @@ export async function startSelfHosted(options: SelfHostedOptions): Promise<SelfH
   });
   const actualPort = (server.address() as AddressInfo).port;
   const publicUrl = options.publicUrl ?? `http://${host}:${actualPort}`;
-  env = { ...await localEnvironment(publicUrl, options.databasePath, options.migrationsDirectory), ...(options.environment ?? {}) };
+  env = { ...await localEnvironment(publicUrl, options.databasePath, options.migrationsDirectory, localQueue), ...(options.environment ?? {}) };
   const readyEnv = env;
   return {
     url: publicUrl,
