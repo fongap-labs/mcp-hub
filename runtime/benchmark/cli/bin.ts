@@ -127,6 +127,31 @@ export async function main(argv: string[], io: CliIo): Promise<number> {
       }
       return code;
     }
+    if (command === 'ci') {
+      const profile = stringFlag(flags, 'profile', 'pr')!;
+      const profiles: Record<string, readonly string[]> = {
+        pr: ['core', 'regression'],
+        merge: ['core', 'regression', 'frontier', 'private'],
+        stable: ['core', 'regression', 'frontier', 'private'],
+        beta: ['core', 'regression', 'frontier', 'private'],
+      };
+      const categories = profiles[profile];
+      if (!categories) { io.stderr('unknown_profile:' + profile); return 2; }
+      const out = stringFlag(flags, 'out');
+      if (!out) { io.stderr('--out is required'); return 2; }
+      const results: RunResult[] = [];
+      for (const scenario of loadFixtureScenarios(FIXTURES).filter(entry => categories.includes(entry.category))) {
+        if (scenario.requirements.length > 0) { io.stdout(`${scenario.id}\tBlocked\trequires ${scenario.requirements.join(',')}`); continue; }
+        results.push(await runScenario(scenario, createDirectAdapter({ handlers: fixtureHandlers })));
+      }
+      mkdirSync(out, { recursive: true });
+      writeFileSync(join(out, 'results.json'), JSON.stringify({ schemaVersion: 1, profile, results }, null, 2));
+      writeFileSync(join(out, 'junit.xml'), renderReport(results, 'junit'));
+      writeFileSync(join(out, 'report.md'), renderReport(results, 'markdown'));
+      const passed = results.filter(result => result.status === 'Passed').length;
+      io.stdout(`profile=${profile} scenarios=${results.length} passed=${passed} out=${out}`);
+      return results.every(result => result.status === 'Passed') ? 0 : 1;
+    }
     if (command === 'replay') {
       const file = stringFlag(flags, 'file');
       if (!file) { io.stderr('--file is required'); return 2; }

@@ -105,6 +105,13 @@ test('CLI run writes results and reports; baseline and compare detect regression
     const blocked = await capture(['run', '--scenario', 'private.node-required']);
     assert.equal(blocked.code, 0);
     assert.match(blocked.output, /Blocked/);
+
+    const ci = await capture(['ci', '--profile', 'pr', '--out', join(dir, 'ci')]);
+    assert.equal(ci.code, 0, ci.errors);
+    assert.match(ci.output, /profile=pr/);
+    assert.ok(readFileSync(join(dir, 'ci', 'junit.xml'), 'utf8').includes('<testsuite'));
+    assert.ok(readFileSync(join(dir, 'ci', 'results.json'), 'utf8').includes('"profile": "pr"'));
+    assert.equal((await capture(['ci', '--profile', 'unknown', '--out', dir])).code, 2);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
