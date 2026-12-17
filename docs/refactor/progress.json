@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
   "workingBranch": "integration/combined-6prs",
-  "generatedAt": "2026-12-17T15:29:21.344Z",
+  "generatedAt": "2026-12-17T15:29:21.710Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 31,
+    "pending": 30,
     "regression": 0,
-    "awaitingReview": 2
+    "awaitingReview": 3
   },
   "tasks": [
     {
@@ -1177,18 +1177,23 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-upstream-oauth",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "上游 OAuth 元数据发现：读取受保护资源与授权服务器文档，所有端点经 SSRF 守卫",
+        "授权 URL 强制 PKCE S256、state、可选 scope/resource；code 交换与刷新使用表单请求",
+        "令牌响应有界且校验必需字段；错误响应不回显上游正文",
+        "tests/upstream-oauth.test.js 5/5"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-06",
