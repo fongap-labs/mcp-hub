@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "core.mean",
+  "version": "1.0.0",
+  "category": "core",
+  "requirements": [],
+  "input": { "task": "compute the arithmetic mean of a numeric sample" },
+  "fixtures": {},
+  "steps": [{ "action": "math.mean", "arguments": { "values": [1, 2, 3, 4] } }],
+  "assertions": [
+    { "type": "equals", "value": 2.5 },
+    { "type": "tool_execution_count", "path": "math.mean", "expected": 1 },
+    { "type": "external_model_requests", "expected": 0 },
+    { "type": "task_status", "expected": "completed" }
+  ],
+  "seed": 1,
+  "repeats": 2,
+  "timeoutMs": 5000,
+  "budget": { "maxToolCalls": 2, "maxExternalModelRequests": 0 },
+  "cleanup": "remove"
+}

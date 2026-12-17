@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "regression.rounding-half",
+  "version": "1.0.0",
+  "category": "regression",
+  "requirements": [],
+  "input": { "task": "rounding of an exactly representable half must not regress" },
+  "fixtures": {},
+  "steps": [{ "action": "math.round", "arguments": { "value": 1.25, "digits": 1 } }],
+  "assertions": [
+    { "type": "equals", "value": 1.3 },
+    { "type": "tool_execution_count", "path": "math.round", "expected": 1 }
+  ],
+  "seed": 2,
+  "repeats": 1,
+  "timeoutMs": 5000,
+  "budget": { "maxToolCalls": 1, "maxExternalModelRequests": 0 },
+  "cleanup": "remove"
+}
