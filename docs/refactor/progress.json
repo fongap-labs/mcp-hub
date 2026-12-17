@@ -2,8 +2,8 @@
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
   "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
-  "workingBranch": "codex/mcp-hub-combined-open-tasks",
-  "generatedAt": "2026-12-17T15:02:13.736Z",
+  "workingBranch": "integration/combined-6prs",
+  "generatedAt": "2026-12-17T17:32:43.350Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,13 +18,13 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 111,
+    "completed": 114,
     "verified": 0,
-    "inProgress": 1,
+    "inProgress": 0,
+    "awaitingReview": 19,
     "blocked": 1,
-    "pending": 31,
-    "regression": 0,
-    "awaitingReview": 0
+    "pending": 10,
+    "regression": 0
   },
   "tasks": [
     {
@@ -1152,18 +1152,23 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-tool-catalog",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "目录摘要内容寻址：仅覆盖稳定声明字段，键与工具顺序归一，重复发现不升版本",
+        "真实变更才升版本并置待通知标记；客户端通知后确认清除；首次发现不推送",
+        "差异报告新增/移除/变更/未变；多连接器独立跟踪",
+        "tests/tool-catalog.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-05",
@@ -1172,18 +1177,23 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-upstream-oauth",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "上游 OAuth 元数据发现：读取受保护资源与授权服务器文档，所有端点经 SSRF 守卫",
+        "授权 URL 强制 PKCE S256、state、可选 scope/resource；code 交换与刷新使用表单请求",
+        "令牌响应有界且校验必需字段；错误响应不回显上游正文",
+        "tests/upstream-oauth.test.js 5/5"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-06",
@@ -1241,18 +1251,22 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-openapi-connector",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "受控 OpenAPI 连接器：操作全部来自文档，基准 URL 经 SSRF 守卫，路径参数编码，拒绝未声明参数",
+        "响应有界；凭据仅经 Authorization 头；上游错误失败关闭",
+        "tests/openapi-connector.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S05-09",
@@ -1335,18 +1349,20 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "hub_search_tools 仅检索 auth.allowedTools 范围内的工具（ToolIndex allowedToolIds），未授权工具永不出现；tests/router-hardening.test.js 覆盖"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "6b60f92",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S06-04",
@@ -2178,18 +2194,23 @@
         "S05",
         "S06"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-skill-upgrade",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "版本锁定：pin/unpin，钉定版本优先于更高版本",
+        "升级审核：propose→approve/reject，提案本身不改变解析结果",
+        "退役：钉定版本退役后不可解析，必须显式 unpin，绝不静默降级",
+        "tests/skill-upgrade.test.js 4/4（含既有注册表测试共 9/9）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S10-04",
@@ -2426,18 +2447,22 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-admin-approvals",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/223",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "/admin/approvals 只读视图：审批行重新校验绑定（策略/授权/owner/工具/参数），过期或失效明确标注",
+        "不显示任务正文或凭据；需要 Access + 本地 TOTP 会话",
+        "tests/admin-approvals.test.js 2/2（状态判定与会话门槛）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-05",
@@ -2447,18 +2472,22 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-admin-runners",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "/admin/runners 只读视图：Runner 容量/可用性、活动租约、派发状态汇总、能力清单（确定性排序）",
+        "不查询或显示令牌、哈希或任务正文；需要 Access + 本地 TOTP 会话",
+        "tests/admin-runners.test.js（汇总）与 admin-automation.test.js（页面与会话门槛）2/2"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-06",
@@ -2489,18 +2518,22 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-observability",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "结构化运行事件：固定 schema，只拷贝已知字段，字符串脱敏并有界",
+        "工具失败路径接入 logEvent（warn，含 client/tool/outcome），不含请求内容",
+        "tests/observability.test.js 3/3 与 router 测试 15/15"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-08",
@@ -2510,18 +2543,23 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
-      "pullRequest": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-admin-diagnostics",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "只读诊断页 /admin/diagnostics：数据库探测、密钥材料可用性、队列/运行时控制配置、写/内容模式、构建号、Runner 汇总、模块与工具数",
+        "仅报告布尔与计数，绝不显示密钥、令牌、密文或上游错误正文；需 Access + 本地 TOTP 会话",
+        "同时为 /admin/benchmark 补充本地会话校验（此前仅依赖 Access）",
+        "tests/admin-automation.test.js 与 benchmark-report 测试 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-09",
@@ -2531,18 +2569,22 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-admin-api-tests",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "管理后台自动化：Access 保护、会话与 CSRF、跨源拒绝、静态资源",
+        "真实权限变更 API：批准客户端（Resource/工具校验）→ 数据库状态更新 → 撤销 → auth_version 递增",
+        "tests/admin-automation.test.js 通过"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c47e014",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S12-01",
@@ -2577,7 +2619,7 @@
         "S04",
         "S05"
       ],
-      "status": "in_progress",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": "codex-mcp-hub-self-hosted",
@@ -2587,13 +2629,14 @@
         "runtime/self-hosted/database.ts：node:sqlite 实现 Database 端口（prepare/bind/first/all/run/batch 事务）",
         "本地密钥与迁移已就绪；本地身份（管理后台）、本地队列与凭据存储适配仍待实现",
         "本地身份：MCP_LOCAL_IDENTITY=enabled 仅在回环 HTTP 部署生效，/admin 由现有 TOTP 会话保护（登录 303 + HttpOnly Cookie）；tests/self-hosted-entry.test.js 3/3",
-        "本地队列：createLocalQueue 实现 QueuePort，drain 复用同一 queue consumer，retry 保留消息；自托管入口在请求后本地排空（tests/self-hosted-entry.test.js 4/4）"
+        "本地队列：createLocalQueue 实现 QueuePort，drain 复用同一 queue consumer，retry 保留消息；自托管入口在请求后本地排空（tests/self-hosted-entry.test.js 4/4）",
+        "凭据存储：keyringCredentialStore 经 SQLite 往返，owner 作为 AAD 防止跨账号解密（tests/self-hosted-credentials.test.js）"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "7321e74",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "剩余：本地身份、本地队列与凭据存储适配"
+      "nextAction": "已合并；无需重复开发"
     },
     {
       "taskId": "S12-03",
@@ -2628,18 +2671,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-stdio",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "Local MCP Host：管理一个 stdio MCP 子进程，按 id 复用并发 JSON-RPC 请求",
+        "有界行读取、请求超时、子进程退出/不可用即拒绝挂起请求；子进程 stderr 永不外泄",
+        "tests/local-mcp-host.test.js 4/4（并发、超时/退出、非法输出/超长行、配置校验）"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-05",
@@ -2649,18 +2696,23 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-stdio",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "stdio 传输：逐行 JSON-RPC，经共享核心处理；通知与 202 响应不输出",
+        "无 OAuth 令牌时统一返回认证挑战（认证先于解析与分发，行为一致）",
+        "行长度有界，超限拒绝；本地环境可复用 localEnvironment 导出",
+        "tests/self-hosted-stdio.test.js 2/2"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-06",
@@ -2670,18 +2722,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-host-manager",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "按需启动：首次使用才启动；并发 acquire 单飞共享同一 host",
+        "引用计数释放；空闲窗口后回收；容量不足时先回收再淘汰最旧空闲，全部繁忙则失败关闭",
+        "drain 确定性关闭全部；tests/host-manager.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-07",
@@ -2691,18 +2747,23 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-process-supervision",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "崩溃恢复：滚动窗口内有界重启 + 指数退避，超限放弃；成功即清零",
+        "进程树安全关闭：Windows taskkill /T /F；POSIX 以进程组 TERM→KILL 升级；已退出识别",
+        "tests/process-supervision.test.js 3/3",
+        "supervisor：崩溃重启状态机与配置热更新（终止当前进程树后以新定义启动），事件可观测；测试 5/5"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-08",
@@ -2712,18 +2773,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-isolated-mode",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "隔离网络端口：仅显式允许的主机可达，公网强制 HTTPS，回环需显式开启，URL 凭据拒绝",
+        "隔离模式在 /health 中真实报告（MCP_ISOLATED_MODE=enabled），不推测；不隐含中央队列",
+        "tests/isolated-mode.test.js 2/2 与 admin-automation 健康断言"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-09",
@@ -2733,18 +2798,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-offline-license",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "离线许可：Ed25519 签名声明（功能、主体、签发/到期、节点上限），本地公钥验证，无任何网络访问",
+        "规范化形式固定字段顺序并排序功能；过期、未生效、缺功能分别报告；篡改/密钥不符/畸形均拒绝",
+        "tests/license.test.js 4/4"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S12-10",
@@ -2754,18 +2823,22 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-evidence-export",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "证据导出：版本、构建、环境指纹、脱敏配置、最近变更、测试结果统一 JSON（schemaVersion 1）",
+        "配置按键名脱敏并排序、限量；秘密值不出现在序列化结果中；非法输入拒绝",
+        "tests/evidence-export.test.js 3/3"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S13-01",
@@ -3147,18 +3220,21 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-isolated-deployment-test",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "隔离部署测试：仅回环绑定、本地服务期间零外部 fetch（拦截断言）、状态只落本地 SQLite、MCP 仍要求 OAuth",
+        "tests/isolated-deployment.test.js 1/1"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-09",
@@ -3167,18 +3243,23 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-budget-validation",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
-      "performanceEvidence": [],
+      "testEvidence": [
+        "设计目标严格低于平台硬限制；预算分级驱动准入策略",
+        "tests/resource-budget-validation.test.js 2/2（含真实测量，非编造）"
+      ],
+      "performanceEvidence": [
+        "本机 Node 实测 p95：工具检索/ Schema 校验/ 20 步工作流均远低于 5ms 的 CPU 设计目标（测试断言）"
+      ],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-10",
@@ -3211,18 +3292,22 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-dedup-bound",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "引用扫描：无可安全删除的失效实现；独立核心模块为尚未接入的已交付能力，兼容入口（mcp.ts、mcp-registry.ts、runtime/*.mjs）服务外部消费者",
+        "去重：HTTP 与 MCP 适配器共享有界响应读取（MCP 改为流式并在超限时提前取消，不再整体缓冲）",
+        "适配器测试 5/5；npm run validate 通过"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S14-12",
@@ -3231,18 +3316,22 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-docs",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "docs/DEVELOPMENT.md：开发环境、命令、目录、测试、Benchmark、自托管、发布与安全底线（中文）",
+        "docs/README.md 索引补齐开发指南、自托管、发布回滚、Benchmark 与协议版本合同；引用文件均已存在",
+        "仅文档变更；npm run validate 通过"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S01-10",

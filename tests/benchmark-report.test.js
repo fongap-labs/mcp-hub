@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { benchmarkReportPage, submitBenchmarkReport, validateBenchmarkHtml } from '../src/control/benchmark-report.ts';
+import { issueAdminSession } from '../src/admin.ts';
 import { renderHtmlReport } from '../runtime/benchmark/reports/html.ts';
 
 const run = {
@@ -70,11 +71,22 @@ test('the control endpoint authenticates with the Hub runtime key', async () => 
 
 test('the admin page serves the stored report under a script-free CSP', async () => {
   const { env } = fakeEnv({ row: { html: goodHtml, environment: 'node-v26.13.0 win32-x64', created_at: 1 } });
-  const response = await benchmarkReportPage(new Request('https://mcp.example/admin/benchmark'), env);
+  env.MCP_COOKIE_KEY = 'k'.repeat(48);
+  env.MCP_PUBLIC_URL = 'http://127.0.0.1:8787';
+  env.MCP_LOCAL_IDENTITY = 'enabled';
+  const cookie = (await issueAdminSession(env, 'local:admin')).cookie.split(';')[0];
+  const authorized = new Request('http://127.0.0.1:8787/admin/benchmark', { headers: { Cookie: cookie } });
+  const response = await benchmarkReportPage(authorized, env);
   assert.ok(response.headers.get('Content-Security-Policy').includes("default-src 'none'"));
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
   assert.equal(await response.text(), goodHtml);
-  const empty = await benchmarkReportPage(new Request('https://mcp.example/admin/benchmark'), fakeEnv().env);
+  const unauthorized = await benchmarkReportPage(new Request('https://mcp.example/admin/benchmark'), env);
+  assert.equal(unauthorized.status, 401, 'The report requires an admin session');
+  const emptyEnv = fakeEnv().env;
+  emptyEnv.MCP_COOKIE_KEY = env.MCP_COOKIE_KEY;
+  emptyEnv.MCP_PUBLIC_URL = env.MCP_PUBLIC_URL;
+  emptyEnv.MCP_LOCAL_IDENTITY = env.MCP_LOCAL_IDENTITY;
+  const empty = await benchmarkReportPage(authorized, emptyEnv);
   assert.equal(empty.status, 404);
   const notGet = await benchmarkReportPage(new Request('https://mcp.example/admin/benchmark', { method: 'POST' }), env);
   assert.equal(notGet.status, 405);

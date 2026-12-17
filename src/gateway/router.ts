@@ -18,6 +18,7 @@ import {
   MODERN_CACHE_TTL_MS, completeResult, validateModernRequest,
 } from './modern.ts';
 import { openSubscriptionStream, progressStream, type ProgressReporter } from './stream.ts';
+import { logEvent } from '../observability.ts';
 import { validateArguments } from '../core/schema.ts';
 import { ToolIndex } from '../core/tool-index.ts';
 
@@ -292,6 +293,10 @@ export async function processMcp(request: Request, env: Env, auth: McpAuth, serv
         }
         if (error instanceof InvalidToolArguments) return { error: { code: -32602, message: `Invalid arguments: ${error.message}` } };
         if (error instanceof ToolNotAuthorized) return { error: { code: -32602, message: 'Unknown or unauthorized tool' } };
+        logEvent({
+          type: 'tool.failure', severity: 'warn', clientId: identity.clientId,
+          toolId: toolPolicyId(server.module.id, tool.name), outcome: 'tool_error',
+        });
         const failure = toolError(error instanceof McpPublicError ? error.message : 'Operation failed');
         return { result: modern ? completeResult(server, failure) : failure };
       }
