@@ -10,7 +10,7 @@ import { openDatabase } from './helpers/database.js';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const origin = 'https://mcp.example';
-const { db } = openDatabase();
+const { db, sqlite } = openDatabase();
 let accessAssertion = '';
 const req = (path, method = 'GET', body = null, headers = {}) => new Request(origin + path, {
   method,
@@ -50,6 +50,28 @@ test('admin pages are Access-protected, session-gated and CSRF-checked', async (
   const cookie = login.headers.get('set-cookie').split(';')[0];
   const session = await getSession(req('/admin', 'GET', null, { Cookie: cookie }), env);
   assert.ok(session?.csrf, 'A signed session with a CSRF nonce is issued');
+
+  // A real policy mutation: approve a client, then revoke it.
+  sqlite.prepare('INSERT INTO oauth_clients(client_id,client_name,redirect_uris,approved,allowed_owners,allow_write,created_at) VALUES(?,?,?,?,?,?,?)')
+    .run('client-e2e', 'E2E Client', '["http://127.0.0.1:1234/cb"]', 0, '[]', 0, Date.now());
+  const mutation = body => worker.fetch(req('/admin/api/client-approval', 'POST', JSON.stringify(body), {
+    'Content-Type': 'application/json', Origin: origin, Cookie: cookie, 'X-CSRF-Token': session.csrf,
+  }), env);
+  const approval = await mutation({
+    clientId: 'client-e2e', approved: true, allowedOwners: [],
+    allowedResources: ['synthetic'], allowedTools: ['synthetic:synthetic_rule_evaluate'], allowWrite: false,
+  });
+  assert.equal(approval.status, 200, await approval.clone().text());
+  const approved = sqlite.prepare('SELECT approved,allowed_resources,allowed_tools,auth_version FROM oauth_clients WHERE client_id=?').get('client-e2e');
+  assert.equal(approved.approved, 1);
+  assert.ok(String(approved.allowed_tools).includes('synthetic_rule_evaluate'));
+  assert.ok(String(approved.allowed_resources).includes('synthetic'));
+  const revoke = await mutation({ clientId: 'client-e2e', approved: false });
+  assert.equal(revoke.status, 200);
+  const revoked = sqlite.prepare('SELECT approved,allowed_tools,auth_version FROM oauth_clients WHERE client_id=?').get('client-e2e');
+  assert.equal(revoked.approved, 0);
+  assert.equal(revoked.allowed_tools, '[]');
+  assert.ok(revoked.auth_version > approved.auth_version, 'Every policy change bumps the auth version');
 
   const css = await worker.fetch(req('/admin/app.css'), env);
   assert.equal(css.status, 200);
