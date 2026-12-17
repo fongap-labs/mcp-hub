@@ -9,6 +9,7 @@ import {renderAccessDenied,renderLanguageSwitcher} from './admin-render.ts';
 import {protectedMetadata,serverMetadata,registerClient,authorizeGet,authorizePost,tokenEndpoint,revokeToken,validateMcpToken,challenge,cleanExpired} from './oauth.ts';
 import {adminRoute,adminPage} from './admin.ts';
 import {benchmarkReportPage,submitBenchmarkReport} from './control/benchmark-report.ts';
+import {runnersPage} from './admin-runners.ts';
 import {serverForPath,serverForMetadata,moduleForAdminPath} from './gateway/registry.ts';
 import {processMcp} from './gateway/router.ts';
 import {createServerRuntime} from './gateway/runtime.ts';
@@ -81,6 +82,7 @@ export function createWorkerApp() {
           ? adminPage(request,env,serviceAdmin)
           : json({error:'Not found'},404);
         if(path==='/admin/benchmark'&&request.method==='GET')return benchmarkReportPage(request,env);
+        if(path==='/admin/runners'&&request.method==='GET')return runnersPage(request,env);
         if(path==='/admin'||path.startsWith('/admin/'))return await adminRoute(request,env);
         const mcpServer=serverForPath(path);
         if(mcpServer){

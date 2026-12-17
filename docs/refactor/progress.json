@@ -22,9 +22,9 @@
     "verified": 0,
     "inProgress": 1,
     "blocked": 1,
-    "pending": 33,
+    "pending": 32,
     "regression": 0,
-    "awaitingReview": 0
+    "awaitingReview": 1
   },
   "tasks": [
     {
@@ -2443,18 +2443,22 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
-      "implementationCommit": null,
-      "branch": null,
+      "implementationCommit": "pending",
+      "branch": "codex-mcp-hub-admin-runners",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "/admin/runners 只读视图：Runner 容量/可用性、活动租约、派发状态汇总、能力清单（确定性排序）",
+        "不查询或显示令牌、哈希或任务正文；需要 Access + 本地 TOTP 会话",
+        "tests/admin-runners.test.js（汇总）与 admin-automation.test.js（页面与会话门槛）2/2"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "在 PR 中等待审核"
     },
     {
       "taskId": "S11-06",

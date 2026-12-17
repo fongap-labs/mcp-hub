@@ -61,6 +61,13 @@ test('admin pages are Access-protected, session-gated and CSRF-checked', async (
   assert.ok(serviceHtml.includes('synthetic:synthetic_rule_evaluate'), 'The service page lists the tool policy id');
   assert.ok(serviceHtml.includes('synthetic_skill_info'), 'Every declared tool is listed');
 
+  const runners = await worker.fetch(req('/admin/runners', 'GET', null, { Cookie: cookie }), env);
+  assert.equal(runners.status, 200);
+  const runnersHtml = await runners.text();
+  assert.ok(runnersHtml.includes('Runner 与执行资源'));
+  const anonymousRunners = await worker.fetch(req('/admin/runners'), env);
+  assert.equal(anonymousRunners.status, 401, 'Runner resources require an admin session');
+
   const withoutCsrf = await worker.fetch(req('/admin/api/client-approval', 'POST',
     JSON.stringify({ clientId: 'client-x', approved: false }),
     { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie }), env);
