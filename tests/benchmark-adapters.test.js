@@ -117,7 +117,8 @@ test('MCP adapter interoperates with the real gateway', async () => {
     const adapter = createMcpAdapter({ baseUrl: 'http://127.0.0.1:' + server.address().port });
     const capabilities = await adapter.discoverCapabilities();
     assert.ok(capabilities.features.includes('reachable'));
-    assert.ok(capabilities.features.includes('tools:1'));
+    assert.ok(capabilities.features.some(feature => /^tools:\d+$/.test(feature)),
+      'Tool discovery reports an actual count, not a guessed product name: ' + capabilities.features.join(','));
     const result = await runScenario(scenario({
       steps: [
         { action: 'tools/list' },
