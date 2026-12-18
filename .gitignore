@@ -2,6 +2,8 @@ node_modules/
 .wrangler/
 dist/
 .dev.vars
+.dev.vars.*
+!.dev.vars.example
 .env
 .env.*
 *.pem
@@ -10,6 +12,5 @@ dist/
 .DS_Store
 
 .secrets.json
-.dev.vars.*
 wrangler.user.jsonc
 .deploy-tmp/
