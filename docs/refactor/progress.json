@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
   "workingBranch": null,
-  "generatedAt": "2026-12-18T01:37:12.818Z",
+  "generatedAt": "2026-12-18T01:45:32.578Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -19,10 +19,10 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 141,
+    "completed": 142,
     "verified": 0,
     "inProgress": 0,
-    "awaitingReview": 1,
+    "awaitingReview": 0,
     "blocked": 1,
     "pending": 1,
     "regression": 0
@@ -2931,23 +2931,23 @@
         "S03",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": "refactor/s11-06-skills",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/256",
       "acceptanceCriteria": [],
       "testEvidence": [
         "管理后台新增 Skill 目录与商业权益管理页及表单动作（会话 + 同源 + CSRF）；D1 持久化 Skill 版本、固定版本、升级提案与授权额度；tests/admin-skills.test.js 15 项与 admin-automation 端到端通过；npm run validate 364/365（唯一失败为已知 CPU p95 并行抖动，单独运行通过）。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c6de87cd036541a835bb96be9b73ec61a2554c51",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "PR 审核合并后更新为 completed 并记录验证提交。",
+      "nextAction": "业务验收（Phase B）：管理后台与权益执行链路联合验收。",
       "implementationStatus": "implemented",
       "engineeringStatus": "passed",
-      "deliveryStatus": "pr_open",
+      "deliveryStatus": "merged",
       "acceptanceStatus": "not_started"
     },
     {
