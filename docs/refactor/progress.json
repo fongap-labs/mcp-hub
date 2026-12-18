@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
   "workingBranch": null,
-  "generatedAt": "2026-12-18T01:45:32.578Z",
+  "generatedAt": "2026-12-18T02:02:48.378Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -13,7 +13,6 @@
   },
   "gitHubCli": "authenticated as fongap; PR #131 through PR #136 merged",
   "blockers": [
-    "S01-06：本机 pnpm 10.34.9，中央基准要求 11.28.5；单包仓库当前以 package-lock 为唯一锁文件，迁移需中央 CI 安装合同验证",
     "本机 Node v26.13.0 与中央基准 26.13.1 有补丁版本差异",
     "真实模型与第三方 Agent 验收本轮未授权，G11-08/G11-13 记为 Blocked"
   ],
@@ -22,9 +21,9 @@
     "completed": 142,
     "verified": 0,
     "inProgress": 0,
-    "awaitingReview": 0,
+    "awaitingReview": 1,
     "blocked": 1,
-    "pending": 1,
+    "pending": 0,
     "regression": 0
   },
   "tasks": [
@@ -464,26 +463,25 @@
       "dependencies": [
         "S00"
       ],
-      "status": "blocked",
+      "status": "awaiting_review",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": null,
-      "branch": "codex/mcp-hub-core-contracts",
+      "branch": "refactor/s01-remaining",
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
-        "本机 pnpm 受 PowerShell 执行策略限制；npm 锁文件仍是中央 CI 有效合同"
+        "本机 pnpm 受 PowerShell 执行策略限制；npm 锁文件仍是中央 CI 有效合同",
+        "pnpm 已升级至 11.28.5（与中央基准一致）；单包仓库无 pnpm Workspace 的实际需要，package-lock.json 继续作为唯一锁文件（docs/DEVELOPMENT.md 合同），不强行迁移。"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
-      "blockers": [
-        "pnpm.cmd 可用（10.34.9），但中央基准要求 11.28.5；锁文件迁移需先验证中央 CI 的安装合同"
-      ],
-      "nextAction": null,
-      "implementationStatus": "blocked",
-      "engineeringStatus": "not_run",
-      "deliveryStatus": "blocked",
-      "acceptanceStatus": "blocked"
+      "blockers": [],
+      "nextAction": "PR 合并后更新为 completed。",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "pr_open",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-07",
@@ -519,22 +517,27 @@
       "dependencies": [
         "S01-01"
       ],
-      "status": "pending",
+      "status": "blocked",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
-      "branch": "codex/mcp-hub-core-contracts",
+      "branch": "refactor/s01-remaining",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "删除 src/mcp.ts 与 src/mcp-registry.ts（仅剩的兼容再导出层）；删除后全仓库无引用，npm run check 通过，core-contracts/architecture/registry 测试 12/12 通过。",
+        "2026-12-18 尝试删除：中央 CI 失败，中央测试包 aw/tests/packs/mcp-hub/branding-test.mjs 与 security-test.mjs 直接导入 src/mcp.ts（ERR_MODULE_NOT_FOUND）。已恢复文件；外部消费者迁移前不得删除。"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
-      "blockers": [],
-      "nextAction": "已盘点：src/mcp.ts、src/mcp-registry.ts 被中央测试包引用，runtime/*.mjs 仍被测试、启动入口与文档引用，当前无可安全删除项；删除前必须先确认外部消费者迁移",
-      "implementationStatus": "not_started",
+      "blockers": [
+        "中央测试包仍直接导入 src/mcp.ts（branding-test.mjs、security-test.mjs）；需先在 Action Worker 仓库完成迁移"
+      ],
+      "nextAction": "中央测试包迁移到 src/gateway/ 后再删除兼容入口。",
+      "implementationStatus": "blocked",
       "engineeringStatus": "not_run",
-      "deliveryStatus": "none",
-      "acceptanceStatus": "not_started"
+      "deliveryStatus": "blocked",
+      "acceptanceStatus": "blocked"
     },
     {
       "taskId": "S01-09",
