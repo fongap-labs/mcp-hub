@@ -24,8 +24,8 @@
     "runtime:runner": "node --experimental-strip-types --experimental-sqlite runtime/start-coding-runner.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
-    "@types/node": "^26.6.11",
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "26.6.11",
     "typescript": "7.0.2",
     "wrangler": "^4.44.0"
   },
