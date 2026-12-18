@@ -209,6 +209,19 @@
     "authorize": "Authorize this client",
     "unknownClient": "If you do not recognize this client, close the page without granting access."
   },
+  "LANDING": {
+    "eyebrow": "Universal MCP gateway",
+    "tagline": "Connect once, reuse across agents",
+    "intro": "An AI capability hub with unified tool discovery, permissions, execution and OAuth; runs on Cloudflare or in a private deployment.",
+    "featureDiscovery": "Unified tool discovery and invocation",
+    "featureSecurity": "Identity, permissions, approvals and credential isolation",
+    "featureConnectors": "GitHub, remote MCP, OpenAPI and professional capability connectors",
+    "featureDeployment": "Cloud, HomeServer and isolated deployments",
+    "endpointLabel": "MCP endpoint",
+    "adminLabel": "Admin console",
+    "docsLabel": "Docs and source",
+    "footer": "Independently built by Fongap Labs; not affiliated with any upstream product"
+  },
   "SKILLS_ADMIN": {
     "title": "Skills and entitlements",
     "intro": "Manage skill versions, pins, upgrade proposals and commercial quotas. Every change is persisted in D1; identity, policy and entitlements are still checked before execution.",

@@ -17,6 +17,7 @@ import {serverForPath,serverForMetadata,moduleForAdminPath} from './gateway/regi
 import {processMcp} from './gateway/router.ts';
 import {createServerRuntime} from './gateway/runtime.ts';
 import {logFailure} from './observability.ts';
+import {LANDING_CSS,landingPage} from './landing.ts';
 import {heartbeatRunner,registerRunner} from './control/runner-registry.ts';
 import {acceptRunnerDispatch,cancelDispatch,consumeDispatchQueue,createDispatch,getDispatchStatus,maintainDispatches,
   nextRunnerDispatch,reconcileDispatch,renewRunnerDispatch,rejectRunnerDispatch,reportRunnerQuota} from './control/dispatch.ts';
@@ -42,6 +43,10 @@ export function createWorkerApp() {
         const url=new URL(request.url), path=url.pathname;
         if(path==='/language')return updateUiLocale(request);
         if(path==='/brand/icon.svg'&&request.method==='GET')return new Response(BRAND_ICON,{headers:{'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
+        if(path==='/brand/landing.css'&&request.method==='GET')return new Response(LANDING_CSS,{headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
+        // Browser navigation of the root shows a static public page; MCP
+        // clients never send Accept: text/html and keep the protocol path.
+        if(path==='/'&&request.method==='GET'&&!request.headers.get('Authorization')&&(request.headers.get('Accept')||'').includes('text/html'))return landingPage(request);
         if(path==='/health'&&request.method==='GET'){
           // Deployment readiness must verify key material can actually be
           // imported. Presence-only checks allowed a green deploy even when
