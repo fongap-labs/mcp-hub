@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createRunnerDaemon, createRunnerSequenceStore } from '../runtime/runner-daemon.mjs';
+import { createRunnerDaemon, createRunnerSequenceStore } from '../runtime/runner-daemon.ts';
 
 const offer = {
   dispatchId: 'dispatch_' + 'a'.repeat(43),
