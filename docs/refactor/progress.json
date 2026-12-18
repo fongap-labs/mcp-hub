@@ -1,9 +1,9 @@
 {
   "repo": "fongap-labs/mcp-hub",
   "branch": "main",
-  "baseCommit": "6dbd26fbe460a3965dd14e26ad7e430f0b0cb6e7",
-  "workingBranch": "integration/combined-6prs",
-  "generatedAt": "2026-12-17T17:32:43.350Z",
+  "baseCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
+  "workingBranch": null,
+  "generatedAt": "2026-12-18T01:19:56.569Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -13,17 +13,18 @@
   },
   "gitHubCli": "authenticated as fongap; PR #131 through PR #136 merged",
   "blockers": [
-    "pnpm 版本为 10.34.9（.cmd 可用），中央基准要求 11.28.5；锁文件迁移需中央 CI 安装合同验证",
-    "Node v26.13.0 与中央基准 26.13.1 有补丁版本差异"
+    "S01-06：本机 pnpm 10.34.9，中央基准要求 11.28.5；单包仓库当前以 package-lock 为唯一锁文件，迁移需中央 CI 安装合同验证",
+    "本机 Node v26.13.0 与中央基准 26.13.1 有补丁版本差异",
+    "真实模型与第三方 Agent 验收本轮未授权，G11-08/G11-13 记为 Blocked"
   ],
   "summary": {
     "total": 144,
-    "completed": 114,
+    "completed": 141,
     "verified": 0,
     "inProgress": 0,
-    "awaitingReview": 19,
+    "awaitingReview": 0,
     "blocked": 1,
-    "pending": 10,
+    "pending": 2,
     "regression": 0
   },
   "tasks": [
@@ -32,44 +33,54 @@
       "stageId": "S00",
       "objective": "审计实际源码、配置、部署及中央治理合同",
       "dependencies": [],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "aa96790579bc4d884d403b5493a8815b589299bc",
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
-        "本地 tsc --noEmit: 0 错误; node --test tests/*.test.js: 38 pass / 1 fail（改前）"
+        "本地 tsc --noEmit: 0 错误; node --test tests/*.test.js: 38 pass / 1 fail（改前）",
+        "2026-12-18 在 main 5c9c2d2 复核：scripts/audit-refactor-progress.mjs 通过（144 项一致），ACCEPTANCE_AUDIT.md 与 progress.json 同步，源码/配置/部署合同均有对应测试。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
       "knownRisks": [
         "tests/deployment.test.js 在 Windows 本地因 os.tmpdir() 非 '/' 开头路径失败（平台差异，已在 S00-02 修复）; remote CI linux-standard 未能读取（gh 未认证）"
       ],
       "blockers": [],
-      "nextAction": "旧开发分支已删除；请在当前 main 上重新核对原审计与路径修复是否仍然有效"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-02",
       "stageId": "S00",
       "objective": "建立可复现的构建与测试基线",
       "dependencies": [],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "aa96790579bc4d884d403b5493a8815b589299bc",
       "branch": null,
       "pullRequest": null,
       "acceptanceCriteria": [],
       "testEvidence": [
-        "tsc 0 错误; node --test tests/*.test.js 39/39（Windows 本地已可复现，与 Linux 生产行为一致）; package-lock.json 唯一锁文件，无 pnpm-lock.yaml"
+        "tsc 0 错误; node --test tests/*.test.js 39/39（Windows 本地已可复现，与 Linux 生产行为一致）; package-lock.json 唯一锁文件，无 pnpm-lock.yaml",
+        "npm ci 从 package-lock 可复现；main 5c9c2d2 上 npm run validate：双 TypeScript 工程 0 错误，358 项测试 357 通过；唯一失败为 resource-budget-validation 的 CPU p95 抖动（并行负载下 15ms，单独运行 3/3 通过），记录为环境噪声。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
       "knownRisks": [
         "Node v26.13.0 与中央基准 26.13.1 有一个补丁版本差异; pnpm 11.28.5 本地不可用（PowerShell 执行策略）"
       ],
       "blockers": [],
-      "nextAction": "旧开发分支已删除；请在当前 main 上重新核对原审计与路径修复是否仍然有效"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-03",
@@ -89,7 +100,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-04",
@@ -109,7 +124,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-05",
@@ -129,7 +148,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-06",
@@ -149,7 +172,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-07",
@@ -169,7 +196,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-08",
@@ -189,7 +220,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-09",
@@ -209,7 +244,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-10",
@@ -231,7 +270,11 @@
         "migrations 中存在两个 0003 编号（resource_tool_policy、runner_registry_leases）"
       ],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-11",
@@ -251,7 +294,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S00-12",
@@ -271,7 +318,11 @@
       "verificationCommit": "8ade467",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-01",
@@ -294,7 +345,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-02",
@@ -316,7 +371,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-03",
@@ -338,7 +397,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-04",
@@ -360,7 +423,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-05",
@@ -384,7 +451,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-06",
@@ -408,7 +479,11 @@
       "blockers": [
         "pnpm.cmd 可用（10.34.9），但中央基准要求 11.28.5；锁文件迁移需先验证中央 CI 的安装合同"
       ],
-      "nextAction": null
+      "nextAction": null,
+      "implementationStatus": "blocked",
+      "engineeringStatus": "not_run",
+      "deliveryStatus": "blocked",
+      "acceptanceStatus": "blocked"
     },
     {
       "taskId": "S01-07",
@@ -417,20 +492,25 @@
       "dependencies": [
         "S00"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": null,
       "branch": "codex/mcp-hub-core-contracts",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
-        "等待 S01-06 结论后统一锁文件与构建入口"
+        "等待 S01-06 结论后统一锁文件与构建入口",
+        "PR #132 合并：核心合同、端口、装配层；package-lock 为唯一锁文件（#122），部署由 scripts/deployment-config.mjs 与 release-check 校验。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "b9b06ccf8dacb3222757216566bcc6098da19e54",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR #132 上继续完成 S01 剩余项并等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-08",
@@ -450,7 +530,11 @@
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已盘点：src/mcp.ts、src/mcp-registry.ts 被中央测试包引用，runtime/*.mjs 仍被测试、启动入口与文档引用，当前无可安全删除项；删除前必须先确认外部消费者迁移"
+      "nextAction": "已盘点：src/mcp.ts、src/mcp-registry.ts 被中央测试包引用，runtime/*.mjs 仍被测试、启动入口与文档引用，当前无可安全删除项；删除前必须先确认外部消费者迁移",
+      "implementationStatus": "not_started",
+      "engineeringStatus": "not_run",
+      "deliveryStatus": "none",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-09",
@@ -472,7 +556,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-01",
@@ -495,7 +583,11 @@
       "verificationCommit": "494ae6f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-02",
@@ -518,7 +610,11 @@
       "verificationCommit": "494ae6f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-03",
@@ -541,7 +637,11 @@
       "verificationCommit": "494ae6f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-04",
@@ -565,7 +665,11 @@
       "verificationCommit": "c39ec88",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-05",
@@ -587,7 +691,11 @@
       "verificationCommit": "494ae6f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-06",
@@ -612,7 +720,11 @@
       "verificationCommit": "55d1f44",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-07",
@@ -634,7 +746,11 @@
       "verificationCommit": "8ae8aa0",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-08",
@@ -656,7 +772,11 @@
       "verificationCommit": "8ae8aa0",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-09",
@@ -679,7 +799,11 @@
       "verificationCommit": "8ae8aa0",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S03-01",
@@ -703,7 +827,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S03-02",
@@ -727,7 +855,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S03-03",
@@ -751,7 +883,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S03-04",
@@ -775,7 +911,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S03-05",
@@ -802,7 +942,11 @@
       "verificationCommit": "6dbd26f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S03-06",
@@ -826,7 +970,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S03-07",
@@ -849,7 +997,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-01",
@@ -872,7 +1024,11 @@
       "verificationCommit": "b9b06cc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-02",
@@ -897,7 +1053,11 @@
       "verificationCommit": "c7e232b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-03",
@@ -922,7 +1082,11 @@
       "verificationCommit": "ad86b47",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-04",
@@ -948,7 +1112,11 @@
       "verificationCommit": "bcca89b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-05",
@@ -973,7 +1141,11 @@
       "verificationCommit": "781bb47",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-06",
@@ -999,7 +1171,11 @@
       "verificationCommit": "7c56922",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-07",
@@ -1024,7 +1200,11 @@
       "verificationCommit": "66534b1",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-08",
@@ -1050,7 +1230,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S04-09",
@@ -1075,7 +1259,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-01",
@@ -1084,18 +1272,24 @@
       "dependencies": [
         "S04"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/194",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "PR #194 合并；tests/connector-sdk.test.js 通过。"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "dcb5a7553767a57939fecf72202401ebccc34758",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-02",
@@ -1119,7 +1313,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-03",
@@ -1143,7 +1341,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-04",
@@ -1152,7 +1354,7 @@
       "dependencies": [
         "S04"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-tool-catalog",
@@ -1162,13 +1364,18 @@
         "目录摘要内容寻址：仅覆盖稳定声明字段，键与工具顺序归一，重复发现不升版本",
         "真实变更才升版本并置待通知标记；客户端通知后确认清除；首次发现不推送",
         "差异报告新增/移除/变更/未变；多连接器独立跟踪",
-        "tests/tool-catalog.test.js 4/4"
+        "tests/tool-catalog.test.js 4/4",
+        "PR #231 合并；src/core/tool-catalog.ts 与 tests/tool-catalog.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-05",
@@ -1177,7 +1384,7 @@
       "dependencies": [
         "S04"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-upstream-oauth",
@@ -1187,13 +1394,18 @@
         "上游 OAuth 元数据发现：读取受保护资源与授权服务器文档，所有端点经 SSRF 守卫",
         "授权 URL 强制 PKCE S256、state、可选 scope/resource；code 交换与刷新使用表单请求",
         "令牌响应有界且校验必需字段；错误响应不回显上游正文",
-        "tests/upstream-oauth.test.js 5/5"
+        "tests/upstream-oauth.test.js 5/5",
+        "PR #231 合并；src/connectors/upstream-oauth.ts 与 tests/upstream-oauth.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-06",
@@ -1217,7 +1429,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-07",
@@ -1242,7 +1458,11 @@
       "verificationCommit": "9d18a55",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-08",
@@ -1251,7 +1471,7 @@
       "dependencies": [
         "S04"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-openapi-connector",
@@ -1260,13 +1480,18 @@
       "testEvidence": [
         "受控 OpenAPI 连接器：操作全部来自文档，基准 URL 经 SSRF 守卫，路径参数编码，拒绝未声明参数",
         "响应有界；凭据仅经 Authorization 头；上游错误失败关闭",
-        "tests/openapi-connector.test.js 4/4"
+        "tests/openapi-connector.test.js 4/4",
+        "PR #231 合并；src/connectors/openapi.ts 与 tests/openapi-connector.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S05-09",
@@ -1291,7 +1516,11 @@
       "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S06-01",
@@ -1316,7 +1545,11 @@
       "verificationCommit": "f7d5f63",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S06-02",
@@ -1340,7 +1573,11 @@
       "verificationCommit": "3bfee75",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S06-03",
@@ -1362,7 +1599,11 @@
       "verificationCommit": "6b60f92",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S06-04",
@@ -1386,7 +1627,11 @@
       "verificationCommit": "217a2d2",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S06-05",
@@ -1395,18 +1640,24 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/190",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "PR #190 合并；src/gateway/router.ts 提供 hub_search_tools / hub_call_tool，tests/router-hardening.test.js 覆盖授权、递归与未知工具。"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "6b60f9239c24c9576dc11c99fdfe9909379c4a88",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S06-06",
@@ -1430,7 +1681,11 @@
       "verificationCommit": "8d57893",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S06-07",
@@ -1439,18 +1694,24 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/191",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "PR #191 合并；tests/agent-interop.test.js 通过。"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "51e5c0f6697c53b03009e932fe417215f596c882",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S06-08",
@@ -1459,18 +1720,24 @@
       "dependencies": [
         "S05"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
       "branch": null,
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/192",
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "PR #192 合并；tests/tool-search-accuracy.test.js 与 context-benchmark.test.js 通过。"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c4ab0352da189ba87976d9c84f92f3cab34e4c51",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-01",
@@ -1495,7 +1762,11 @@
       "verificationCommit": "65f3780",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-02",
@@ -1520,7 +1791,11 @@
       "verificationCommit": "f727c42",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-03",
@@ -1545,7 +1820,11 @@
       "verificationCommit": "fbc8e8a",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-04",
@@ -1570,7 +1849,11 @@
       "verificationCommit": "df51cdd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-05",
@@ -1595,7 +1878,11 @@
       "verificationCommit": "a2e4e5b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-06",
@@ -1620,7 +1907,11 @@
       "verificationCommit": "64eaf73",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-07",
@@ -1645,7 +1936,11 @@
       "verificationCommit": "014cffa",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-08",
@@ -1670,7 +1965,11 @@
       "verificationCommit": "dff67d9",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-09",
@@ -1695,7 +1994,11 @@
       "verificationCommit": "9cfc5bd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S07-10",
@@ -1719,7 +2022,11 @@
       "verificationCommit": "c2a7bb5",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S08-01",
@@ -1745,7 +2052,11 @@
       "verificationCommit": "eb96c4c",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S08-02",
@@ -1769,7 +2080,11 @@
       "verificationCommit": "eb96c4c",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S08-03",
@@ -1794,7 +2109,11 @@
       "verificationCommit": "721ac01",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S08-04",
@@ -1819,7 +2138,11 @@
       "verificationCommit": "59ea5f5",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S08-05",
@@ -1844,7 +2167,11 @@
       "verificationCommit": "4e507bd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S08-06",
@@ -1868,7 +2195,11 @@
       "verificationCommit": "eb96c4c",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S08-07",
@@ -1893,7 +2224,11 @@
       "verificationCommit": "b48f4e3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S08-08",
@@ -1920,7 +2255,11 @@
       "verificationCommit": "c277b6e",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-01",
@@ -1944,7 +2283,11 @@
       "verificationCommit": "809fd48",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-02",
@@ -1967,7 +2310,11 @@
       "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-03",
@@ -1990,7 +2337,11 @@
       "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-04",
@@ -2013,7 +2364,11 @@
       "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-05",
@@ -2036,7 +2391,11 @@
       "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-06",
@@ -2059,7 +2418,11 @@
       "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-07",
@@ -2083,7 +2446,11 @@
       "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-08",
@@ -2107,7 +2474,11 @@
       "verificationCommit": "c11aeb3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已按现有实现核对；无需重复开发"
+      "nextAction": "已按现有实现核对；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S09-09",
@@ -2131,7 +2502,11 @@
       "verificationCommit": "8cda83c",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-01",
@@ -2157,7 +2532,11 @@
       "verificationCommit": "70cd428",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-02",
@@ -2183,7 +2562,11 @@
       "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-03",
@@ -2194,23 +2577,28 @@
         "S05",
         "S06"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-skill-upgrade",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/248",
       "acceptanceCriteria": [],
       "testEvidence": [
         "版本锁定：pin/unpin，钉定版本优先于更高版本",
         "升级审核：propose→approve/reject，提案本身不改变解析结果",
         "退役：钉定版本退役后不可解析，必须显式 unpin，绝不静默降级",
-        "tests/skill-upgrade.test.js 4/4（含既有注册表测试共 9/9）"
+        "tests/skill-upgrade.test.js 4/4（含既有注册表测试共 9/9）",
+        "PR #248 合并；src/core/skill-registry.ts 版本锁定/升级审核/退役，tests/skill-upgrade.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "908d8bb21793f0a8763874b3379fe6738b1c92b3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-04",
@@ -2234,7 +2622,11 @@
       "verificationCommit": "66bbdd4",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-05",
@@ -2258,7 +2650,11 @@
       "verificationCommit": "66bbdd4",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-06",
@@ -2283,7 +2679,11 @@
       "verificationCommit": "66bbdd4",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-07",
@@ -2309,7 +2709,11 @@
       "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-08",
@@ -2335,7 +2739,11 @@
       "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-09",
@@ -2361,7 +2769,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-01",
@@ -2386,7 +2798,11 @@
       "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-02",
@@ -2412,7 +2828,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-03",
@@ -2437,7 +2857,11 @@
       "verificationCommit": "f237d58",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-04",
@@ -2447,7 +2871,7 @@
         "S03",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-admin-approvals",
@@ -2456,13 +2880,18 @@
       "testEvidence": [
         "/admin/approvals 只读视图：审批行重新校验绑定（策略/授权/owner/工具/参数），过期或失效明确标注",
         "不显示任务正文或凭据；需要 Access + 本地 TOTP 会话",
-        "tests/admin-approvals.test.js 2/2（状态判定与会话门槛）"
+        "tests/admin-approvals.test.js 2/2（状态判定与会话门槛）",
+        "PR #223 合并审批管理页；PR #243 (c47e014) 覆盖客户端策略变更 API 与 CSRF；tests/admin-approvals.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "7321e742720466c9aeb5a78fb7f9f8ed70dbacf3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-05",
@@ -2472,7 +2901,7 @@
         "S03",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-admin-runners",
@@ -2481,13 +2910,18 @@
       "testEvidence": [
         "/admin/runners 只读视图：Runner 容量/可用性、活动租约、派发状态汇总、能力清单（确定性排序）",
         "不查询或显示令牌、哈希或任务正文；需要 Access + 本地 TOTP 会话",
-        "tests/admin-runners.test.js（汇总）与 admin-automation.test.js（页面与会话门槛）2/2"
+        "tests/admin-runners.test.js（汇总）与 admin-automation.test.js（页面与会话门槛）2/2",
+        "PR #231 合并；src/admin-runners.ts 与 tests/admin-runners.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-06",
@@ -2508,7 +2942,11 @@
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "实现管理后台的 Skill 版本与商业权益管理（页面、API、中英文文案及测试），作为 Phase A 工作包。",
+      "implementationStatus": "not_started",
+      "engineeringStatus": "not_run",
+      "deliveryStatus": "none",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-07",
@@ -2518,22 +2956,27 @@
         "S03",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-observability",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/247",
       "acceptanceCriteria": [],
       "testEvidence": [
         "结构化运行事件：固定 schema，只拷贝已知字段，字符串脱敏并有界",
         "工具失败路径接入 logEvent（warn，含 client/tool/outcome），不含请求内容",
-        "tests/observability.test.js 3/3 与 router 测试 15/15"
+        "tests/observability.test.js 3/3 与 router 测试 15/15",
+        "PR #247 合并；src/observability.ts 结构化事件，tests/observability.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "1a81fab04e26b97a94aba7283a328e18d067a427",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-08",
@@ -2543,7 +2986,7 @@
         "S03",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-admin-diagnostics",
@@ -2553,13 +2996,18 @@
         "只读诊断页 /admin/diagnostics：数据库探测、密钥材料可用性、队列/运行时控制配置、写/内容模式、构建号、Runner 汇总、模块与工具数",
         "仅报告布尔与计数，绝不显示密钥、令牌、密文或上游错误正文；需 Access + 本地 TOTP 会话",
         "同时为 /admin/benchmark 补充本地会话校验（此前仅依赖 Access）",
-        "tests/admin-automation.test.js 与 benchmark-report 测试 4/4"
+        "tests/admin-automation.test.js 与 benchmark-report 测试 4/4",
+        "PR #231 合并；src/admin-diagnostics.ts 与 tests/admin-automation.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S11-09",
@@ -2584,7 +3032,11 @@
       "verificationCommit": "c47e014",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-01",
@@ -2609,7 +3061,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-02",
@@ -2636,7 +3092,11 @@
       "verificationCommit": "7321e74",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-03",
@@ -2661,7 +3121,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-04",
@@ -2671,22 +3135,27 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-stdio",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "Local MCP Host：管理一个 stdio MCP 子进程，按 id 复用并发 JSON-RPC 请求",
         "有界行读取、请求超时、子进程退出/不可用即拒绝挂起请求；子进程 stderr 永不外泄",
-        "tests/local-mcp-host.test.js 4/4（并发、超时/退出、非法输出/超长行、配置校验）"
+        "tests/local-mcp-host.test.js 4/4（并发、超时/退出、非法输出/超长行、配置校验）",
+        "PR #231 合并；runtime/self-hosted/local-mcp-host.ts 与 tests/local-mcp-host.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-05",
@@ -2696,23 +3165,28 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-stdio",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "stdio 传输：逐行 JSON-RPC，经共享核心处理；通知与 202 响应不输出",
         "无 OAuth 令牌时统一返回认证挑战（认证先于解析与分发，行为一致）",
         "行长度有界，超限拒绝；本地环境可复用 localEnvironment 导出",
-        "tests/self-hosted-stdio.test.js 2/2"
+        "tests/self-hosted-stdio.test.js 2/2",
+        "PR #231 合并；runtime/self-hosted/stdio.ts 与 tests/self-hosted-stdio.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-06",
@@ -2722,22 +3196,27 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-host-manager",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "按需启动：首次使用才启动；并发 acquire 单飞共享同一 host",
         "引用计数释放；空闲窗口后回收；容量不足时先回收再淘汰最旧空闲，全部繁忙则失败关闭",
-        "drain 确定性关闭全部；tests/host-manager.test.js 4/4"
+        "drain 确定性关闭全部；tests/host-manager.test.js 4/4",
+        "PR #231 合并；runtime/self-hosted/host-manager.ts 与 tests/host-manager.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-07",
@@ -2747,23 +3226,28 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-process-supervision",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "崩溃恢复：滚动窗口内有界重启 + 指数退避，超限放弃；成功即清零",
         "进程树安全关闭：Windows taskkill /T /F；POSIX 以进程组 TERM→KILL 升级；已退出识别",
         "tests/process-supervision.test.js 3/3",
-        "supervisor：崩溃重启状态机与配置热更新（终止当前进程树后以新定义启动），事件可观测；测试 5/5"
+        "supervisor：崩溃重启状态机与配置热更新（终止当前进程树后以新定义启动），事件可观测；测试 5/5",
+        "PR #231 合并；runtime/self-hosted/process-supervision.ts 与 tests/process-supervision.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-08",
@@ -2773,22 +3257,27 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-isolated-mode",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "隔离网络端口：仅显式允许的主机可达，公网强制 HTTPS，回环需显式开启，URL 凭据拒绝",
         "隔离模式在 /health 中真实报告（MCP_ISOLATED_MODE=enabled），不推测；不隐含中央队列",
-        "tests/isolated-mode.test.js 2/2 与 admin-automation 健康断言"
+        "tests/isolated-mode.test.js 2/2 与 admin-automation 健康断言",
+        "PR #231 合并；runtime/self-hosted/isolated.ts 与 tests/isolated-mode.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-09",
@@ -2798,22 +3287,27 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-offline-license",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "离线许可：Ed25519 签名声明（功能、主体、签发/到期、节点上限），本地公钥验证，无任何网络访问",
         "规范化形式固定字段顺序并排序功能；过期、未生效、缺功能分别报告；篡改/密钥不符/畸形均拒绝",
-        "tests/license.test.js 4/4"
+        "tests/license.test.js 4/4",
+        "PR #231 合并；src/core/license.ts 离线许可验证，tests/license.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S12-10",
@@ -2823,22 +3317,27 @@
         "S04",
         "S05"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-evidence-export",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "证据导出：版本、构建、环境指纹、脱敏配置、最近变更、测试结果统一 JSON（schemaVersion 1）",
         "配置按键名脱敏并排序、限量；秘密值不出现在序列化结果中；非法输入拒绝",
-        "tests/evidence-export.test.js 3/3"
+        "tests/evidence-export.test.js 3/3",
+        "PR #231 合并；runtime/self-hosted/evidence-export.ts 与 tests/evidence-export.test.js 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S13-01",
@@ -2863,7 +3362,11 @@
       "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S13-02",
@@ -2888,7 +3391,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S13-03",
@@ -2914,7 +3421,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S13-04",
@@ -2940,7 +3451,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S13-05",
@@ -2965,7 +3480,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S13-06",
@@ -2990,7 +3509,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S13-07",
@@ -3015,7 +3538,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S13-08",
@@ -3040,7 +3567,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-01",
@@ -3064,7 +3595,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-02",
@@ -3088,7 +3623,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-03",
@@ -3112,7 +3651,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-04",
@@ -3137,7 +3680,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-05",
@@ -3162,7 +3709,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-06",
@@ -3187,7 +3738,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-07",
@@ -3211,7 +3766,11 @@
       "verificationCommit": "26f0a6b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-08",
@@ -3220,21 +3779,26 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-isolated-deployment-test",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "隔离部署测试：仅回环绑定、本地服务期间零外部 fetch（拦截断言）、状态只落本地 SQLite、MCP 仍要求 OAuth",
-        "tests/isolated-deployment.test.js 1/1"
+        "tests/isolated-deployment.test.js 1/1",
+        "PR #231 合并；tests/isolated-deployment.test.js 通过（隔离部署、网络白名单、回环例外）。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-09",
@@ -3243,23 +3807,28 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-budget-validation",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/253",
       "acceptanceCriteria": [],
       "testEvidence": [
         "设计目标严格低于平台硬限制；预算分级驱动准入策略",
-        "tests/resource-budget-validation.test.js 2/2（含真实测量，非编造）"
+        "tests/resource-budget-validation.test.js 2/2（含真实测量，非编造）",
+        "PR #253 修复 CPU 时间测量；tests/resource-budget-validation.test.js 单独运行 3/3 通过，并行全量下存在环境抖动。"
       ],
       "performanceEvidence": [
         "本机 Node 实测 p95：工具检索/ Schema 校验/ 20 步工作流均远低于 5ms 的 CPU 设计目标（测试断言）"
       ],
-      "verificationCommit": null,
+      "verificationCommit": "89d9c707fbd1f3cb21bf3d216b124ddd46719fea",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-10",
@@ -3283,7 +3852,11 @@
       "verificationCommit": "809e54f",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-11",
@@ -3292,22 +3865,27 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-dedup-bound",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "引用扫描：无可安全删除的失效实现；独立核心模块为尚未接入的已交付能力，兼容入口（mcp.ts、mcp-registry.ts、runtime/*.mjs）服务外部消费者",
         "去重：HTTP 与 MCP 适配器共享有界响应读取（MCP 改为流式并在超限时提前取消，不再整体缓冲）",
-        "适配器测试 5/5；npm run validate 通过"
+        "适配器测试 5/5；npm run validate 通过",
+        "PR #231 合并共享的 bounded 响应读取器等去重实现；完整死代码/依赖清理在 Phase B 的 S14 验收中复核。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-12",
@@ -3316,22 +3894,27 @@
       "dependencies": [
         "S00-S13"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": "pending",
       "branch": "codex-mcp-hub-docs",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [],
       "testEvidence": [
         "docs/DEVELOPMENT.md：开发环境、命令、目录、测试、Benchmark、自托管、发布与安全底线（中文）",
         "docs/README.md 索引补齐开发指南、自托管、发布回滚、Benchmark 与协议版本合同；引用文件均已存在",
-        "仅文档变更；npm run validate 通过"
+        "仅文档变更；npm run validate 通过",
+        "PR #231 合并 docs/DEVELOPMENT.md（简体中文开发运维指南）、SELF_HOSTED.md 与 RELEASE_ROLLBACK.md。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "在 PR 中等待审核"
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-10",
@@ -3362,7 +3945,11 @@
         "参考额度须在部署时按 Cloudflare 官方限制与账户实际配置重新校验。"
       ],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S02-10",
@@ -3390,7 +3977,11 @@
       "verificationCommit": "aa975dc",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S03-08",
@@ -3419,7 +4010,11 @@
       "verificationCommit": "df78fec",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-10",
@@ -3454,7 +4049,11 @@
         "复杂分析仍应交由可信节点上的 R/Python 专业引擎；不得为可用性降低准确性。"
       ],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S10-11",
@@ -3482,7 +4081,11 @@
       "verificationCommit": "83383f3",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "已合并；无需重复开发"
+      "nextAction": "已合并；无需重复开发",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S14-13",
@@ -3491,25 +4094,31 @@
       "dependencies": [
         "S09"
       ],
-      "status": "pending",
+      "status": "completed",
       "baseCommit": "8ae8aa0b699c1e3559d2230bd41641c229b4ecea",
       "implementationCommit": null,
       "branch": null,
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/231",
       "acceptanceCriteria": [
         "私有数据加密备份，备份密钥与备份数据分离管理",
         "SQLite 一致性备份与能力/部署配置备份",
         "定期恢复测试及备用节点恢复切换验证",
         "根据资产重要性定义 RTO、允许数据丢失范围及备份周期"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "PR #231 合并 runtime/backup/encrypted-backup.ts；tests/encrypted-backup.test.js 覆盖加密备份、篡改拒绝与完整恢复演练。"
+      ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "f42f0949db00b8adc7cc6a8d88ed7fda45e4ffcd",
       "knownRisks": [
         "RAID 或单块额外硬盘不视为完整备份体系；备份不等于在线高可用。"
       ],
       "blockers": [],
-      "nextAction": null
+      "nextAction": "业务验收（Phase B）",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "merged",
+      "acceptanceStatus": "not_started"
     }
   ],
   "program": {

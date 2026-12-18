@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "mcp-hub-agent-benchmark",
   "objective": "Independent, repeatable, traceable agent benchmark system for Delta and peer agents.",
-  "lastUpdated": "2026-12-17T16:34:03Z",
+  "lastUpdated": "2026-12-18T00:00:00Z",
   "reuse": {
     "source": "fongap-labs/plugins packages/agent-test",
     "observed": "compiled lib interfaces: scenario, mock engine, local-server (OpenAI chat / Anthropic messages), adapters, runner, verifier, scoring, metrics, replay, fault injection, isolation, CLI",
@@ -85,10 +85,10 @@
     {
       "id": "G02",
       "name": "Independent benchmark core",
-      "status": "awaiting_review",
+      "status": "completed",
       "source": "runtime/benchmark/",
       "test": "node --experimental-strip-types --experimental-sqlite --test tests/benchmark-core.test.js",
-      "evidence": "6/6 tests pass; direct mode runs with no agent, harness, model or key; npm run validate passes; PR #196",
+      "evidence": "Core is merged on main via #198 (a729726); PR #196 was closed unmerged and is superseded by the merged implementation. 6/6 tests pass; direct mode runs with no agent, harness, model or key; npm run validate passes.",
       "blockedBy": []
     },
     {
@@ -171,10 +171,10 @@
       "status": "in_progress",
       "source": "tests/benchmark-acceptance.test.js, docs/benchmark/SECURITY_BOUNDARIES.md",
       "test": "node --experimental-strip-types --experimental-sqlite --test tests/benchmark-acceptance.test.js",
-      "evidence": "01-07, 09, 10, 12 executed and passing (model-free, zero external requests, deterministic repeats, injected error/delay detected, recovery, incomparable environment, adapter parity, retention/cleanup, full validate). 11 observed: the whole suite runs with no HomeServer configured. 08 (real Delta commits) and 13 (real third-party agents) remain blocked; 14 recorded here",
+      "evidence": "01-07, 09, 10, 12 executed and passing (model-free, zero external requests, deterministic repeats, injected error/delay detected, recovery, incomparable environment, adapter parity, retention/cleanup, full validate). 11 observed: the whole suite runs with no HomeServer configured. 08 (real Delta commits) and 13 (real third-party agents) are not authorized in this round; 14 recorded here. Real-model and third-party acceptance stays blocked until explicit authorization and budget.",
       "blockedBy": [
-        "real Delta comparison run",
-        "real third-party agent access"
+        "real Delta comparison run (not authorized this round)",
+        "real third-party agent access (not authorized this round)"
       ]
     }
   ]
