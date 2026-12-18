@@ -34,9 +34,9 @@
 
 以下文档保留历史迁移状态，包含当时有效的旧配置说明；当前操作以中央部署文档为准。
 
-- [MCP Hub 迁移](MCP_HUB_MIGRATION.md)：服务、域名与数据迁移步骤
-- [运维迁移与验收](OPERATIONS_MIGRATION_ACCEPTANCE.md)：旧部署版本的迁移检查与验收记录
-- [TypeScript 迁移](TYPESCRIPT_MIGRATION.md)：运行时语言迁移说明
+- [MCP Hub 迁移](history/MCP_HUB_MIGRATION.md)：服务、域名与数据迁移步骤
+- [运维迁移与验收](history/OPERATIONS_MIGRATION_ACCEPTANCE.md)：旧部署版本的迁移检查与验收记录
+- [TypeScript 迁移](history/TYPESCRIPT_MIGRATION.md)：运行时语言迁移说明
 
 ## 基准与测试数据
 
