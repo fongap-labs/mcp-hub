@@ -13,7 +13,6 @@ import {accessIdentity} from './access.ts';
 const SCOPES=['mcp:read','mcp:write'];
 const BIND='__Host-mcp-auth-binding';
 const b64urlRe=/^[A-Za-z0-9_-]{43}$/;
-const sanitizeName=(s: unknown)=>typeof s==='string' ? s.slice(0,100) : '';
 const oauthError=(error: string,status=400)=>json({error},status);
 export function resource(env: Env, server: McpServer): string { return resourceForServer(env,server); }
 function policyList(value: unknown): string[] {
@@ -43,7 +42,7 @@ export async function rateLimit(env: Env,request: Request,kind: string,max=30): 
 }
 export async function registerClient(request: Request,env: Env): Promise<Response> {
   if(!(await rateLimit(env,request,'oauth-register',15))) return oauthError('rate_limited',429);
-  let body;try{body=await bodyJson(request,4096);}catch{return oauthError('invalid_client_metadata');}
+  let body: Awaited<ReturnType<typeof bodyJson>>;try{body=await bodyJson(request,4096);}catch{return oauthError('invalid_client_metadata');}
   if(body.token_endpoint_auth_method && body.token_endpoint_auth_method!=='none')return oauthError('invalid_client_metadata');
   if(!validClientName(body.client_name)||!Array.isArray(body.redirect_uris)||body.redirect_uris.length<1||body.redirect_uris.length>8||!body.redirect_uris.every(validRedirect)) return oauthError('invalid_redirect_uri');
   const requestedGrants=body.grant_types===undefined?['authorization_code']:body.grant_types;
@@ -84,7 +83,7 @@ export async function authorizePost(request: Request,env: Env): Promise<Response
   const ui=getUiCopy(request);
   if(!originOk(request))return errorPage(request);
   if(!(await rateLimit(env,request,'oauth-approval-attempt',15))) return errorPage(request);
-  let p;try{p=await form(request);}catch{return errorPage(request);}
+  let p: Awaited<ReturnType<typeof form>>;try{p=await form(request);}catch{return errorPage(request);}
   const id=p.get('request_id')||''; if(!b64urlRe.test(id))return errorPage(request);
   const row=await env.MCP_DB.prepare('SELECT * FROM oauth_auth_requests WHERE id_hash=?').bind(await sha(id)).first();
   if(!row||row.expires_at<=now()||!(await equals(row.cookie_hash,await sha(cookie(request,BIND)))))return errorPage(request);
@@ -106,7 +105,7 @@ export async function authorizePost(request: Request,env: Env): Promise<Response
 }
 export async function tokenEndpoint(request: Request,env: Env): Promise<Response> {
   if(!(await rateLimit(env,request,'oauth-token',600))) return oauthError('rate_limited',429);
-  let p;try{p=await form(request);}catch{return oauthError('invalid_request');}
+  let p: Awaited<ReturnType<typeof form>>;try{p=await form(request);}catch{return oauthError('invalid_request');}
   const grantType=p.get('grant_type');
   if(grantType==='refresh_token')return rotateRefreshToken(env,p);
   if(grantType!=='authorization_code')return oauthError('unsupported_grant_type');
@@ -121,7 +120,7 @@ export async function tokenEndpoint(request: Request,env: Env): Promise<Response
 }
 export async function revokeToken(request: Request,env: Env): Promise<Response>{
   if(!(await rateLimit(env,request,'oauth-revoke',300)))return oauthError('rate_limited',429);
-  let p;try{p=await form(request);}catch{return oauthError('invalid_request');}
+  let p: Awaited<ReturnType<typeof form>>;try{p=await form(request);}catch{return oauthError('invalid_request');}
   const token=p.get('token')||'';
   if(token.length>0&&token.length<=256)await revokeOAuthToken(env,token,p.get('client_id'));
   // RFC 7009: do not disclose whether the submitted token existed.

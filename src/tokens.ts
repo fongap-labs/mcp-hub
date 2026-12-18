@@ -104,7 +104,7 @@ export async function rotateRefreshToken(env: Env,p: URLSearchParams): Promise<R
   // Narrowed scopes stay narrowed for the entire family. The grant mutation
   // and both token inserts commit atomically; any failure revokes the family
   // instead of leaving it half-rotated.
-  let rotated;
+  let rotated: Awaited<ReturnType<typeof runBatch>>;
   try {
     rotated=await runBatch(env.MCP_DB,[
       env.MCP_DB.prepare('UPDATE oauth_grants SET scope=? WHERE grant_id=? AND revoked_at IS NULL AND absolute_expires_at>? RETURNING grant_id')

@@ -28,9 +28,9 @@ test('a consistent ledger passes and groups tasks per stage', () => {
   ]);
   const audit = auditLedger(data);
   assert.equal(audit.ok, true, JSON.stringify(audit.issues));
-  assert.equal(audit.stages['S01'].total, 2);
-  assert.equal(audit.stages['S01'].completed, 1);
-  assert.equal(audit.stages['S02'].blocked, 1);
+  assert.equal(audit.stages.S01.total, 2);
+  assert.equal(audit.stages.S01.completed, 1);
+  assert.equal(audit.stages.S02.blocked, 1);
   const markdown = renderAudit(data, audit.stages);
   assert.match(markdown, /\| S01 \| 2 \| 1 \|/);
 });

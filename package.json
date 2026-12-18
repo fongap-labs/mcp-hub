@@ -9,6 +9,7 @@
     "deploy": "wrangler deploy",
     "db:migrate:local": "wrangler d1 migrations apply mcp-hub --local",
     "db:migrate:remote": "wrangler d1 migrations apply mcp-hub --remote",
+    "lint": "biome lint .",
     "test": "node --experimental-strip-types --experimental-sqlite --test tests/*.test.js",
     "check": "npm run typecheck && npm run typecheck:runtime",
     "cf:db:create": "node scripts/with-secondary-cloudflare.mjs d1 create mcp-hub",
@@ -17,12 +18,14 @@
     "cf:secrets": "node scripts/with-secondary-cloudflare.mjs secret bulk .secrets.json",
     "typecheck": "tsc --noEmit --project tsconfig.json",
     "typecheck:runtime": "tsc --noEmit --project tsconfig.runtime.json",
-    "validate": "npm run check && npm test",
+    "validate": "npm run check && npm run lint && npm test",
     "check:deploy": "node scripts/deployment-config.mjs preflight",
     "runtime:trusted": "node --experimental-strip-types --experimental-sqlite runtime/start-trusted-runtime.ts",
     "runtime:runner": "node --experimental-strip-types --experimental-sqlite runtime/start-coding-runner.ts"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^26.6.11",
     "typescript": "7.0.2",
     "wrangler": "^4.44.0"
   },

@@ -19,7 +19,6 @@ export async function unseal(env: Env, row: Pick<DbRow,'key_id'|'iv'|'ciphertext
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(row.iv),additionalData:encoder.encode('github-owner:'+row.owner.toLowerCase())},key,unb64(row.ciphertext));
   return decoder.decode(bytes);
 }
-interface IngestJwk extends JsonWebKey { kty: string; n: string; e: string; d: string; alg?: string }
 export function ingestionPublicJwk(env: Env): JsonWebKey {
   const key=asObject(JSON.parse(env.MCP_INGEST_JWK) as unknown);
   if(key.kty!=='RSA'||key.alg && key.alg!=='RSA-OAEP-256'||!key.n||!key.e||!key.d) throw new Error('Invalid ingestion key');

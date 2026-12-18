@@ -68,6 +68,16 @@ test('the application entry is only assembled by index', () => {
   assert.deepEqual(importers, ['index']);
 });
 
+test('the Worker never imports code outside src', () => {
+  const escapes = [];
+  for (const [name, imports] of graph) {
+    for (const dependency of imports) if (dependency.startsWith('..')) escapes.push(name + ' -> ' + dependency);
+  }
+  // The Worker runs on Cloudflare Workers: Node-only runtime or benchmark
+  // modules must never enter its import graph.
+  assert.deepEqual(escapes, []);
+});
+
 test('the source import graph is acyclic', () => {
   const visiting = new Set(), visited = new Set(), cycles = [];
   const visit = (name, trail) => {

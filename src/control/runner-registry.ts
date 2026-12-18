@@ -1,5 +1,5 @@
 import type { Env } from '../types.ts';
-import type { AuthenticatedRunner, RunnerCapacity, RunnerHeartbeatRequest, RunnerRegistrationRequest } from './runner-protocol.ts';
+import type { AuthenticatedRunner, RunnerCapacity } from './runner-protocol.ts';
 import {
   RUNNER_HEARTBEAT_TTL_MS, RunnerProtocolError, parseRunnerHeartbeat, parseRunnerRegistration,
   resolveRunnerAvailability,

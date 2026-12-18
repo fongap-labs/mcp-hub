@@ -150,7 +150,6 @@ export class KnowledgeRegistry {
     const candidates = this.#candidates(request.assetId, request.version);
     if (candidates.length === 0) return { allowed: false, reason: 'not_found' };
     let best: KnowledgeDenial | undefined;
-    const priority: KnowledgeDenial[] = ['revoked', 'expired', 'not_yet_effective', 'not_authorized', 'access_not_allowed'];
     for (const asset of candidates) {
       if (asset.state === 'revoked') { best = best ?? 'revoked'; continue; }
       if (asset.expiresAt !== null && at >= asset.expiresAt) { best = best ?? 'expired'; continue; }
