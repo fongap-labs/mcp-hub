@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
   "workingBranch": null,
-  "generatedAt": "2026-12-18T01:19:56.569Z",
+  "generatedAt": "2026-12-18T01:37:12.818Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -22,9 +22,9 @@
     "completed": 141,
     "verified": 0,
     "inProgress": 0,
-    "awaitingReview": 0,
+    "awaitingReview": 1,
     "blocked": 1,
-    "pending": 2,
+    "pending": 1,
     "regression": 0
   },
   "tasks": [
@@ -2931,21 +2931,23 @@
         "S03",
         "S05"
       ],
-      "status": "pending",
+      "status": "awaiting_review",
       "baseCommit": "c9c5ec515ae6a65821f3b46cf4e6d7a8e320d1c6",
       "implementationCommit": null,
-      "branch": null,
+      "branch": "refactor/s11-06-skills",
       "pullRequest": null,
       "acceptanceCriteria": [],
-      "testEvidence": [],
+      "testEvidence": [
+        "管理后台新增 Skill 目录与商业权益管理页及表单动作（会话 + 同源 + CSRF）；D1 持久化 Skill 版本、固定版本、升级提案与授权额度；tests/admin-skills.test.js 15 项与 admin-automation 端到端通过；npm run validate 364/365（唯一失败为已知 CPU p95 并行抖动，单独运行通过）。"
+      ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "实现管理后台的 Skill 版本与商业权益管理（页面、API、中英文文案及测试），作为 Phase A 工作包。",
-      "implementationStatus": "not_started",
-      "engineeringStatus": "not_run",
-      "deliveryStatus": "none",
+      "nextAction": "PR 审核合并后更新为 completed 并记录验证提交。",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "pr_open",
       "acceptanceStatus": "not_started"
     },
     {

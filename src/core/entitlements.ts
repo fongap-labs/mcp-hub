@@ -100,6 +100,28 @@ export class EntitlementEngine {
 
   get(entitlementId: string): Entitlement | undefined { return this.#entitlements.get(entitlementId); }
 
+  /** Every grant in registration order, newest state included. */
+  list(): Entitlement[] { return [...this.#entitlements.values()]; }
+
+  /** Rehydrates a persisted grant without creating quota. Counters must be consistent. */
+  restore(entitlement: Entitlement): Entitlement {
+    const id = entitlement?.entitlementId;
+    if (typeof id !== 'string' || !id) throw new TypeError('invalid_entitlement');
+    if (this.#entitlements.has(id)) throw new TypeError('duplicate_entitlement');
+    if (typeof entitlement.principalId !== 'string' || !entitlement.principalId) throw new TypeError('invalid_principal');
+    if (typeof entitlement.skillId !== 'string' || !entitlement.skillId) throw new TypeError('invalid_skill');
+    if (entitlement.version !== null && (typeof entitlement.version !== 'string' || !entitlement.version)) throw new TypeError('invalid_version');
+    if (!Number.isSafeInteger(entitlement.quota) || entitlement.quota < 1 || entitlement.quota > MAX_UNITS) throw new TypeError('invalid_quota');
+    if (!Number.isSafeInteger(entitlement.consumed) || entitlement.consumed < 0) throw new TypeError('invalid_consumed');
+    if (!Number.isSafeInteger(entitlement.reserved) || entitlement.reserved < 0) throw new TypeError('invalid_reserved');
+    if (entitlement.consumed + entitlement.reserved > entitlement.quota) throw new TypeError('invalid_counters');
+    if (entitlement.expiresAt !== null && (!Number.isSafeInteger(entitlement.expiresAt) || entitlement.expiresAt < 0)) throw new TypeError('invalid_expiry');
+    if (entitlement.state !== 'active' && entitlement.state !== 'revoked') throw new TypeError('invalid_state');
+    const restored: Entitlement = Object.freeze({ ...entitlement });
+    this.#entitlements.set(id, restored);
+    return restored;
+  }
+
   #evaluate(entitlement: Entitlement, skillId: string, version: string | undefined, needed: number): EntitlementCheck {
     if (entitlement.skillId !== skillId) return { allowed: false, reason: 'not_granted' };
     if (entitlement.state === 'revoked') return { allowed: false, reason: 'revoked' };
