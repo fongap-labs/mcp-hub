@@ -1,6 +1,6 @@
 # 中央部署操作
 
-本文为最新部署合同；[运维迁移和验收手册](OPERATIONS_MIGRATION_ACCEPTANCE.md)记录历史基线，涉及密钥归属的旧说明不再适用。
+本文为最新部署合同；[运维迁移和验收手册](history/OPERATIONS_MIGRATION_ACCEPTANCE.md)记录历史基线，涉及密钥归属的旧说明不再适用。
 
 ## 1. 配置归属
 
