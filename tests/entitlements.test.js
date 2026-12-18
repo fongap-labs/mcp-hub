@@ -94,3 +94,16 @@ test('invalid inputs fail closed', () => {
   assert.deepEqual(engine.reserve('p', 's', 0), { ok: false, reason: 'invalid_units' });
   assert.deepEqual(engine.commit('missing'), { ok: false, reason: 'unknown_reservation' });
 });
+
+test('persisted grants rehydrate without creating quota', () => {
+  const engine = new EntitlementEngine();
+  const stored = { entitlementId: 'ent_stored', principalId: 'org-a', skillId: 'stats.describe', version: null, quota: 10, consumed: 3, reserved: 2, expiresAt: null, state: 'active' };
+  assert.deepEqual(engine.restore(stored), stored);
+  assert.deepEqual(engine.check('org-a', 'stats.describe'), { allowed: true, remaining: 5, entitlementId: 'ent_stored' });
+  assert.deepEqual(engine.list(), [stored]);
+  assert.throws(() => engine.restore(stored), /duplicate_entitlement/);
+  assert.throws(() => engine.restore({ ...stored, entitlementId: 'ent_bad', consumed: 9, reserved: 2 }), /invalid_counters/);
+  assert.throws(() => engine.restore({ ...stored, entitlementId: 'ent_bad', quota: 0 }), /invalid_quota/);
+  assert.throws(() => engine.restore({ ...stored, entitlementId: 'ent_bad', state: 'unknown' }), /invalid_state/);
+  assert.equal(engine.get('ent_stored').consumed, 3, 'Rehydration never mints or consumes units');
+});

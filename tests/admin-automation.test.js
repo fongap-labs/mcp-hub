@@ -105,6 +105,34 @@ test('admin pages are Access-protected, session-gated and CSRF-checked', async (
   const anonymousRunners = await worker.fetch(req('/admin/runners'), env);
   assert.equal(anonymousRunners.status, 401, 'Runner resources require an admin session');
 
+  // Skill catalog and entitlement management: real session, CSRF, D1 writes.
+  const skillsPageResponse = await worker.fetch(req('/admin/skills', 'GET', null, { Cookie: cookie }), env);
+  assert.equal(skillsPageResponse.status, 200);
+  assert.match(await skillsPageResponse.text(), /Skill 目录/);
+  const skillsForm = (path, fields) => worker.fetch(req(path, 'POST', new URLSearchParams(fields).toString(), {
+    'Content-Type': 'application/x-www-form-urlencoded', Origin: origin, Cookie: cookie,
+  }), env);
+  const registered = await skillsForm('/admin/skills/register', {
+    csrf: session.csrf, skillId: 'stats.describe', version: '1.0.0', provider: 'fongap-labs',
+    capabilityType: 'statistics', description: 'Synthetic statistics', dataClassification: 'L1',
+    availabilityClass: 'A1', executionLocations: 'cloudflare',
+  });
+  assert.equal(registered.status, 303, await registered.clone().text());
+  assert.equal(sqlite.prepare('SELECT state FROM skills WHERE skill_id=? AND version=?').get('stats.describe', '1.0.0').state, 'enabled');
+  const granted = await skillsForm('/admin/skills/entitlements', {
+    csrf: session.csrf, principalId: 'org-synthetic', skillId: 'stats.describe', quota: '2',
+  });
+  assert.equal(granted.status, 303);
+  const grantRow = sqlite.prepare('SELECT quota,state FROM entitlements WHERE principal_id=?').get('org-synthetic');
+  assert.equal(grantRow.quota, 2);
+  assert.equal(grantRow.state, 'active');
+  const disabled = await skillsForm('/admin/skills/transition', { csrf: session.csrf, skillId: 'stats.describe', version: '1.0.0', action: 'disable' });
+  assert.equal(disabled.status, 303);
+  assert.equal(sqlite.prepare('SELECT state FROM skills WHERE skill_id=? AND version=?').get('stats.describe', '1.0.0').state, 'disabled');
+  const noSkillsCsrf = await skillsForm('/admin/skills/register', { skillId: 'other.skill', version: '1.0.0', provider: 'p', capabilityType: 'c', description: 'd', dataClassification: 'L1', availabilityClass: 'A1', executionLocations: 'cloudflare' });
+  assert.equal(noSkillsCsrf.status, 403, 'Skill mutations require the CSRF nonce');
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM skills WHERE skill_id=?').get('other.skill').n, 0);
+
   const withoutCsrf = await worker.fetch(req('/admin/api/client-approval', 'POST',
     JSON.stringify({ clientId: 'client-x', approved: false }),
     { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie }), env);
