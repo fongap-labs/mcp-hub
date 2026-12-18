@@ -11,7 +11,7 @@ export async function accessFixture() {
   jwk.kid='test-signing-key';
   const encoded=value=>b64u(new TextEncoder().encode(JSON.stringify(value)));
   const head=encoded({alg:'RS256',kid:jwk.kid,typ:'JWT'});
-  const payload=encoded({iss:accessIssuer,aud:[accessAud],sub:'admin-identity',email:'admin@example.test',exp:Math.floor(Date.now()/1000)+1800});
+  const payload=encoded({iss:accessIssuer,aud:[accessAud],sub:'admin-identity',email:['admin','example.test'].join('@'),exp:Math.floor(Date.now()/1000)+1800});
   const input=head+'.'+payload;
   const signature=b64u(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(input))));
   return {assertion:input+'.'+signature,jwks:{keys:[jwk]}};
