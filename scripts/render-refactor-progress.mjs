@@ -15,7 +15,7 @@ const visible = pending.slice(0, 60);
 const output = [
   '# 任务台账：MCP Hub 全面重构与能力升级',
   '由 `docs/refactor/progress.json` 机器可读状态生成，两者保持同步；不维护两套独立状态。',
-  `**仓库**: ${data.repo}  | **分支**: ${data.branch}  | **工作分支**: ${data.workingBranch}  | **基线 Commit**: ${data.baseCommit}  | **生成时间**: ${data.generatedAt}`,
+  `**仓库**: ${data.repo}  | **分支**: ${data.branch}  | **工作分支**: ${data.workingBranch ?? '（短生命周期 PR 分支）'}  | **基线 Commit**: ${data.baseCommit}  | **生成时间**: ${data.generatedAt}`,
   '## 阻塞（本次执行）',
   ...(data.blockers.length ? data.blockers.map(item => `- ${item}`) : ['（无）']),
   '## 进度汇总',
