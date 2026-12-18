@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
   "workingBranch": null,
-  "generatedAt": "2026-12-18T02:02:48.378Z",
+  "generatedAt": "2026-12-18T02:11:25.812Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,10 +18,10 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 142,
+    "completed": 143,
     "verified": 0,
     "inProgress": 0,
-    "awaitingReview": 1,
+    "awaitingReview": 0,
     "blocked": 1,
     "pending": 0,
     "regression": 0
@@ -463,24 +463,24 @@
       "dependencies": [
         "S00"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": null,
       "branch": "refactor/s01-remaining",
-      "pullRequest": null,
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/258",
       "acceptanceCriteria": [],
       "testEvidence": [
         "本机 pnpm 受 PowerShell 执行策略限制；npm 锁文件仍是中央 CI 有效合同",
         "pnpm 已升级至 11.28.5（与中央基准一致）；单包仓库无 pnpm Workspace 的实际需要，package-lock.json 继续作为唯一锁文件（docs/DEVELOPMENT.md 合同），不强行迁移。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "c7c5c8ae09132c85ece161b5bc74cb025e6ce472",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "PR 合并后更新为 completed。",
+      "nextAction": "业务验收（Phase B）。",
       "implementationStatus": "implemented",
       "engineeringStatus": "passed",
-      "deliveryStatus": "pr_open",
+      "deliveryStatus": "merged",
       "acceptanceStatus": "not_started"
     },
     {
