@@ -41,6 +41,7 @@
   - 现代 `initialize` 返回 404 `-32601`；旧版 `initialize` 协商行为不变。
 - `tests/integration.test.js`：完整 OAuth 与旧版握手链路保持通过。
 
-## 后续增量
+## 实现状态
 
-尚未完成的现代协议能力：SSE 响应流、`subscriptions/listen` 长连接、MRTR（`InputRequiredResult`）、结构化输出、进度与取消传播。对应台账 S02-04 至 S02-09。
+- 已实现：SSE 响应流、`subscriptions/listen` 长连接、结构化输出、进度与取消传播（对应台账 S02-04 至 S02-09，已合并）。
+- 未实现：MRTR（`InputRequiredResult`）。这是已知限制，本文不宣称该能力；需要时按新任务单独评估。
