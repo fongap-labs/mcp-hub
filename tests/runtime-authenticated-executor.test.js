@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { RuntimeTaskJournal } from '../runtime/sqlite-task-journal.mjs';
-import { startLoopbackRuntimeTaskService } from '../runtime/authenticated-task-service.mjs';
-import { createRunnerRuntimeTaskPort } from '../runtime/runner-task-transport.mjs';
+import { RuntimeTaskJournal } from '../runtime/sqlite-task-journal.ts';
+import { startLoopbackRuntimeTaskService } from '../runtime/authenticated-task-service.ts';
+import { createRunnerRuntimeTaskPort } from '../runtime/runner-task-transport.ts';
 import { claimRunnerTask } from '../src/control/runner-runtime-client.ts';
 
 const runnerId = 'runner_' + 'a'.repeat(43);

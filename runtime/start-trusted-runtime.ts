@@ -1,13 +1,13 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { RuntimeTaskJournal } from './sqlite-task-journal.mjs';
+import { RuntimeTaskJournal } from './sqlite-task-journal.ts';
 import { RuntimeDispatchClient } from '../src/control/runner-runtime-client.ts';
-import { startLoopbackRuntimeTaskService } from './authenticated-task-service.mjs';
+import { startLoopbackRuntimeTaskService } from './authenticated-task-service.ts';
 import { flushRuntimeReconciliations } from './runtime-task-port.ts';
 import { createClaudeCodeExecutor } from './claude-code-executor.ts';
 import { createGitWorktreePreparer } from './git-worktree-preparer.ts';
 import { createAuthorizedTaskProducer, type AllowedActor } from './authorized-task-producer.ts';
-import { createAuthorizedGithubDelivery } from './github-pr-delivery.mjs';
+import { createAuthorizedGithubDelivery } from './github-pr-delivery.ts';
 
 type Environment = Record<string, string | undefined>;
 

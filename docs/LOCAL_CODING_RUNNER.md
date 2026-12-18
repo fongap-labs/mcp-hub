@@ -24,8 +24,8 @@
 1. 在隔离的本机安装 Node 22.16+ 和已批准的 Claude Code CLI。为每个允许的 `fongap-labs` 仓库配置可信的绝对基础 checkout 路径；Runtime 会在执行时创建单独的 `agent/task-*` Git worktree，并固定到已批准的 40 位十六进制源 SHA。
 2. 通过各自进程的 Secret Manager 配置稳定的 32 字节 Base64 journal key，以及彼此独立的 Runtime/Runner 凭据。不要把这些值提交到 GitHub，也不要自行创建生产变量名。
 3. 将 `MCP_APPROVED_WORKSPACES_JSON` 设置为明确映射仓库名与绝对 worktree 路径的对象。Runtime 使用绝对路径 `MCP_CLAUDE_EXECUTABLE`；Runner 不会看到该值。
-4. 使用 `node --experimental-strip-types --experimental-sqlite runtime/start-trusted-runtime.mjs` 启动可信服务。它会将之前已申领或开始执行的工作标记为不确定状态，并在开放本机监听端口前完成 journal 对账。
-5. 在独立进程中使用 `node --experimental-strip-types --experimental-sqlite runtime/start-coding-runner.mjs` 启动 Runner。将 `MCP_RUNTIME_LOCAL_ORIGIN` 指向可信本机端点。Runner 注册、发送心跳、轮询、每次接受一个任务、续租并转发取消通知。
+4. 使用 `node --experimental-strip-types --experimental-sqlite runtime/start-trusted-runtime.ts` 启动可信服务。它会将之前已申领或开始执行的工作标记为不确定状态，并在开放本机监听端口前完成 journal 对账。
+5. 在独立进程中使用 `node --experimental-strip-types --experimental-sqlite runtime/start-coding-runner.ts` 启动 Runner。将 `MCP_RUNTIME_LOCAL_ORIGIN` 指向可信本机端点。Runner 注册、发送心跳、轮询、每次接受一个任务、续租并转发取消通知。
 6. Runtime 在解密任务和启动 CLI 前核验已认证的 Runner ID、Hub 租约和任务引用。结果保留在 Runtime journal 的加密状态中；Hub 仅接收状态和序号。
 7. 如果 Runner 被隔离或执行结果不确定，不要自动重试。检查 Hub 与 Runtime journal。Runner 崩溃后会在 `MCP_RUNNER_SEQUENCE_PATH` 旁留下 `.lock` 文件；手动移除前先确认旧进程及任务状态。
 
@@ -54,7 +54,7 @@
 
 ## 自动准备 Git worktree
 
-`runtime/git-worktree-preparer.mjs` 会在 Claude 执行前由可信 Runtime 调用。它使用 `MCP_APPROVED_WORKSPACES_JSON` 作为规范仓库名与绝对**基础 checkout**路径的允许列表（不是每个任务的 worktree 路径）。
+`runtime/git-worktree-preparer.ts` 会在 Claude 执行前由可信 Runtime 调用。它使用 `MCP_APPROVED_WORKSPACES_JSON` 作为规范仓库名与绝对**基础 checkout**路径的允许列表（不是每个任务的 worktree 路径）。
 
 - 它检查获批基础 checkout 并强制使用完全匹配的规范 HTTPS GitHub 源。若本机没有 checkout，只尝试从固定地址 `https://github.com/fongap-labs/<repo>.git` 进行匿名、非交互克隆。私有仓库需要操作者预先准备基础 checkout；不会引入新的 Token 来源。
 - 它只获取 `main`，并核验获取到的提交与用户授权的 `sourceSha` 一致；若源已变化，则拒绝继续。

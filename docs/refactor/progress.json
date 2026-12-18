@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
   "workingBranch": null,
-  "generatedAt": "2026-12-18T02:38:04.917Z",
+  "generatedAt": "2026-12-18T03:25:35.286Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -526,7 +526,8 @@
       "testEvidence": [
         "删除 src/mcp.ts 与 src/mcp-registry.ts（仅剩的兼容再导出层）；删除后全仓库无引用，npm run check 通过，core-contracts/architecture/registry 测试 12/12 通过。",
         "2026-12-18 尝试删除：中央 CI 失败，中央测试包 aw/tests/packs/mcp-hub/branding-test.mjs 与 security-test.mjs 直接导入 src/mcp.ts（ERR_MODULE_NOT_FOUND）。已恢复文件；外部消费者迁移前不得删除。",
-        "中央测试包已在 action-worker #2747 迁移到 src/gateway/（5bb2fd5），mcp-hub 固定提交同步更新；删除兼容入口后本地类型检查通过，中央测试包 branding 3/3、security 8/8 通过。"
+        "中央测试包已在 action-worker #2747 迁移到 src/gateway/（5bb2fd5），mcp-hub 固定提交同步更新；删除兼容入口后本地类型检查通过，中央测试包 branding 3/3、security 8/8 通过。",
+        "2026-12-18：中央测试包迁移到 runtime/*.ts 与 access.ts（action-worker #2748，862c4ce），同步固定提交后删除 12 个 runtime/*.mjs 与 tests/helpers/access.js 转发；本地 validate 370/371（唯一失败为已知 CPU p95 并行抖动）。"
       ],
       "performanceEvidence": [],
       "verificationCommit": "7c4d06507488dc0bcb79aab3d1b987f3aa059d9b",

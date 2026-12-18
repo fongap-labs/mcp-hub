@@ -4,7 +4,7 @@ import { resolveRuntimeComponents } from '../runtime/start-trusted-runtime.ts';
 import { createClaudeCodeExecutor } from '../runtime/claude-code-executor.ts';
 import { createGitWorktreePreparer } from '../runtime/git-worktree-preparer.ts';
 import { createAuthorizedTaskProducer } from '../runtime/authorized-task-producer.ts';
-import { createAuthorizedGithubDelivery } from '../runtime/github-pr-delivery.mjs';
+import { createAuthorizedGithubDelivery } from '../runtime/github-pr-delivery.ts';
 
 test('runtime components default to the shipped implementations', () => {
   const defaults = resolveRuntimeComponents();

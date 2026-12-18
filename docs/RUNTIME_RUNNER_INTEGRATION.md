@@ -65,7 +65,7 @@ Hub Registry、队列、额度、offer、接受、续租和对账已经实现并
 
 ## 持久化任务存储与恢复（Node Runtime）
 
-可选 Node 实现在 `runtime/sqlite-task-journal.mjs`。它会创建属于可信 Coding Runtime 的独立私有 SQLite 文件，使用 AES-256-GCM 加密任务和结果 JSON，并为每个任务保存单调递增的 journal 序号。Runtime 必须从自身 Secret Manager 获取稳定的 32 字节加密密钥；若没有迁移流程就丢失或轮换密钥，已存数据将无法读取。不得把该密钥或 SQLite 数据库复制到公开 Hub。
+可选 Node 实现在 `runtime/sqlite-task-journal.ts`。它会创建属于可信 Coding Runtime 的独立私有 SQLite 文件，使用 AES-256-GCM 加密任务和结果 JSON，并为每个任务保存单调递增的 journal 序号。Runtime 必须从自身 Secret Manager 获取稳定的 32 字节加密密钥；若没有迁移流程就丢失或轮换密钥，已存数据将无法读取。不得把该密钥或 SQLite 数据库复制到公开 Hub。
 
 工作流程：
 
@@ -78,7 +78,7 @@ Hub Registry、队列、额度、offer、接受、续租和对账已经实现并
 
 不会通过 Hub 发送日志、提示词、文件内容或执行结果。SQLite journal 保留少量本地事件历史，其中只存恢复证据的 SHA-256 摘要，不存证据原文。请在可信 Runtime 环境保存加密数据备份和迁移流程。
 
-Runtime 服务侧适配器位于 `runtime/runtime-task-port.mjs`。它必须与 Runner 进程处于**不同信任边界**：Runtime 已认证的任务读取 HTTP 端点、Token 校验、journal 密钥保管和实际 Coding Engine 均属于本仓库之外。不得在不可信 Runner 中创建该 port，也不得向其提供 `MCP_RUNTIME_KEY`。仅可在单元测试中进程内连接。
+Runtime 服务侧适配器位于 `runtime/runtime-task-port.ts`。它必须与 Runner 进程处于**不同信任边界**：Runtime 已认证的任务读取 HTTP 端点、Token 校验、journal 密钥保管和实际 Coding Engine 均属于本仓库之外。不得在不可信 Runner 中创建该 port，也不得向其提供 `MCP_RUNTIME_KEY`。仅可在单元测试中进程内连接。
 
 ### 已验证但尚未集成
 
@@ -88,7 +88,7 @@ Runtime 服务侧适配器位于 `runtime/runtime-task-port.mjs`。它必须与 
 
 ## 已认证的本地 Runtime 任务服务器（Node）
 
-可选 Node 实现在 `runtime/authenticated-task-service.mjs` 中，提供两个**仅限 localhost** 的 POST 端点。此服务不会被导入或部署到公开 Cloudflare Worker。
+可选 Node 实现在 `runtime/authenticated-task-service.ts` 中，提供两个**仅限 localhost** 的 POST 端点。此服务不会被导入或部署到公开 Cloudflare Worker。
 
 | 端点 | 用途 |
 | --- | --- |
@@ -100,8 +100,8 @@ Runtime 服务侧适配器位于 `runtime/runtime-task-port.mjs`。它必须与 
 Runtime 进程示例（Coding Engine 仍是由调用方注入且经独立授权的能力）：
 
 ~~~js
-import { startLoopbackRuntimeTaskService } from './runtime/authenticated-task-service.mjs';
-import { RuntimeTaskJournal } from './runtime/sqlite-task-journal.mjs';
+import { startLoopbackRuntimeTaskService } from './runtime/authenticated-task-service.ts';
+import { RuntimeTaskJournal } from './runtime/sqlite-task-journal.ts';
 import { RuntimeDispatchClient } from './src/control/runner-runtime-client.ts';
 
 const journal = new RuntimeTaskJournal({
@@ -125,7 +125,7 @@ const service = await startLoopbackRuntimeTaskService({
 Runner 侧示例：
 
 ~~~js
-import { createRunnerRuntimeTaskPort } from './runtime/runner-task-transport.mjs';
+import { createRunnerRuntimeTaskPort } from './runtime/runner-task-transport.ts';
 import { claimRunnerTask } from './src/control/runner-runtime-client.ts';
 
 const privatePort = createRunnerRuntimeTaskPort({
