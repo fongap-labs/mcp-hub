@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
   "workingBranch": null,
-  "generatedAt": "2026-12-18T02:32:20.695Z",
+  "generatedAt": "2026-12-18T02:38:04.917Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -18,10 +18,10 @@
   ],
   "summary": {
     "total": 144,
-    "completed": 143,
+    "completed": 144,
     "verified": 0,
     "inProgress": 0,
-    "awaitingReview": 1,
+    "awaitingReview": 0,
     "blocked": 0,
     "pending": 0,
     "regression": 0
@@ -517,11 +517,11 @@
       "dependencies": [
         "S01-01"
       ],
-      "status": "awaiting_review",
+      "status": "completed",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
       "branch": "refactor/s01-08-retire-shims",
-      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
+      "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/260",
       "acceptanceCriteria": [],
       "testEvidence": [
         "删除 src/mcp.ts 与 src/mcp-registry.ts（仅剩的兼容再导出层）；删除后全仓库无引用，npm run check 通过，core-contracts/architecture/registry 测试 12/12 通过。",
@@ -529,13 +529,13 @@
         "中央测试包已在 action-worker #2747 迁移到 src/gateway/（5bb2fd5），mcp-hub 固定提交同步更新；删除兼容入口后本地类型检查通过，中央测试包 branding 3/3、security 8/8 通过。"
       ],
       "performanceEvidence": [],
-      "verificationCommit": null,
+      "verificationCommit": "7c4d06507488dc0bcb79aab3d1b987f3aa059d9b",
       "knownRisks": [],
       "blockers": [],
-      "nextAction": "PR 合并后更新为 completed。",
+      "nextAction": "业务验收（Phase B）。",
       "implementationStatus": "implemented",
       "engineeringStatus": "passed",
-      "deliveryStatus": "pr_open",
+      "deliveryStatus": "merged",
       "acceptanceStatus": "not_started"
     },
     {
