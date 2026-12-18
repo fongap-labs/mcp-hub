@@ -1,0 +1,30 @@
+# Local development values only. Copy to .dev.vars (git-ignored).
+# Never put production credentials here; generate local keys with
+#   node scripts/generate-secrets.mjs
+# (it refuses to overwrite an existing .dev.vars or .secrets.json).
+
+# Public origin of the local Worker. Loopback may use plain HTTP.
+MCP_PUBLIC_URL=http://127.0.0.1:8787
+
+# Cloudflare Access application that protects /admin, /admin/* and /authorize.
+MCP_ACCESS_ISSUER=https://example.cloudflareaccess.com
+MCP_ACCESS_AUD=example-access-audience
+
+# Admin login: base32 TOTP secret and a 32+ character cookie signing key.
+MCP_TOTP_SECRET=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+MCP_COOKIE_KEY=local-development-cookie-key-32-chars
+
+# Data encryption keyring: base64 32-byte keys; the active id must exist.
+MCP_KEYRING_JSON={"v1":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+MCP_ACTIVE_ID=v1
+
+# RSA private JWK used to encrypt credentials submitted from the admin browser.
+# Generate a local key pair; never reuse a production key.
+MCP_INGEST_JWK={"kty":"RSA","n":"<modulus>","e":"AQAB","d":"<private-exponent>","p":"<prime>","q":"<prime>","dp":"<exponent>","dq":"<exponent>","qi":"<coefficient>"}
+
+# Optional: protects Runtime dispatch endpoints.
+MCP_RUNTIME_KEY=
+
+# Feature modes. Keep writes and raw content disabled by default.
+GMC_WRITE_MODE=disabled
+GMC_CONTENT_MODE=disabled
