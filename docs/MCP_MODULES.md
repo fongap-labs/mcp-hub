@@ -16,7 +16,7 @@ MCP Hub 将协议传输、服务注册和具体工具实现分开：
 
 GitHub 模块目前声明两个入口：`/` 和 `/github`。两个入口继续使用不同 OAuth Resource 和访问令牌受众，但暂时共用 GitHub 工具清单与处理器。此映射保持现有客户端 URL 和授权边界；新增服务应使用自己的模块和 Resource，不要复用 GitHub 工具处理器。
 
-`src/mcp.ts` 和 `src/mcp-registry.ts` 兼容入口已删除（S01-08）；新代码应直接导入 `src/gateway/`。
+`src/mcp.ts` 和 `src/mcp-registry.ts` 是受外部消费者引用的兼容入口（中央测试包直接导入），迁移完成前不得删除。新代码应直接导入 `src/gateway/`。
 
 ## Resource 与工具授权
 
