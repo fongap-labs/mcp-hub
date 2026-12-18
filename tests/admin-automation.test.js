@@ -5,7 +5,7 @@ import worker from '../src/index.ts';
 import { getSession } from '../src/admin.ts';
 import { b64 } from '../src/util.ts';
 import { totpAt } from '../src/totp.ts';
-import { accessFixture, accessIssuer, accessAud } from './helpers/access.js';
+import { accessFixture, accessIssuer, accessAud } from './helpers/access.ts';
 import { openDatabase } from './helpers/database.js';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
