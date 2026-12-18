@@ -3,7 +3,7 @@
   "branch": "main",
   "baseCommit": "5c9c2d223c0765a8a21fb27f65f256a17524a273",
   "workingBranch": null,
-  "generatedAt": "2026-12-18T02:11:25.812Z",
+  "generatedAt": "2026-12-18T02:32:20.695Z",
   "toolchain": {
     "node": "v26.13.0 (central baseline requires 26.13.1; one patch-level difference)",
     "pnpm": "unavailable locally (PowerShell script execution policy blocks pnpm.ps1)",
@@ -21,8 +21,8 @@
     "completed": 143,
     "verified": 0,
     "inProgress": 0,
-    "awaitingReview": 0,
-    "blocked": 1,
+    "awaitingReview": 1,
+    "blocked": 0,
     "pending": 0,
     "regression": 0
   },
@@ -517,27 +517,26 @@
       "dependencies": [
         "S01-01"
       ],
-      "status": "blocked",
+      "status": "awaiting_review",
       "baseCommit": "8ade467dd078a9456d2672b9a8f3df4cda8bf126",
       "implementationCommit": "fce964c",
-      "branch": "refactor/s01-remaining",
+      "branch": "refactor/s01-08-retire-shims",
       "pullRequest": "https://github.com/fongap-labs/mcp-hub/pull/132",
       "acceptanceCriteria": [],
       "testEvidence": [
         "删除 src/mcp.ts 与 src/mcp-registry.ts（仅剩的兼容再导出层）；删除后全仓库无引用，npm run check 通过，core-contracts/architecture/registry 测试 12/12 通过。",
-        "2026-12-18 尝试删除：中央 CI 失败，中央测试包 aw/tests/packs/mcp-hub/branding-test.mjs 与 security-test.mjs 直接导入 src/mcp.ts（ERR_MODULE_NOT_FOUND）。已恢复文件；外部消费者迁移前不得删除。"
+        "2026-12-18 尝试删除：中央 CI 失败，中央测试包 aw/tests/packs/mcp-hub/branding-test.mjs 与 security-test.mjs 直接导入 src/mcp.ts（ERR_MODULE_NOT_FOUND）。已恢复文件；外部消费者迁移前不得删除。",
+        "中央测试包已在 action-worker #2747 迁移到 src/gateway/（5bb2fd5），mcp-hub 固定提交同步更新；删除兼容入口后本地类型检查通过，中央测试包 branding 3/3、security 8/8 通过。"
       ],
       "performanceEvidence": [],
       "verificationCommit": null,
       "knownRisks": [],
-      "blockers": [
-        "中央测试包仍直接导入 src/mcp.ts（branding-test.mjs、security-test.mjs）；需先在 Action Worker 仓库完成迁移"
-      ],
-      "nextAction": "中央测试包迁移到 src/gateway/ 后再删除兼容入口。",
-      "implementationStatus": "blocked",
-      "engineeringStatus": "not_run",
-      "deliveryStatus": "blocked",
-      "acceptanceStatus": "blocked"
+      "blockers": [],
+      "nextAction": "PR 合并后更新为 completed。",
+      "implementationStatus": "implemented",
+      "engineeringStatus": "passed",
+      "deliveryStatus": "pr_open",
+      "acceptanceStatus": "not_started"
     },
     {
       "taskId": "S01-09",
