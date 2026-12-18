@@ -134,10 +134,10 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
   if(path==='/admin/api/runners/provision')return adminProvisionRunner(env,request);
   if(path==='/admin/api/runners/revoke')return adminRevokeRunner(env,request);
   if(path==='/admin/api/connections'){
-    let data;try{data=await bodyJson(request,13000);}catch{return json({error:'Invalid request'},400);}
+    let data: Awaited<ReturnType<typeof bodyJson>>;try{data=await bodyJson(request,13000);}catch{return json({error:'Invalid request'},400);}
     if(!validOwner(data.owner)||(typeof data.kind!=='string'||!['User','Organization'].includes(data.kind)))return json({error:'Invalid owner or kind'},400);
     const owner=data.owner.toLowerCase();
-    let token;
+    let token: string;
     try {token=await decryptIngested(env,data.encrypted);}catch{return json({error:'Unable to decrypt token'},400);}
     try {
       const [user, identity]=await Promise.all([
@@ -145,13 +145,13 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
       ]);
       if(!user?.login||identity?.type!==data.kind) return json({error:'Owner kind mismatch or invalid credential'},400);
     } catch(e) {let error='Token validation failed';if(e instanceof PublicError)error=e.message;return json({error},400);}
-    const sealed=await seal(env,owner,token);token=undefined;
+    const sealed=await seal(env,owner,token);
     const ts=now();
     await env.MCP_DB.prepare(`INSERT INTO github_connections(owner,owner_kind,key_id,iv,ciphertext,enabled,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?) ON CONFLICT(owner) DO UPDATE SET owner_kind=excluded.owner_kind,key_id=excluded.key_id,iv=excluded.iv,ciphertext=excluded.ciphertext,enabled=1,updated_at=excluded.updated_at`).bind(owner,data.kind,sealed.key_id,sealed.iv,sealed.ciphertext,ts,ts).run();
     return json({ok:true,owner});
   }
   if(path==='/admin/api/status'||path==='/admin/api/delete'){
-    let body;try{body=await bodyJson(request,1024);}catch{return json({error:'Invalid request'},400);}
+    let body: Awaited<ReturnType<typeof bodyJson>>;try{body=await bodyJson(request,1024);}catch{return json({error:'Invalid request'},400);}
     if(!validOwner(body.owner))return json({error:'Invalid owner'},400);
     if(path.endsWith('/delete')) await env.MCP_DB.prepare('DELETE FROM github_connections WHERE owner=?').bind(body.owner.toLowerCase()).run();
     else {
@@ -161,7 +161,7 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
     return json({ok:true});
   }
   if(path==='/admin/api/client-delete'){
-    let data;try{data=await bodyJson(request,1024);}catch{return json({error:'Invalid request'},400);}
+    let data: Awaited<ReturnType<typeof bodyJson>>;try{data=await bodyJson(request,1024);}catch{return json({error:'Invalid request'},400);}
     const clientId=data.clientId;
     if(typeof clientId!=='string'||!/^mcp_[A-Za-z0-9_-]{43}$/.test(clientId)||
       data.confirmClientId!==clientId)return json({error:'Confirm the exact client ID before deletion'},400);
@@ -184,7 +184,7 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
     return json({ok:true,deleted:true});
   }
   if(path==='/admin/api/client-approval'){
-    let data;try{data=await bodyJson(request,32768);}catch{return json({error:'Invalid request'},400);}
+    let data: Awaited<ReturnType<typeof bodyJson>>;try{data=await bodyJson(request,32768);}catch{return json({error:'Invalid request'},400);}
     if(typeof data.clientId!=='string'||data.clientId.length>100)return json({error:'Invalid client'},400);
     if(data.approved===false){
       await revokeClientTokens(env,data.clientId);
@@ -216,7 +216,7 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
     return json({ok:true});
   }
   if(path==='/admin/api/operation'){
-    let data;try{data=await bodyJson(request,2048);}catch{return json({error:'Invalid request'},400);}
+    let data: Awaited<ReturnType<typeof bodyJson>>;try{data=await bodyJson(request,2048);}catch{return json({error:'Invalid request'},400);}
     if(typeof data.id!=='string'||!/^[a-zA-Z0-9_-]{43}$/.test(data.id)||typeof data.action!=='string'||!['approve','deny'].includes(data.action))return json({error:'Invalid operation'},400);
     if(data.action==='deny'){
       const row=await env.MCP_DB.prepare("UPDATE approval_requests SET status='denied', reviewed_at=? WHERE id=? AND status='pending' RETURNING id").bind(now(),data.id).first();
@@ -265,7 +265,7 @@ export async function adminApi(request: Request,env: Env,path: string): Promise<
     }
   }
   if(path==='/admin/api/approval-reconcile'){
-    let data;try{data=await bodyJson(request,1024);}catch{return json({error:'Invalid request'},400);}
+    let data: Awaited<ReturnType<typeof bodyJson>>;try{data=await bodyJson(request,1024);}catch{return json({error:'Invalid request'},400);}
     if(typeof data.id!=='string'||!/^[a-zA-Z0-9_-]{43}$/.test(data.id)||data.action!=='mark-failed')return json({error:'Invalid reconciliation'},400);
     // A processing row may have reached GitHub before the Worker died. Only an
     // operator who checked GitHub can close it, and it is never re-executed.

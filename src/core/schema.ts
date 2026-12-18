@@ -2,8 +2,6 @@
  *  The tool declaration stays the single source of truth: the same schema drives
  *  discovery, validation and documentation. */
 
-type Schema = Record<string, unknown>;
-
 export interface SchemaValidation {
   ok: boolean;
   message?: string;
@@ -74,7 +72,7 @@ function validateNode(schema: unknown, value: unknown, path: string, errors: str
   if (Array.isArray(value)) {
     if (typeof schema.minItems === 'number' && value.length < schema.minItems) errors.push(`${path}: fewer than ${schema.minItems} items`);
     if (typeof schema.maxItems === 'number' && value.length > schema.maxItems) errors.push(`${path}: more than ${schema.maxItems} items`);
-    if (schema.items !== undefined) value.forEach((item, index) => validateNode(schema.items, item, `${path}[${index}]`, errors));
+    if (schema.items !== undefined) value.forEach((item, index) => { validateNode(schema.items, item, `${path}[${index}]`, errors); });
   }
   if (isPlainObject(value)) {
     const properties = isPlainObject(schema.properties) ? schema.properties : {};

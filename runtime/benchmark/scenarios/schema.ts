@@ -73,7 +73,7 @@ export function validateScenario(value: unknown): ScenarioValidation {
     if (isObject(step) && step.arguments !== undefined && !isObject(step.arguments)) issues.push({ path: `steps[${index}].arguments`, message: 'object required' });
   });
   if (!Array.isArray(value.assertions) || value.assertions.length === 0 || value.assertions.length > MAX_ASSERTIONS) issues.push({ path: 'assertions', message: '1..' + MAX_ASSERTIONS + ' assertions required' });
-  else value.assertions.forEach((assertion, index) => issues.push(...assertionIssues(assertion, index)));
+  else value.assertions.forEach((assertion, index) => { issues.push(...assertionIssues(assertion, index)); });
   if (!Number.isSafeInteger(value.seed) || (value.seed as number) < 0) issues.push({ path: 'seed', message: 'non-negative integer required' });
   if (!Number.isSafeInteger(value.repeats) || (value.repeats as number) < 1 || (value.repeats as number) > MAX_REPEATS) issues.push({ path: 'repeats', message: '1..' + MAX_REPEATS + ' required' });
   if (!Number.isSafeInteger(value.timeoutMs) || (value.timeoutMs as number) < 1 || (value.timeoutMs as number) > MAX_TIMEOUT_MS) issues.push({ path: 'timeoutMs', message: '1..' + MAX_TIMEOUT_MS + ' required' });

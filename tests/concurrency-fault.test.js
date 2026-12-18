@@ -53,7 +53,7 @@ async function sseEvents(response) {
 test('concurrent tool calls all execute exactly once with isolated results', async () => {
   let executions = 0;
   const seen = [];
-  const server = serverWith(async (name, args) => {
+  const server = serverWith(async (_name, args) => {
     executions += 1;
     const ticket = executions;
     await new Promise(resolve => setTimeout(resolve, 5));
@@ -86,7 +86,7 @@ test('intermittent connector faults are isolated per call', async () => {
 });
 
 test('concurrent progress streams stay separate', async () => {
-  const server = serverWith(async (name, args, _env, _auth, runtime) => {
+  const server = serverWith(async (_name, args, _env, _auth, runtime) => {
     runtime?.reportProgress?.(1, 1, args.tag);
     return { tag: args.tag };
   });

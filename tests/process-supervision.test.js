@@ -47,7 +47,7 @@ test('posix escalates from TERM to KILL for the process group', async () => {
 
   const terminated = await terminateProcessTree(7, {
     platform: 'linux',
-    kill: (pid, signal) => {
+    kill: (_pid, signal) => {
       if (signal === 0) { const error = new Error('gone'); error.code = 'ESRCH'; throw error; }
       return true;
     },
