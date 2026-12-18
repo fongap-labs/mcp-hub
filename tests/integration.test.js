@@ -6,7 +6,7 @@ import {getSession} from '../src/admin.ts';
 import {ingestionPublicJwk} from '../src/crypto.ts';
 import {sha,b64} from '../src/util.ts';
 import {totpAt} from '../src/totp.ts';
-import {accessFixture,accessIssuer,accessAud} from './helpers/access.js';
+import {accessFixture,accessIssuer,accessAud} from './helpers/access.ts';
 import {openDatabase} from './helpers/database.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 
