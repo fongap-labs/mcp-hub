@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "mcp-hub-agent-benchmark",
   "objective": "Independent, repeatable, traceable agent benchmark system for Delta and peer agents.",
-  "lastUpdated": "2026-12-18T00:00:00Z",
+  "lastUpdated": "2026-12-18T01:00:00Z",
   "reuse": {
     "source": "fongap-labs/plugins packages/agent-test",
     "observed": "compiled lib interfaces: scenario, mock engine, local-server (OpenAI chat / Anthropic messages), adapters, runner, verifier, scoring, metrics, replay, fault injection, isolation, CLI",
@@ -94,10 +94,10 @@
     {
       "id": "G03",
       "name": "Unified scenarios and adapters",
-      "status": "in_progress",
+      "status": "completed",
       "source": "runtime/benchmark/adapters",
-      "test": "node --experimental-strip-types --experimental-sqlite --test tests/benchmark-adapters.test.js",
-      "evidence": "direct, CLI, HTTP, MCP and generic CLI-agent adapters pass 7/7; capability discovery is behavioral (--version probe, no name guessing); Delta/Codex/Claude Code/OpenCode/DSH/ACP adapters are configurations of these generic adapters pending credentials",
+      "test": "node --experimental-strip-types --experimental-sqlite --test tests/benchmark-adapters.test.js tests/benchmark-agent-profiles.test.js",
+      "evidence": "direct, CLI, HTTP, MCP and generic CLI-agent adapters pass 7/7; capability discovery is behavioral (--version probe, no name guessing); agent profiles for Delta/Codex/Claude Code/OpenCode/DeepSeek Harness are declarative defaults with full command/env overrides (Delta branch/kernel/version selectors are configuration); the ACP adapter speaks JSON-RPC over stdio, derives capabilities from initialize and denies permission requests by default; 6/6 profile and ACP tests pass against local fixtures. Real third-party interop remains Phase B and is not authorized this round.",
       "blockedBy": []
     },
     {
