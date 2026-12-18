@@ -209,6 +209,19 @@
     "authorize": "授权此客户端",
     "unknownClient": "如不认识此客户端，请关闭页面，不要授权。"
   },
+  "LANDING": {
+    "eyebrow": "通用 MCP 网关",
+    "tagline": "一次接入，多 Agent 复用",
+    "intro": "统一工具发现、权限、执行与 OAuth 的 AI 能力枢纽；可运行在 Cloudflare，也可私有化部署。",
+    "featureDiscovery": "统一工具发现与调用",
+    "featureSecurity": "身份、权限、审批与凭据隔离",
+    "featureConnectors": "GitHub、远程 MCP、OpenAPI 与专业能力连接器",
+    "featureDeployment": "云端、HomeServer 与隔离部署",
+    "endpointLabel": "MCP 入口",
+    "adminLabel": "管理后台",
+    "docsLabel": "文档与源码",
+    "footer": "由 Fongap Labs 独立开发，不隶属于任何上游产品"
+  },
   "SKILLS_ADMIN": {
     "title": "Skill 与商业权益",
     "intro": "管理专业能力的版本、固定版本、升级提案与商业授权额度。所有变更写入 D1；执行前仍会校验身份、策略与权益。",
