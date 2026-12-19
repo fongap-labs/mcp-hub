@@ -5,7 +5,7 @@
 **面向个人、家庭与可信团队的独立、通用、可私有化 AI 能力枢纽与 MCP 网关，把多个 MCP 服务、专业能力与执行资源收敛为一个稳定入口。**
 
 <!-- README badges: generated centrally at fongap-labs/action-worker/governance/readme-badges. Do not edit colors locally. -->
-[![CI](https://img.shields.io/github/actions/workflow/status/fongap-labs/mcp-hub/notify-action-worker.yml?style=flat-square&labelColor=19283E&label=CI&color=367A48)](https://github.com/fongap-labs/mcp-hub/actions/workflows/notify-action-worker.yml) [![License](https://img.shields.io/badge/License-MIT-376D9C?style=flat-square&labelColor=19283E)](LICENSE)
+[![CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffongap-labs%2Faction-worker%2Faw-state%2Fbadges%2Fv1%2Fmcp-hub%2Fmain%2Fnotify-action-worker.yml.json)](https://github.com/fongap-labs/mcp-hub/actions/workflows/notify-action-worker.yml) [![License](https://img.shields.io/badge/License-MIT-376D9C?style=flat-square&labelColor=19283E)](LICENSE)
 
 [快速开始](#快速开始) · [系统架构](#系统架构) · [文档导航](#文档导航) · [安全策略](SECURITY.md)
 
