@@ -30,7 +30,7 @@
     "wrangler": "^4.44.0"
   },
   "engines": {
-    "node": "26.13.1"
+    "node": "24.24.0"
   },
   "author": "Fongap Labs"
 }

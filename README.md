@@ -58,7 +58,7 @@ flowchart LR
 
 ### 开始使用
 
-1. 准备 Node.js **26.13.1** 与 npm（`package-lock.json` 为唯一锁文件）；复制 [.dev.vars.example](.dev.vars.example) 为 `.dev.vars`（已被 Git 忽略，示例值均非真实凭据），运行 `npm ci` 与 `npm run dev`，访问 `http://127.0.0.1:8787/` 并验证 `/health`。
+1. 本地开发准备 Node.js **24.24.0** 与 npm（`package-lock.json` 为唯一锁文件）；复制 [.dev.vars.example](.dev.vars.example) 为 `.dev.vars`（已被 Git 忽略，示例值均非真实凭据），运行 `npm ci` 与 `npm run dev`，访问 `http://127.0.0.1:8787/` 并验证 `/health`。
 2. 按客户端自身文档配置 MCP 客户端：生产入口 `https://mcp.135468.xyz/` 为默认 GitHub 模块，也可使用 `/github`、`/stats`、`/synthetic` 独立服务入口；所有 MCP 请求通过 OAuth 2.1（PKCE）发现流程授权，配置中不写密钥，详见[MCP 服务模块](docs/MCP_MODULES.md)。
 3. 管理员通过受 Cloudflare Access 与会话校验保护的 `/admin` 配置服务、连接与授权；生产发布只通过 Action Worker 中央部署合同执行，并以 `https://mcp.135468.xyz/health` 验证就绪状态、构建 SHA、派发启用与隔离模式（不含密钥），详见[中央部署](docs/CENTRAL_DEPLOY.md)与[发布与回滚](docs/RELEASE_ROLLBACK.md)。
 
