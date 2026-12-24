@@ -4,7 +4,7 @@
 
 ## 环境
 
-- Node.js 26.13.1（与中央工具链基准一致）；本地存在补丁版本差异时须在台账记录。
+- Node.js 24.24.0（与 Action Worker 当前开发工具链基准一致）；自托管产品容器按 `Dockerfile` 中的 Node 镜像运行。
 - 本地变量参考 `.dev.vars.example` 复制为 `.dev.vars`（已被 Git 忽略），不得写入真实生产凭据。
 - 包管理器遵循 Action Worker 当前标准；`package-lock.json` 是唯一锁文件。
 - 不需要 HomeServer、私有节点或任何模型密钥即可运行全部云端功能。
