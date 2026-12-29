@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="resources/brand/mcp-hub-logo-256x256.png" width="112" alt="MCP Hub 标志">
+
 # MCP Hub
 
 **面向个人、家庭与可信团队的独立、通用、可私有化 AI 能力枢纽与 MCP 网关，把多个 MCP 服务、专业能力与执行资源收敛为一个稳定入口。**

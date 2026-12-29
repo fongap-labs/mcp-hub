@@ -39,3 +39,18 @@ test('MCP clients keep their protocol path', async () => {
   const head = await worker.fetch(new Request(origin + '/', { method: 'HEAD', headers: { Accept: 'text/html' } }), env);
   assert.notEqual(head.status, 200);
 });
+
+test('official rounded brand master is shared by landing page and favicon', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const master = (await readFile(new URL('../resources/brand/mcp-hub-logo-master-rounded.svg', import.meta.url), 'utf8')).trim();
+  const masterBody = master.split('\n').slice(1, -1).join('\n');
+  const expected = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">\n  <g transform="scale(0.64)">\n' + masterBody + '\n  </g>\n</svg>';
+  const favicon = await get('/brand/icon.svg');
+  assert.equal(favicon.status, 200);
+  assert.match(favicon.headers.get('content-type'), /image\/svg\+xml/);
+  assert.equal(await favicon.text(), expected);
+  const landing = await get('/', { Accept: 'text/html' });
+  const body = await landing.text();
+  assert.ok(body.includes(expected));
+  assert.match(body, /href="\/brand\/icon\.svg"/);
+});
