@@ -1,3 +1,1 @@
-# Claude 指令
-
-请先阅读并遵循本仓库的 [AGENTS.md](AGENTS.md)。
+本仓库所有开发与协作规则统一以 AGENTS.md 为准，修改任何代码或文档前请先完整阅读 AGENTS.md。
