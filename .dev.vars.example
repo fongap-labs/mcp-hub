@@ -1,6 +1,6 @@
 # Local development values only. Copy to .dev.vars (git-ignored).
 # Never put production credentials here; generate local keys with
-#   node scripts/generate-secrets.mjs
+#   node --experimental-strip-types scripts/generate-secrets.ts
 # (it refuses to overwrite an existing .dev.vars or .secrets.json).
 
 # Public origin of the local Worker. Loopback may use plain HTTP.
