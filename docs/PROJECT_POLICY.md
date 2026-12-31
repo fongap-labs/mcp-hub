@@ -1,8 +1,10 @@
-# MCP Hub 项目规则
+# MCP Hub Project Policy
 
-本文件记录 MCP Hub 仓库专属规则；通用智能体规则见根目录 AGENTS.md（全组织逐字一致）。
+> **<span style="color:red">CONFLICT: No rule here may conflict with root AGENTS.md; any conflict requires manual confirmation and must be annotated here in bold red before resolution.</span>**
 
-- 仓库约定见 docs/README.md；main 为唯一 PR 目标（dev 已停用）。
-- 保留 MCP 模块、OAuth Resource、工具标识、Runner 协议、HTTP 路径、数据库结构与客户端兼容合同。
-- 生产部署只走 Action Worker；不写凭据、不覆盖既有加密密钥；提交前运行 
-pm run validate。
+This file supplements the shared root AGENTS.md with MCP Hub-specific rules. It is machine-read and English-only; it never weakens or overrides AGENTS.md.
+
+- Repository conventions live in docs/README.md; main is the only PR target (dev is retired).
+- Preserve MCP modules, OAuth Resource, tool identifiers, Runner protocol, HTTP paths, database schema and client compatibility contracts.
+- Production deployment goes only through Action Worker; never write credentials or overwrite existing encryption keys.
+- Run npm run validate before submitting.
