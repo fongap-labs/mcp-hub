@@ -11,6 +11,8 @@
 
 ## 架构、协议与安全
 
+- [项目策略](PROJECT_POLICY.md)：本仓库专属机器可读策略（AGENTS.md 补充）
+
 - [仓库架构](REPO-ARCHITECTURE.md)：仓库职责、目录边界与中央治理接入
 - [MCP 服务模块](MCP_MODULES.md)：服务注册、工具声明与路由边界
 - [MCP 协议版本合同](MCP_PROTOCOL_VERSION.md)：锁定的协议版本、现代/旧版语义与测试合同
